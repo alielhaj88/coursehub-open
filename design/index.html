@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourseHub · Design review</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<script src="ch.js"></script>
+<style>
+  body { overflow: hidden; }
+  .board { display: grid; grid-template-columns: 252px 1fr; height: 100vh; }
+  .side { border-right: 1px solid var(--line); padding: 18px 12px; overflow: auto; display: flex; flex-direction: column; }
+  .side .brand { margin-bottom: 6px; }
+  .side .sub { padding: 0 10px 14px; color: var(--ink-3); font-size: var(--t-12); border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+  .grp { margin: 14px 10px 4px; font-size: var(--t-12); color: var(--ink-3); font-weight: 500; }
+  .scr { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 10px; border-radius: var(--r-sm); color: var(--ink-2); font-weight: 500; cursor: pointer; }
+  .scr:hover { background: var(--surface-2); color: var(--ink); }
+  .scr[aria-current="true"] { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .scr .num { font-size: var(--t-11); color: var(--ink-3); }
+  .side-foot { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--t-12); display: grid; gap: 6px; }
+  .stage { display: flex; flex-direction: column; min-width: 0; }
+  .bar-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; padding: 0 24px; border-bottom: 1px solid var(--line); }
+  .bar-top h1 { font-size: var(--t-14); font-weight: 600; letter-spacing: -0.01em; }
+  .bar-top p { color: var(--ink-2); font-size: var(--t-12); }
+  .tools { display: flex; align-items: center; gap: 10px; }
+  .canvas { flex: 1; overflow: auto; padding: 28px; background: color-mix(in oklab, var(--bg) 92%, var(--ink)); }
+  :root[data-theme="light"] .canvas { background: #EEEEEC; }
+  .frames { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; }
+  .frames.both { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dev { display: grid; gap: 10px; }
+  .dev-cap { display: flex; justify-content: space-between; color: var(--ink-3); font-size: var(--t-12); }
+  .dev-cap b { color: var(--ink-2); font-weight: 500; }
+  .desk { position: relative; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-2), 0 24px 48px -16px rgba(0,0,0,0.45); background: var(--bg); }
+  .desk iframe, .phone iframe { border: 0; transform-origin: 0 0; display: block; background: transparent; }
+  .phone { position: relative; width: 330px; border-radius: 44px; padding: 9px; background: #0B0B0C; box-shadow: 0 0 0 1px rgba(255,255,255,0.14), 0 0 0 3px #1a1a1d, 0 24px 48px -16px rgba(0,0,0,0.5); }
+  .phone .screen { position: relative; border-radius: 36px; overflow: hidden; }
+  .phone .island { position: absolute; z-index: 3; top: 10px; left: 50%; translate: -50% 0; width: 92px; height: 26px; border-radius: 20px; background: #000; }
+  .phone .status { position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: 35px; display: flex; justify-content: space-between; align-items: center; padding: 2px 22px 0 30px; font: 600 12.5px var(--font-ui); pointer-events: none; }
+  .open-link { display: inline-flex; align-items: center; gap: 6px; }
+  .note { margin-top: 18px; max-width: 980px; color: var(--ink-2); font-size: var(--t-13); line-height: 1.6; }
+  .note b { color: var(--ink); font-weight: 500; }
+  @media (max-width: 1100px) { .frames, .frames.both { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="board">
+  <aside class="side" id="side"></aside>
+  <section class="stage">
+    <header class="bar-top"><div><h1 id="title"></h1><p id="desc"></p></div>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Theme"><button data-t="dark">Dark</button><button data-t="light">Light</button><button data-t="split">Side by side</button></div>
+        <a class="btn btn-sm open-link" id="open" target="_blank">Open full page<svg class="ic ic-sm" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 8 8M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></svg></a>
+      </div>
+    </header>
+    <div class="canvas"><div id="frames"></div><p class="note" id="note"></p></div>
+  </section>
+</div>
+<script>
+const S = [
+  ["Foundations", [["system", "Design system", "Tokens, type, color, motion and the course-map grammar."]]],
+  ["Core", [["home", "Today", "Resume in one click. Your position on the course map, streak and heatmap."], ["library", "Library", "Every course with its own unique map."], ["course", "Course overview", "The full course map, the syllabus by control, the reward and the locked certificate."], ["edit", "Light edits", "Change the reward, reorder lessons, keep notes. A side sheet on Mac, a bottom sheet on iPhone."]]],
+  ["Lessons", [["lesson-video", "Video lesson", "An assigned segment of a real video, with focus points and notes."], ["lesson-reading", "Reading lesson", "Long-form notes with figures, a source link and a notes panel."], ["lesson-quiz", "Check", "Quick questions with instant, explained feedback."], ["lesson-exercise", "Exercise", "A hands-on task with steps, hints, a photo of your work and a self-check."]]],
+  ["Moments", [["celebrate-milestone", "Section complete", "A control gets punched, with confetti. Animated: use Replay."], ["celebrate-course", "Course complete", "The line draws to the finish, the reward unlocks, the certificate is revealed. Animated."]]],
+  ["Certificates", [["trophies", "Trophy shelf", "Earned certificates, claimed rewards and locked slots."], ["cert-engineered", "A · Engineered", "Razor-sharp, Vercel-precise credential with share formats."], ["cert-contour", "B · Contour engraving", "Generative guilloché, like banknote security printing."], ["cert-holo", "C · Trophy card", "Holographic collectible card. Move your mouse over it."]]],
+  ["System", [["palette", "Command palette", "⌘K: jump to any lesson, course or action."], ["states", "States", "Empty, loading, offline, paused database, no results, errors, toasts."]]],
+];
+const flat = S.flatMap(([g, items]) => items.map(i => ({ g, id: i[0], name: i[1], desc: i[2] })));
+const q = new URLSearchParams(location.search);
+let cur = q.get("s") || "home", mode = q.get("t") || document.documentElement.dataset.theme;
+const side = document.getElementById("side");
+side.innerHTML = `<div class="brand">${CH.brand}CourseHub</div><p class="sub">Design review · ${flat.length} screens</p>` +
+  S.map(([g, items]) => `<div class="grp">${g}</div>` + items.map(([id, name]) => `<a class="scr" data-id="${id}">${name}<span class="num">${flat.findIndex(f => f.id === id) + 1}</span></a>`).join("")).join("") +
+  `<div class="side-foot"><span>Navigate <kbd>↑</kbd> <kbd>↓</kbd></span><span>Demo content is illustrative.</span></div>`;
+side.addEventListener("click", e => { const a = e.target.closest(".scr"); if (a) { cur = a.dataset.id; render(); } });
+document.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => { mode = b.dataset.t; render(); }));
+addEventListener("keydown", e => { if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return; e.preventDefault(); const i = flat.findIndex(f => f.id === cur); cur = flat[(i + (e.key === "ArrowDown" ? 1 : -1) + flat.length) % flat.length].id; render(); });
+
+const phone = (src, th) => `<div class="dev"><div class="dev-cap"><b>iPhone · ${th}</b><span class="num">393 × 852</span></div><div class="phone" data-th="${th}"><div class="screen"><div class="island"></div><div class="status" style="color:${th === "light" ? "#111" : "#fff"};background:${th === "light" ? "#FBFBFA" : "#0A0A0B"}"><span>9:41</span><svg width="66" height="12" viewBox="0 0 66 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".7"/><rect x="4.5" y="6" width="3" height="6" rx=".7"/><rect x="9" y="3.5" width="3" height="8.5" rx=".7"/><rect x="13.5" y="1" width="3" height="11" rx=".7"/><path d="M28 3.2a8.6 8.6 0 0 1 11.6 0l1.1-1.2a10.2 10.2 0 0 0-13.8 0zM30.2 5.6a5.4 5.4 0 0 1 7.2 0l1.1-1.2a7 7 0 0 0-9.4 0zM33.8 10.6l2.4-2.5a3.4 3.4 0 0 0-4.8 0z"/><rect x="44.5" y=".5" width="19" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="46.3" y="2.3" width="15.4" height="7.4" rx="1.8"/><path d="M64.8 4.2v3.6c.7-.3 1.2-1 1.2-1.8s-.5-1.5-1.2-1.8z" opacity=".5"/></svg></div><iframe src="${src}?theme=${th}" width="393" height="800" style="transform:scale(${312 / 393});margin-top:${44 * 312 / 393}px;height:800px;margin-bottom:${800 * 312 / 393 - 800}px" title="iPhone ${th}"></iframe></div></div></div>`;
+const desk = (src, th) => `<div class="dev"><div class="dev-cap"><b>Mac · ${th}</b><span class="num">1440 × 900</span></div><div class="desk" data-w><iframe src="${src}?theme=${th}" width="1440" height="900" title="Desktop ${th}"></iframe></div></div>`;
+function fit() { document.querySelectorAll(".desk").forEach(d => { const f = d.querySelector("iframe"); const s = d.clientWidth / 1440; f.style.transform = `scale(${s})`; d.style.height = 900 * s + "px"; }); }
+function render() {
+  const s = flat.find(f => f.id === cur), src = `screens/${cur}.html`;
+  document.getElementById("title").textContent = s.name; document.getElementById("desc").textContent = s.desc;
+  document.getElementById("open").href = src;
+  document.querySelectorAll(".scr").forEach(a => a.setAttribute("aria-current", a.dataset.id === cur));
+  document.querySelectorAll("[data-t]").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === mode));
+  const F = document.getElementById("frames");
+  if (mode === "split") F.innerHTML = `<div class="frames both">${desk(src, "dark")}${desk(src, "light")}</div><div class="frames both" style="margin-top:28px;justify-content:start;grid-template-columns:auto auto">${phone(src, "dark")}${phone(src, "light")}</div>`;
+  else { document.documentElement.dataset.theme = mode; F.innerHTML = `<div class="frames">${desk(src, mode)}${phone(src, mode)}</div>`; }
+  document.getElementById("note").innerHTML = s.id.startsWith("celebrate") ? "<b>Animated.</b> Open the full page or use the Replay button inside the frame to watch the sequence." : s.id === "cert-holo" ? "<b>Interactive.</b> Open the full page and move your pointer over the card." : "";
+  history.replaceState(null, "", `?s=${cur}&t=${mode}`); requestAnimationFrame(fit);
+}
+addEventListener("resize", fit); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+---
+id: "routh-hurwitz"
+title: "The Routh–Hurwitz criterion"
+type: "video"
+source:
+  name: "Brian Douglas"
+  url: "https://www.youtube.com/@BrianBDouglas"
+youtubeId: "WBCZBOB3LCA"
+focus:
+  - "Why stability depends only on the signs of the real parts of the closed-loop poles."
+  - "How to build the Routh array from the coefficients of the characteristic polynomial."
+  - "Counting sign changes in the first column to count right-half-plane roots without ever solving for them."
+links:
+  - label: "Routh–Hurwitz Criterion, Special Cases (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=oMmUPvn6lP8"
+    kind: "video"
+  - label: "Routh–Hurwitz stability criterion (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Routh%E2%80%93Hurwitz_stability_criterion"
+    kind: "article"
+---
+
+A closed loop is stable when every root of its characteristic polynomial has a negative real part. The Routh array answers that question from the coefficients alone, and it can do it with a gain $K$ left as a symbol.
+
+A quick necessary condition: every coefficient must be present and have the same sign. For a cubic $a_3 s^3 + a_2 s^2 + a_1 s + a_0$ with positive coefficients, the full test reduces to one inequality:
+
+$$
+a_2 a_1 > a_3 a_0.
+$$
+
+**Example.** Unity feedback around $\dfrac{K}{(s + 1)^3}$ gives the characteristic polynomial $s^3 + 3s^2 + 3s + 1 + K$. The array is
+
+| Row | | |
+| --- | --- | --- |
+| $s^3$ | $1$ | $3$ |
+| $s^2$ | $3$ | $1 + K$ |
+| $s^1$ | $\dfrac{8 - K}{3}$ | $0$ |
+| $s^0$ | $1 + K$ | |
+
+The first column stays positive when $-1 < K < 8$. At $K = 8$ the $s^1$ row vanishes, and the row above gives the auxiliary equation $3s^2 + 9 = 0$: the loop oscillates at $\omega = \sqrt{3}$ rad/s on the edge of instability.

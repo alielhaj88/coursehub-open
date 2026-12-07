@@ -1,0 +1,3 @@
+content/private
+.private-build
+.env*.local

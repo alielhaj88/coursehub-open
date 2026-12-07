@@ -1,0 +1,34 @@
+---
+id: "root-locus-by-hand"
+title: "Root locus by hand"
+type: "video"
+source:
+  name: "Brian Douglas"
+  url: "https://www.youtube.com/@BrianBDouglas"
+youtubeId: "eTVddYCeiKI"
+focus:
+  - "Applying the rules in order: real-axis segments first, then asymptotes, then breakaway points."
+  - "How to compute the asymptote angles and the centroid they radiate from."
+  - "Reading the finished sketch to see at a glance which gains keep the loop stable."
+links:
+  - label: "Sketching Root Locus Part 2 (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=jb_FiP5tKig"
+    kind: "video"
+  - label: "The Root Locus Method: Introduction (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=CRvVDoQJjYI"
+    kind: "video"
+---
+
+A second example, with a zero. Take
+
+$$
+L(s) = \frac{s + 3}{s(s + 1)}.
+$$
+
+- **Branches:** two, from $0$ and $-1$. One ends at the zero at $-3$, the other goes to infinity along a single asymptote at $180^\circ$.
+- **Real axis:** between $0$ and $-1$ (one pole to the right) and left of $-3$ (two poles and one zero to the right, three in all). Not between $-1$ and $-3$.
+- **Breakaway and break-in:** $K = -\dfrac{s(s + 1)}{s + 3}$, and $dK/ds = 0$ gives $s^2 + 6s + 3 = 0$, so $s = -3 \pm \sqrt{6}$: about $-0.55$ (breakaway) and $-5.45$ (break-in).
+
+Between those two points the branches leave the real axis and travel around a circle centred on the zero at $-3$ with radius $\sqrt{6} \approx 2.45$. That circle is a general result for two poles and one zero on the real axis.
+
+The zero changes the story completely compared with $\dfrac{1}{s(s + 1)}$: instead of complex poles that never get faster, the poles swing left around the zero and come back to the real axis, with every gain stable. Adding a zero is the root-locus picture of what lead and PD control do.

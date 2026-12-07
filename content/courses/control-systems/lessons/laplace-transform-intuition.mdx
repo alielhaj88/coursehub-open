@@ -1,0 +1,41 @@
+---
+id: "laplace-transform-intuition"
+title: "The Laplace transform, intuitively"
+type: "video"
+source:
+  name: "Brian Douglas"
+  url: "https://www.youtube.com/@BrianBDouglas"
+youtubeId: "ZGPtPkTft8g"
+focus:
+  - "How a complex exponential e^(st), with s = σ + jω, describes decaying, growing and oscillating signals all at once."
+  - "The transform as a probe: multiply a signal by e^(−st), integrate, and watch where the result blows up."
+  - "Why the s-plane works as a map, with decay rate on one axis and frequency on the other."
+links:
+  - label: "Control Systems Lectures: Time and Frequency Domain (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=noycLIZbK_k"
+    kind: "video"
+  - label: "Laplace Transforms and the Transfer Function, Control Bootcamp (Steve Brunton)"
+    url: "https://www.youtube.com/watch?v=0mnTByVKqLM"
+    kind: "video"
+---
+
+The Laplace transform of a signal $f(t)$ that starts at $t = 0$ is
+
+$$
+F(s) = \int_0^\infty f(t)\,e^{-st}\,dt, \qquad s = \sigma + j\omega.
+$$
+
+It earns its place in control for one reason: it turns differentiation into multiplication by $s$. With zero initial conditions, $\mathcal{L}\{\dot f\} = sF(s)$, and in general $\mathcal{L}\{\dot f\} = sF(s) - f(0)$. A linear differential equation becomes an algebraic one, which you can rearrange, multiply and divide.
+
+A few pairs cover most of this course:
+
+| Signal $f(t)$ | Transform $F(s)$ |
+| --- | --- |
+| Unit impulse $\delta(t)$ | $1$ |
+| Unit step | $1/s$ |
+| Ramp $t$ | $1/s^2$ |
+| $e^{-at}$ | $1/(s+a)$ |
+| $\sin\omega t$ | $\omega/(s^2+\omega^2)$ |
+| $e^{-at}\cos\omega t$ | $(s+a)/((s+a)^2+\omega^2)$ |
+
+Notice that each exponential mode $e^{pt}$ becomes a term with a denominator that vanishes at $s = p$. Those points, the **poles**, are where the transform blows up, and their position in the s-plane tells you how fast a mode decays (the real part) and how fast it oscillates (the imaginary part).

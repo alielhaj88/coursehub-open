@@ -1,0 +1,92 @@
+---
+id: "ode-to-transfer-function"
+title: "From ODE to transfer function"
+type: "reading"
+source:
+  name: "Åström & Murray, Feedback Systems, Chapter 9: Transfer Functions"
+  url: "https://fbswiki.org/wiki/index.php/Transfer_Functions"
+lede: "A transfer function is a linear differential equation with the calculus taken out. It tells you, in one ratio of polynomials, how a system turns any input into an output."
+links:
+  - label: "Feedback Systems, Chapter 9: Transfer Functions"
+    url: "https://fbswiki.org/wiki/index.php/Transfer_Functions"
+    kind: "book"
+  - label: "What Are Transfer Functions? (MATLAB Tech Talks)"
+    url: "https://www.youtube.com/watch?v=2Xl7--Df3g8"
+    kind: "video"
+---
+
+## The recipe
+
+Take a linear, time-invariant differential equation relating an input $u$ to an output $y$:
+
+$$
+a_n y^{(n)} + \dots + a_1 \dot y + a_0 y = b_m u^{(m)} + \dots + b_1 \dot u + b_0 u.
+$$
+
+Laplace-transform both sides with all initial conditions set to zero. Every derivative becomes a power of $s$:
+
+$$
+\left(a_n s^n + \dots + a_1 s + a_0\right) Y(s) = \left(b_m s^m + \dots + b_1 s + b_0\right) U(s).
+$$
+
+The **transfer function** is the ratio
+
+$$
+G(s) = \frac{Y(s)}{U(s)} = \frac{b_m s^m + \dots + b_0}{a_n s^n + \dots + a_0} = \frac{B(s)}{A(s)}.
+$$
+
+The denominator $A(s)$ is the **characteristic polynomial**. Its roots are the poles. The roots of $B(s)$ are the zeros.
+
+## A second view: exponential signals
+
+Åström and Murray motivate the same object differently. Feed an LTI system the exponential input $u(t) = e^{st}$. After any transient has died out, the output is the same exponential, scaled by a complex number that depends on $s$:
+
+$$
+y(t) = G(s)\,e^{st}.
+$$
+
+That scale factor is the transfer function. Because steps ($s = 0$), sinusoids ($s = \pm j\omega$) and decaying oscillations are all exponentials, $G(s)$ describes the response to every one of them. Setting $s = 0$ gives the **DC gain** $G(0)$, the steady-state output for a unit step. Setting $s = j\omega$ gives the frequency response you will plot in the Bode lessons.
+
+## A worked example
+
+Consider
+
+$$
+\ddot y + 3\dot y + 2y = \dot u + 4u.
+$$
+
+Transforming gives $(s^2 + 3s + 2)Y = (s + 4)U$, so
+
+$$
+G(s) = \frac{s + 4}{s^2 + 3s + 2} = \frac{s + 4}{(s + 1)(s + 2)}.
+$$
+
+There are poles at $-1$ and $-2$, one zero at $-4$, and the DC gain is $G(0) = 4/2 = 2$.
+
+For a unit step, $U(s) = 1/s$, and partial fractions give
+
+$$
+Y(s) = \frac{s + 4}{s(s + 1)(s + 2)} = \frac{2}{s} - \frac{3}{s + 1} + \frac{1}{s + 2},
+$$
+
+so
+
+$$
+y(t) = 2 - 3e^{-t} + e^{-2t}.
+$$
+
+Check it: $y(0) = 0$, as it must be from rest, and $y \to 2$, the DC gain. Each pole contributed one exponential mode. The zero did not create a mode of its own; it changed how much of each mode appears.
+
+## From state space
+
+If you already have a state-space model $\dot x = Ax + Bu$, $y = Cx + Du$, the transfer function is
+
+$$
+G(s) = C\,(sI - A)^{-1} B + D.
+$$
+
+The poles are the eigenvalues of $A$, because $(sI - A)^{-1}$ has $\det(sI - A)$ in its denominator. The two descriptions carry the same input–output information, and you will move between them constantly.
+
+## Properness
+
+Physical systems cannot respond infinitely fast, so their transfer functions have at least as many poles as zeros ($n \ge m$). Most are **strictly proper** ($n > m$): the output does not jump the instant the input does. The difference $n - m$, the relative degree, sets how steeply the gain falls at high frequency: $-20(n - m)$ dB per decade.

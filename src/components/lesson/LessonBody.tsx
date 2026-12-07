@@ -1,0 +1,17 @@
+import type { ReactNode } from "react";
+import type { LessonMeta } from "@/lib/content/schema";
+import { ReadingLesson } from "./ReadingLesson";
+import { VideoLesson } from "./VideoLesson";
+import { CheckLesson } from "./CheckLesson";
+import { ExerciseLesson } from "./ExerciseLesson";
+
+/** Picks the renderer for a lesson type. */
+export function LessonBody({ lesson, children, after }: { lesson: LessonMeta; children: ReactNode; after?: ReactNode }) {
+  switch (lesson.type) {
+    case "video": return <VideoLesson lesson={lesson}>{children}</VideoLesson>;
+    case "reading":
+    case "mixed": return <ReadingLesson lesson={lesson}>{children}</ReadingLesson>;
+    case "check": return <CheckLesson key={lesson.id} lesson={lesson} />;
+    case "exercise": return <ExerciseLesson key={lesson.id} lesson={lesson} after={after}>{children}</ExerciseLesson>;
+  }
+}

@@ -1,0 +1,42 @@
+---
+id: "step-response"
+title: "First- and second-order step response"
+type: "video"
+source:
+  name: "MATLAB Tech Talks, Control Systems in Practice"
+  url: "https://www.youtube.com/playlist?list=PLn8PRpmsu08pFBqgd_6Bi7msgkWFKL33b"
+youtubeId: "USH75nuHV6w"
+focus:
+  - "What a step response is, and why it is the most common way to specify and test a control system."
+  - "How rise time, overshoot, settling time and steady-state error are defined on the step response."
+  - "How those requirements map to natural frequency and damping ratio for a second-order system with no zeros."
+links:
+  - label: "Feedback Systems, Chapter 6: Linear Systems"
+    url: "https://fbswiki.org/wiki/index.php/Linear_Systems"
+    kind: "book"
+---
+
+**First order.** $G(s) = \dfrac{K}{\tau s + 1}$ has the step response
+
+$$
+y(t) = K\left(1 - e^{-t/\tau}\right).
+$$
+
+It never overshoots. It reaches 63% of its final value at $t = \tau$ and about 98% at $t = 4\tau$.
+
+**Second order.** The standard form is
+
+$$
+G(s) = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2},
+$$
+
+with natural frequency $\omega_n$ and damping ratio $\zeta$. For $0 < \zeta < 1$ the poles are $-\zeta\omega_n \pm j\omega_d$, where $\omega_d = \omega_n\sqrt{1 - \zeta^2}$, and the step response overshoots. The usual specifications follow from $\zeta$ and $\omega_n$:
+
+| Specification | Formula |
+| --- | --- |
+| Overshoot (fraction) | $M_p = e^{-\pi\zeta/\sqrt{1-\zeta^2}}$ |
+| Peak time | $t_p = \pi/\omega_d$ |
+| Settling time (2%) | $t_s \approx 4/(\zeta\omega_n)$ |
+| Rise time (10–90%) | $t_r \approx 1.8/\omega_n$ |
+
+Overshoot depends only on $\zeta$. Settling time depends only on the real part of the poles, $\zeta\omega_n$. These two facts drive most of the pole-placement designs in this course.

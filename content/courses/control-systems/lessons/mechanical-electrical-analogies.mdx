@@ -1,0 +1,68 @@
+---
+id: "mechanical-electrical-analogies"
+title: "Mechanical and electrical analogies"
+type: "reading"
+source:
+  name: "MIT OpenCourseWare, 2.003 Modeling Dynamics and Control I"
+  url: "https://ocw.mit.edu/courses/2-003-modeling-dynamics-and-control-i-spring-2005/"
+lede: "A mass on a spring and a circuit with an inductor and a capacitor obey the same equation. Once you see the mapping, you can model either one with the intuition of the other."
+links:
+  - label: "Mechanical–electrical analogies (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Mechanical%E2%80%93electrical_analogies"
+    kind: "article"
+  - label: "Modeling Physical Systems, An Overview (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=580A8gNFOdk"
+    kind: "video"
+  - label: "MIT OCW 2.003: Modeling Dynamics and Control I"
+    url: "https://ocw.mit.edu/courses/2-003-modeling-dynamics-and-control-i-spring-2005/"
+    kind: "docs"
+---
+
+## Two systems, one equation
+
+A mass–spring–damper driven by a force $F$:
+
+$$
+m\ddot x + c\dot x + kx = F(t)
+$$
+
+A series RLC circuit driven by a voltage $v$, written in terms of the charge $q$ on the capacitor (so the current is $i = \dot q$):
+
+$$
+L\ddot q + R\dot q + \frac{1}{C}\,q = v(t)
+$$
+
+Term for term these are the same equation. The inductor resists changes in current the way a mass resists changes in velocity. The resistor dissipates energy in proportion to current the way a damper dissipates it in proportion to velocity. The capacitor stores energy in proportion to charge the way a spring stores it in proportion to stretch.
+
+## The force–voltage analogy
+
+| Mechanical | Electrical |
+| --- | --- |
+| Force $F$ | Voltage $v$ |
+| Velocity $\dot x$ | Current $i$ |
+| Displacement $x$ | Charge $q$ |
+| Mass $m$ | Inductance $L$ |
+| Damping $c$ | Resistance $R$ |
+| Spring stiffness $k$ | Inverse capacitance $1/C$ |
+
+The energies line up too. Kinetic energy $\tfrac12 m\dot x^2$ matches magnetic energy $\tfrac12 L i^2$. Spring energy $\tfrac12 k x^2$ matches capacitor energy $\tfrac{1}{2C} q^2$. Damper power $c\dot x^2$ matches resistor power $R i^2$.
+
+So do the characteristic numbers. The undamped natural frequency of the mass–spring is $\omega_n = \sqrt{k/m}$, and of the LC circuit $\omega_n = 1/\sqrt{LC}$. The damping ratio is $\zeta = c / (2\sqrt{km})$ for one and $\zeta = \tfrac{R}{2}\sqrt{C/L}$ for the other.
+
+## The force–current analogy
+
+There is a second mapping, sometimes called the mobility analogy. It pairs force with current and velocity with voltage, so a mass becomes a capacitor, a damper becomes a conductance $1/R$, and a spring becomes an inverse inductance $1/L$. Its advantage is that it preserves topology: elements that share a velocity in the mechanism (connected in parallel at a node) are drawn in parallel in the circuit. Electrical engineers modeling loudspeakers and sensors often prefer it. Both analogies are correct; pick the one that makes the diagram easier to read.
+
+## Rotation
+
+Rotational systems follow the same pattern. Torque $\tau$ plays the role of force, angular velocity $\omega$ the role of velocity, the moment of inertia $J$ the role of mass, rotational damping $b$ the role of $c$, and torsional stiffness the role of $k$:
+
+$$
+J\dot\omega + b\,\omega = \tau.
+$$
+
+This is exactly the mechanical half of a DC motor, which you will model at the end of this section.
+
+## Why it matters for control
+
+The analogies are not a curiosity. They mean a handful of building blocks (stores of two kinds of energy, and dissipators) describe mechanisms, circuits, motors, hydraulics and thermal systems alike. Every one of them produces the same first- and second-order behaviour you will learn to read in the next sections: time constants, natural frequencies and damping ratios. Learn the shapes once and you can recognise them anywhere.

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Today · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<style>
+  .up { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; padding: 28px 28px 26px; }
+  .up h2 { font-size: var(--t-28); line-height: 1.15; font-weight: 600; letter-spacing: -0.028em; text-wrap: balance; }
+  .up .ctx { margin-top: 8px; color: var(--ink-2); font-size: var(--t-14); }
+  .up .ctx b { color: var(--ink); font-weight: 500; }
+  .up .meta { margin-top: 18px; }
+  .up-actions { display: grid; justify-items: end; gap: 10px; }
+  .hint { color: var(--ink-2); font-size: var(--t-12); }
+  .hint .num { color: var(--ink); }
+  .course { margin-top: 20px; }
+  .course .panel-head .l { display: flex; align-items: baseline; gap: 12px; }
+  .course .panel-head .l span { color: var(--ink-2); }
+  .reward { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+  .reward b { color: var(--ink); font-weight: 500; }
+  .reward .ic { color: var(--ink-3); }
+  .course-body { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 24px; padding: 16px 20px 16px 16px; align-items: start; }
+  .others { margin-top: 36px; }
+  .others .row { grid-template-columns: 1fr 180px 230px 16px; }
+  .others .row:hover { background: color-mix(in oklab, var(--surface-2) 60%, transparent); }
+  .others .row > .ic { color: var(--ink-3); }
+  .streak { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 18px; }
+  .streak-n { font: 600 64px/.8 var(--font-control); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .streak-l { margin-top: 10px; color: var(--ink-2); }
+  .best { text-align: right; color: var(--ink-2); font-size: var(--t-12); }
+  .best .num { display: block; font-size: var(--t-16); color: var(--ink); margin-bottom: 2px; }
+  .todo { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-1); border: 1px solid var(--line); }
+  .todo .ic { margin-top: 2px; color: var(--warning); }
+  .todo b { display: block; font-weight: 500; }
+  .todo span { color: var(--ink-2); font-size: var(--t-12); }
+  .blk { margin-top: 32px; }
+  .blk-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .blk-h h3 { font-size: var(--t-13); font-weight: 600; }
+  .blk-h span { color: var(--ink-2); font-size: var(--t-12); }
+  @media (max-width: 1180px) { .course-body { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .page-head { display: none; }
+    .up { grid-template-columns: 1fr; padding: 20px; }
+    .up h2 { font-size: var(--t-22); }
+    .up-actions { justify-items: stretch; }
+    .up-actions .btn { width: 100%; }
+    .up .meta { margin-top: 14px; gap: 6px 14px; }
+    .course-body { padding: 8px 12px 4px; gap: 4px; }
+    .course .cd .hide-m { display: none; }
+    .others .row { grid-template-columns: 1fr auto; }
+    .others .row .reward, .others .row > .ic { display: none; }
+    .rail-m { display: grid; grid-template-columns: 1fr; }
+    .streak-n { font-size: 52px; }
+  }
+</style>
+</head>
+<body>
+<div class="app has-rail" id="app"></div>
+<script>
+const { icon, courses, byId, user, courseMap, heatmap, heatLegend, nav, tabbar, typeIcon, typeLabel } = CH;
+const c = byId["control-systems"], n = c.next, cur = c.currentSection;
+const others = courses.filter(x => x.id !== c.id && (x.done > 0));
+const toMilestone = cur.count - cur.doneCount;
+document.getElementById("app").innerHTML = `
+${nav("today")}
+<header class="m-head"><span class="avatar">${user.initials}</span><h1>Today</h1><a class="btn btn-ghost btn-icon" href="palette.html" aria-label="Search">${icon("search")}</a></header>
+<main class="main">
+  <header class="page-head"><h1>${user.today}</h1><p>One lesson today keeps the streak alive.</p></header>
+  <section class="panel up" aria-label="Up next">
+    <div>
+      <h2>${n.title}</h2>
+      <p class="ctx">Up next in <b>${c.title}</b>, Section ${cur.index + 1}: ${cur.title}</p>
+      <div class="meta"><span>${icon(typeIcon[n.type])}${typeLabel[n.type]}</span><span>${icon("user")}${n.source}</span><span>Lesson&nbsp;<span class="num">${n.n} of ${c.total}</span></span></div>
+    </div>
+    <div class="up-actions">
+      <a class="btn btn-primary btn-lg" href="lesson-video.html">${icon("play")}Resume lesson</a>
+      <span class="hint"><span class="num">${toMilestone}</span> lessons to punch control <span class="num">${cur.index + 1}</span></span>
+    </div>
+  </section>
+
+  <section class="panel course" aria-label="${c.title}">
+    <header class="panel-head"><div class="l"><h3>${c.title}</h3><span><span class="num">${c.done}/${c.total}</span> lessons</span></div><span class="reward hide-m">${icon("gift")}Reward<b>${c.reward}</b></span></header>
+    <div class="course-body">
+      ${courseMap(c, { w: 440, h: 290, hereLabel: "L" + n.n })}
+      <table class="cd"><thead><tr><th>#</th><th>Section</th><th class="r">Lessons</th><th class="hide-m">Status</th></tr></thead><tbody>
+        ${c.sec.map(s => `<tr class="${s.state === "current" ? "is-current" : s.state === "ahead" ? "is-ahead" : ""}"><td class="k">${s.index + 1}</td><td class="t">${s.title}</td><td class="r num">${s.doneCount}/${s.count}</td><td class="hide-m status">${s.state === "done" ? '<span class="punch"><i></i>Punched</span>' : s.state === "current" ? "On this leg" : "Ahead"}</td></tr>`).join("")}
+        <tr class="is-ahead"><td class="k">F</td><td class="t">Finish · ${c.reward}</td><td class="r num">${c.total - c.done} to go</td><td class="hide-m status">${icon("lock", "ic-sm")}</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <section class="others" aria-label="Other courses">
+    <h3 class="section-head"><span style="color:var(--ink);font-size:var(--t-13);font-weight:600">Other courses</span><a href="library.html">Library</a></h3>
+    ${others.map(o => `<a class="row" href="course.html"><div><span class="row-title">${o.title}</span><span class="row-sub">${o.done >= o.total ? "Finished " + o.completed : "Section " + (o.currentSection.index + 1) + " · " + o.currentSection.title}</span></div><div class="bar" style="--v:${o.pct}%"><i></i><span class="num">${o.done}/${o.total}</span></div><span class="reward">${o.done >= o.total ? icon("cert") + '<span>Certificate earned</span>' : icon("gift") + o.reward}</span>${icon("right")}</a>`).join("")}
+  </section>
+</main>
+
+<aside class="rail" aria-label="Streak and activity">
+  <div class="streak"><div><div class="streak-n">${user.streak}</div><p class="streak-l">day streak</p></div><div class="best"><span class="num">${user.best}</span>best streak</div></div>
+  <div class="todo">${icon("flag")}<div><b>Not studied today</b><span>Finish one lesson to make it <span class="num">${user.streak + 1}</span>.</span></div></div>
+  <section class="blk"><div class="blk-h"><h3>Activity</h3><span>Last 20 weeks</span></div>${heatmap({ weeks: 20, fluid: true })}${heatLegend('<i style="background:none;box-shadow:inset 0 0 0 1.5px var(--course);margin-right:4px"></i>Today')}</section>
+  <section class="blk"><div class="blk-h"><h3>Rewards ahead</h3><span>Lessons to go</span></div>
+    <dl class="facts">${courses.filter(x => x.done < x.total && x.done > 0).sort((a, b) => (a.total - a.done) - (b.total - b.done)).map(x => `<div><dt>${x.reward}</dt><dd class="num">${x.total - x.done}</dd></div>`).join("")}</dl>
+  </section>
+  <section class="blk"><div class="blk-h"><h3>Milestones</h3><span>Control Systems</span></div>
+    <dl class="facts"><div><dt>Halfway</dt><dd>${icon("check", "ic-sm")}</dd></div><div><dt>Control ${cur.index + 1}</dt><dd class="num">${toMilestone} lessons</dd></div><div><dt>Finish</dt><dd class="num">${c.total - c.done} lessons</dd></div></dl>
+  </section>
+</aside>
+${tabbar("today")}`;
+</script>
+</body>
+</html>

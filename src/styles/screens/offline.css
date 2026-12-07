@@ -1,0 +1,13 @@
+/* Offline fallback page (served by the service worker when a navigation fails). */
+.offline { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; justify-items: center; padding: max(28px, calc(12px + var(--safe-top))) 20px 40px; }
+.offline-brand { align-self: start; justify-self: start; }
+.offline-card { align-self: center; width: min(440px, 100%); padding: 32px 30px 28px; margin-bottom: 8vh; }
+.offline-ic { display: inline-grid; color: var(--ink-2); margin-bottom: 14px; }
+.offline-ic .ic { width: 20px; height: 20px; }
+.offline-card h1 { font-size: var(--t-22); font-weight: 600; letter-spacing: -0.014em; }
+.offline-card p { margin-top: 8px; color: var(--ink-2); }
+.offline-actions { margin-top: 22px; display: flex; gap: 8px; }
+@media (max-width: 760px) {
+  .offline { padding: max(20px, calc(12px + var(--safe-top))) 16px 32px; }
+  .offline-card { padding: 26px 22px 22px; }
+}

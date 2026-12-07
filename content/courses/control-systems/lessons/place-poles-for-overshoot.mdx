@@ -1,0 +1,37 @@
+---
+id: "place-poles-for-overshoot"
+title: "Place poles for a target overshoot"
+type: "exercise"
+source:
+  name: "CourseHub"
+goal: "Turn an overshoot and settling-time specification into a target pole location, prove that gain alone cannot reach it, and add a zero to the controller that puts the closed-loop poles exactly there."
+steps:
+  - "Convert the specifications into a target: ζ = 0.707 and a 2% settling time of 1 s give dominant poles at s = −4 ± 4j."
+  - "Sketch the root locus of K/(s(s + 2)) and show that proportional gain alone can never reach those poles."
+  - "Add a zero with C(s) = K(s + z) and write the closed-loop characteristic polynomial in terms of K and z."
+  - "Match coefficients with (s + 4)² + 16 = s² + 8s + 32 to find K and z."
+  - "Check the angle condition at s = −4 + 4j with your values, and predict how the closed-loop zero changes the overshoot."
+hints:
+  - "With C(s) = K, the poles are −1 ± j√(K − 1) for K > 1: their real part is stuck at −1, so settling never gets faster than about 4 s."
+  - "With C(s) = K(s + z) the characteristic polynomial is s² + (2 + K)s + Kz. Matching gives K = 6 and z = 32/6 ≈ 5.33."
+  - "The angles from the zero, the pole at 0 and the pole at −2 to s = −4 + 4j are about 71.6°, 135° and 116.6°, and 71.6° − 135° − 116.6° = −180°. The closed-loop zero at −5.33 adds some overshoot beyond the 4.3% the pole formula predicts."
+links:
+  - label: "Designing a Lead Compensator with Root Locus (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=NMpmb0ihoFo"
+    kind: "video"
+---
+
+A unity-feedback loop controls the plant
+
+$$
+P(s) = \frac{1}{s(s + 2)}.
+$$
+
+| Requirement | Value |
+| --- | --- |
+| Step overshoot | about 4–5%, so $\zeta \approx 0.707$ |
+| 2% settling time | 1 s, so $\zeta\omega_n = 4$ |
+
+Recall $t_s \approx 4/(\zeta\omega_n)$, and that the angle between a pole and the negative real axis satisfies $\cos\theta = \zeta$. A damping ratio of $0.707$ puts the poles on the $45^\circ$ lines.
+
+A controller of the form $K(s + z)$ is a PD controller. In practice it is built as a lead compensator, with an extra pole far to the left to limit noise.

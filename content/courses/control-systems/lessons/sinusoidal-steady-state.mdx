@@ -1,0 +1,63 @@
+---
+id: "sinusoidal-steady-state"
+title: "Sinusoidal steady state"
+type: "reading"
+source:
+  name: "Åström & Murray, Feedback Systems, Chapter 6: Linear Systems"
+  url: "https://fbswiki.org/wiki/index.php/Linear_Systems"
+lede: "Push a sine wave into a stable linear system and, once the start-up wobble dies away, a sine wave comes out. Same frequency. Only two things change: how big it is, and how late it arrives."
+links:
+  - label: "Feedback Systems, Chapter 6: Linear Systems"
+    url: "https://fbswiki.org/wiki/index.php/Linear_Systems"
+    kind: "book"
+  - label: "Feedback Systems, Chapter 10: Frequency Domain Analysis"
+    url: "https://fbswiki.org/wiki/index.php/Frequency_Domain_Analysis"
+    kind: "book"
+  - label: "Example Frequency Response (Bode Plot) for Spring-Mass-Damper (Steve Brunton)"
+    url: "https://www.youtube.com/watch?v=e-8y4MTT7NQ"
+    kind: "video"
+---
+
+## What happens to a sine wave
+
+Take a stable system with transfer function $G(s)$ and drive it with $u(t) = A\sin\omega t$. The output has two parts. The first is a transient that depends on the initial conditions and decays at the rate of the system's slowest pole. The second persists for as long as the input does. That second part is the *sinusoidal steady state*.
+
+## The frequency response
+
+Both changes are read straight off the transfer function, evaluated on the imaginary axis at $s = i\omega$. The result is a complex number. Its magnitude is the gain and its angle is the phase:
+
+$$
+y_{ss}(t) = M A \sin(\omega t + \phi), \qquad M = \lvert G(i\omega)\rvert, \quad \phi = \arg G(i\omega).
+$$
+
+Åström and Murray write the imaginary unit as $i$; most control texts and this course's other lessons use $j$. They mean the same thing.
+
+**Key result.** For a stable linear system, the steady-state response to $\sin\omega t$ is a sinusoid at the same $\omega$, with gain $\lvert G(i\omega)\rvert$ and phase $\arg G(i\omega)$. Sweep $\omega$ and you have the whole frequency response.
+
+## Why it works
+
+Write the sine as a sum of two complex exponentials, $\sin\omega t = (e^{i\omega t} - e^{-i\omega t})/(2i)$. From the transfer function lesson, an exponential input $e^{st}$ produces $G(s)e^{st}$ once transients have died out. Apply that to each half with $s = \pm i\omega$. For a real system $G(-i\omega)$ is the complex conjugate of $G(i\omega)$, so the two halves recombine into a single real sine, scaled by $\lvert G(i\omega)\rvert$ and shifted by $\arg G(i\omega)$.
+
+Stability is essential. If $G$ had a pole in the right half-plane, its mode would grow and swamp the sinusoid, and there would be no steady state to speak of.
+
+## Gain and phase, read separately
+
+Gain above one amplifies, below one attenuates. Phase is almost always negative for physical systems, which is why we speak of phase *lag*. The output lags the input by $-\phi/\omega$ seconds, a positive delay because $\phi$ is negative. Keep the two apart: a system can pass a frequency at full strength and still be dangerously late, and in a feedback loop lateness is what causes oscillation.
+
+## Worked example: a first-order lag
+
+For $G(s) = 1/(\tau s + 1)$, put $s = i\omega$:
+
+$$
+M = \frac{1}{\sqrt{1 + \omega^2\tau^2}}, \qquad \phi = -\arctan\omega\tau.
+$$
+
+At low frequency the output follows the input almost perfectly. At $\omega = 1/\tau$, the **corner frequency**, the gain has fallen to $1/\sqrt{2} \approx 0.707$ and the output lags by $45^\circ$. Far above it, the gain falls in proportion to $1/\omega$ and the lag approaches $90^\circ$: the system barely responds at all.
+
+With numbers: $\tau = 0.1$ s and an input of amplitude 2 at $\omega = 10$ rad/s gives $M = 0.707$ and $\phi = -45^\circ$, so the steady-state output is $1.41\sin(10t - \pi/4)$, arriving $\pi/40 \approx 0.079$ s late.
+
+## Decibels
+
+Gains are usually quoted in decibels, $20\log_{10} M$. A gain of 10 is $+20$ dB, a gain of 1 is $0$ dB, and the corner-frequency gain $0.707$ is about $-3$ dB, which is why the corner is also called the $-3$ dB point. Decibels turn products of gains into sums, the trick that makes Bode plots drawable by hand.
+
+This is the single picture to carry into the Bode plot lessons: every curve you draw is just $M$ and $\phi$, plotted against $\omega$.

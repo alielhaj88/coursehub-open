@@ -1,0 +1,108 @@
+/* Course complete takeover (design/screens/celebrate-course.html). Scoped to .take; the sequence runs only while .play is on it. */
+.take { min-height: 100vh; display: grid; grid-template-rows: 56px 1fr; overflow-x: hidden; }
+.take-top { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 14px; }
+.take-top .brand { margin: 0; }
+.take-top .btn-icon { color: var(--ink-2); }
+
+.take .stage { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 72px; align-items: center; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 48px 56px; }
+.take .hero-map .map { display: block; }
+.take .hero-text { margin-top: 8px; padding-left: 4px; }
+.take .hero-text h1 { font-size: var(--t-48); line-height: 1.05; font-weight: 600; letter-spacing: -0.035em; outline: none; }
+.take .hero-text .ttl { margin-top: 10px; font-size: var(--t-22); font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+.take .hero-text .meta { margin-top: 14px; font-size: var(--t-13); }
+
+.take .side { display: grid; gap: 16px; }
+.take .reward { padding: 18px 20px 20px; display: grid; grid-template-columns: 40px 1fr; gap: 4px 14px; }
+.take .rw-ic { grid-row: span 2; width: 40px; height: 40px; border-radius: var(--r-md); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); display: grid; place-items: center; color: var(--ink); }
+.take .rw-ic > * { grid-area: 1 / 1; }
+.take .rw-ic .ic { width: 20px; height: 20px; }
+.take .rw-ic .lock { opacity: 0; color: var(--ink-2); }
+.take .rw-ic .shackle { transform-box: view-box; transform-origin: 10.5px 7px; }
+.take .rw-k { font-size: var(--t-12); color: var(--ink-2); display: flex; justify-content: space-between; }
+.take .rw-name { font-size: var(--t-18); font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; }
+.take .rw-copy { grid-column: 2; display: grid; color: var(--ink-2); margin-top: 2px; }
+.take .rw-copy > * { grid-area: 1 / 1; }
+.take .rw-copy .locked { opacity: 0; }
+.take .rw-act { grid-column: 2; margin-top: 12px; }
+.take .cert-stage { perspective: 1400px; }
+.take .cert { position: relative; background: var(--surface-1); border: 1px solid var(--line-2); border-radius: var(--r-xl); box-shadow: var(--shadow-pop); padding: 18px 20px 0; transform-origin: 50% 100%; overflow: hidden; }
+.take .cert-top { display: flex; align-items: center; justify-content: space-between; }
+.take .cert-top .brand { margin: 0; padding: 0; height: auto; font-size: var(--t-13); }
+.take .cert-top .brand-mark { width: 16px; height: 16px; }
+.take .cert-top span { font-size: var(--t-12); color: var(--ink-3); }
+.take .cert-art { margin: 10px -6px 4px; border-radius: var(--r-md); }
+.take .cert-name { font-size: var(--t-28); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+.take .cert-for { margin-top: 6px; color: var(--ink-2); text-wrap: pretty; }
+.take .cert-for b { color: var(--ink); font-weight: 500; }
+.take .cert-foot { display: grid; grid-template-columns: 1fr auto; margin: 16px -20px 0; padding: 12px 20px 14px; border-top: 1px solid var(--line); }
+.take .cert-foot dt { font-size: var(--t-11); color: var(--ink-3); }
+.take .cert-foot dd { font-size: var(--t-12); color: var(--ink); margin-top: 1px; }
+.take .cert-foot div:last-child { text-align: right; }
+.take .side-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.take .side-actions .share-pop.up { left: auto; right: 0; transform-origin: bottom right; }
+
+.take .hero-map .finish-fill { fill: var(--course-soft); stroke: none; }
+.take .hero-map .ripple { fill: none; stroke: var(--course); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; }
+.take .hero-map .control, .take .hero-map .dot, .take .hero-map .tick, .take .hero-map .start, .take .hero-map .numeral, .take .hero-map .finish-fill, .take .hero-map .ripple { transform-box: fill-box; transform-origin: center; }
+
+@keyframes cc-fadeIn { from { opacity: 0; } }
+@keyframes cc-rise { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+@keyframes cc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cc-pop { from { opacity: 0; transform: scale(0.3); } }
+@keyframes cc-ctlIn { 0% { opacity: 0; transform: scale(0.5); } 55% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes cc-dotPop { 0% { opacity: 0; transform: scale(0.2); } 50% { opacity: 1; transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes cc-fill { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes cc-ripple { 0% { opacity: 0; transform: scale(1); } 2% { opacity: 0.7; } 100% { opacity: 0; transform: scale(3.4); } }
+@keyframes cc-gone { from { opacity: 1; } to { opacity: 0; } }
+@keyframes cc-lockOff { from { opacity: 1; transform: scale(1); filter: blur(0); } to { opacity: 0; transform: scale(0.8); filter: blur(3px); } }
+@keyframes cc-giftIn { from { opacity: 0; transform: scale(0.7); filter: blur(3px); } }
+@keyframes cc-shackle { 0% { transform: none; } 45% { transform: translateY(-2.6px); } 100% { transform: translateY(-2.6px) rotate(22deg); } }
+@keyframes cc-unblur { from { filter: blur(8px); opacity: 0.5; } to { filter: blur(0); opacity: 1; } }
+@keyframes cc-certIn {
+  0% { opacity: 0; transform: translateY(64px) rotateX(34deg) scale(0.94); }
+  45% { opacity: 1; }
+  72% { transform: translateY(-3px) rotateX(-2.5deg) scale(1); }
+  100% { transform: none; }
+}
+
+.take.play .hero-map .contours { animation: cc-fadeIn 900ms var(--ease-out) both; }
+.take.play .hero-map .start { animation: cc-pop 420ms var(--ease-spring) 40ms both; }
+.take.play .hero-map .draw { stroke-dasharray: 1; animation: cc-draw var(--du) linear var(--dl) both; }
+.take.play .hero-map .tick { animation: cc-pop 240ms var(--ease-spring) var(--dl) both; }
+.take.play .hero-map .control { animation: cc-ctlIn 460ms var(--ease-out) var(--dl) both; }
+.take.play .hero-map .dot { animation: cc-dotPop 420ms var(--ease-out) var(--dl) both; }
+.take.play .hero-map .numeral { animation: cc-fadeIn 320ms var(--ease-out) var(--dl) both; }
+.take.play .hero-map .finish { stroke-dasharray: 1; animation: cc-draw 420ms var(--ease-in-out) var(--dl) both; }
+.take.play .hero-map .finish-fill { animation: cc-fill 560ms var(--ease-out) var(--dl) both; }
+.take.play .hero-map .ripple { animation: cc-ripple 1100ms var(--ease-out) var(--dl) both; }
+.take.play .seq { animation: cc-rise 640ms var(--ease-out) var(--dl) both; }
+.take.play .rw-ic .lock { animation: cc-lockOff 260ms var(--ease-out) 2860ms both; }
+.take.play .rw-ic .shackle { animation: cc-shackle 420ms var(--ease-spring) 2440ms both; }
+.take.play .rw-ic .gift { animation: cc-giftIn 380ms var(--ease-spring) 2940ms both; }
+.take.play .rw-name { animation: cc-unblur 700ms var(--ease-out) 2780ms both; }
+.take.play .rw-copy .locked { animation: cc-gone 220ms var(--ease-out) 2780ms both; }
+.take.play .rw-copy .open { animation: cc-rise 520ms var(--ease-out) 2900ms both; }
+.take.play .rw-act { animation: cc-rise 520ms var(--ease-out) 3060ms both; }
+.take.play .cert { animation: cc-certIn 1200ms cubic-bezier(0.22, 0.8, 0.26, 1) 3000ms both; }
+
+@media (max-width: 1180px) { .take .stage { gap: 48px; padding: 0 32px 48px; } }
+
+@media (max-width: 760px) {
+  .take { display: block; }
+  .take-top { height: calc(52px + var(--safe-top)); position: sticky; top: 0; z-index: 5; padding: var(--safe-top) 6px 0 6px; background: color-mix(in oklab, var(--bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(16px); }
+  .take-top .btn-icon { width: 40px; height: 40px; }
+  .take .stage { display: block; padding: 0 16px 40px; }
+  .take .hero-map { margin: 0 -6px; }
+  .take .hero-text { margin-top: 4px; padding: 0; }
+  .take .hero-text h1 { font-size: var(--t-36); }
+  .take .hero-text .ttl { font-size: var(--t-18); margin-top: 6px; }
+  .take .hero-text .meta { margin-top: 10px; gap: 4px 14px; }
+  .take .side { margin-top: 28px; gap: 14px; }
+  .take .reward { padding: 16px; }
+  .take .rw-act .btn { width: 100%; }
+  .take .rw-act { grid-column: 1 / -1; }
+  .take .cert { padding: 16px 16px 0; }
+  .take .cert-foot { margin: 14px -16px 0; padding: 12px 16px 14px; }
+  .take .cert-name { font-size: var(--t-22); }
+  .take .side-actions .btn { height: 46px; font-size: var(--t-14); }
+}

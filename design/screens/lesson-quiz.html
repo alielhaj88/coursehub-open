@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Check: reading Bode plots · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../lesson.css">
+<script src="../ch.js"></script>
+<script src="../lesson.js"></script>
+<style>
+  .lc-in.quiz { max-width: 680px; }
+  .qprog { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+  .qprog > span { color: var(--ink-2); white-space: nowrap; }
+  .qprog > span .num { color: var(--ink); }
+  .segs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; max-width: 220px; }
+  .segs i { height: 4px; border-radius: 2px; background: var(--line-2); }
+  .segs i.on { background: var(--course); }
+
+  .q { margin-top: 28px; }
+  .q-text { font-size: var(--t-18); line-height: 1.5; font-weight: 500; letter-spacing: -0.012em; text-wrap: pretty; }
+  .q-plot { margin-top: 18px; padding: 16px 18px 10px; border-radius: var(--r-lg); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line); }
+  .q-plot svg { width: 100%; height: auto; overflow: visible; }
+  .q-plot .gl { stroke: var(--line); }
+  .q-plot .gl.dec { stroke: var(--line-2); }
+  .q-plot .ax { stroke: var(--line-3); fill: none; }
+  .q-plot .asym { fill: none; stroke: var(--ink-3); stroke-width: 1.25; stroke-dasharray: 4 4; }
+  .q-plot .curve { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+  .q-plot text { font: 400 11px var(--font-mono); fill: var(--ink-3); }
+  .q-plot .unit { font: italic 13px "STIX Two Text", "Times New Roman", serif; fill: var(--ink-2); }
+
+  .opts { display: grid; gap: 8px; margin-top: 20px; }
+  .opt {
+    display: grid; grid-template-columns: 26px 1fr 20px; align-items: center; gap: 14px; min-height: 60px; padding: 8px 16px 8px 14px;
+    border-radius: var(--r-lg); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-2); text-align: left; width: 100%;
+    transition: background var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out), opacity var(--d-base) var(--ease-out);
+  }
+  .opt:hover { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-3); }
+  .opt kbd { min-width: 24px; height: 24px; font-size: 12px; }
+  .opt .m { font-size: 19px; color: var(--ink); }
+  .opt .mark { width: 20px; height: 20px; display: grid; place-items: center; }
+  .opt.is-dim { opacity: 0.55; }
+  .opt.is-dim:hover { background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .opt.is-right { background: color-mix(in oklab, var(--success) 9%, var(--surface-1)); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--success) 60%, transparent); }
+  .opt.is-right kbd { background: var(--success); color: var(--ink-inverse); box-shadow: none; }
+  .opt.is-right .mark { color: var(--success); }
+  .opt.is-right .mark .ic { width: 18px; height: 18px; stroke-width: 2; animation: pop var(--d-slow) var(--ease-spring) 200ms both; }
+  @keyframes pop { from { opacity: 0; transform: scale(0.4); } }
+  .opt.is-wrong { background: color-mix(in oklab, var(--danger) 7%, var(--surface-1)); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent); }
+  .opt.is-wrong kbd { background: color-mix(in oklab, var(--danger) 85%, var(--surface-1)); color: #fff; box-shadow: none; }
+  .opt.is-wrong .mark { color: var(--danger); }
+
+  .fb { display: grid; grid-template-columns: 20px 1fr; gap: 12px; margin-top: 16px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line); }
+  .fb > .ic { margin-top: 2px; width: 18px; height: 18px; stroke-width: 2; }
+  .fb.ok > .ic { color: var(--success); }
+  .fb.no > .ic { color: var(--danger); }
+  .fb b { display: block; font-size: var(--t-14); font-weight: 600; }
+  .fb p { margin-top: 4px; color: var(--ink-2); font-size: var(--t-14); line-height: 1.6; text-wrap: pretty; }
+  .fb p .m { color: var(--ink); }
+
+  .q-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }
+  .q-foot .hint { color: var(--ink-3); font-size: var(--t-12); display: inline-flex; align-items: center; gap: 6px; }
+
+  .state { display: flex; align-items: center; gap: 12px; margin: 64px 0 0; color: var(--ink-3); font: 400 var(--t-12) var(--font-mono); }
+  .state::before, .state::after { content: ""; flex: 1; border-top: 1px dashed var(--line-2); }
+  .q-wrong { margin-top: 24px; }
+  .q-wrong .q-text { font-size: var(--t-16); color: var(--ink-2); }
+
+  @media (max-width: 760px) {
+    .qprog { margin-top: 20px; }
+    .segs { max-width: none; }
+    .q { margin-top: 22px; }
+    .q-text { font-size: 17px; }
+    .q-plot { padding: 12px 10px 6px; }
+    .opt { gap: 12px; padding: 8px 14px 8px 12px; }
+    .opt .m { font-size: 17px; }
+    .q-foot .hint { display: none; }
+    .q-foot .btn { flex: 1; height: 44px; }
+    .q-foot .btn kbd { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const { icon, typeIcon, typeLabel } = CH;
+const { N } = LX;
+const L = LX.course.flat[22];
+
+/* ---- Bode magnitude of 100 / ((s+1)(s+10)) ---- */
+function plot() {
+  const W = 600, H = 220, X0 = 44, X1 = 584, dec = (X1 - X0) / 3, Y0 = 26, dbTop = 30, dbBot = -50, px = (H - 30 - Y0) / (dbTop - dbBot);
+  const x = w => X0 + (Math.log10(w) + 1) * dec, y = d => Y0 + (dbTop - d) * px;
+  let s = "";
+  for (let k = 0; k < 3; k++) for (let m = 1; m <= 10; m++) { const xx = x(Math.pow(10, k - 1) * m); s += `<path class="gl ${m === 1 || m === 10 ? "dec" : ""}" d="M${xx} ${y(dbTop)}V${y(dbBot)}"/>`; }
+  [20, 0, -20, -40].forEach(d => s += `<path class="gl" d="M${X0} ${y(d)}H${X1}"/><text x="${X0 - 8}" y="${y(d) + 4}" text-anchor="end">${d < 0 ? "−" + -d : d}</text>`);
+  [0.1, 1, 10, 100].forEach(w => s += `<text x="${x(w)}" y="${y(dbBot) + 18}" text-anchor="middle">${w}</text>`);
+  s += `<path class="ax" d="M${X0} ${y(dbTop)}V${y(dbBot)}H${X1}"/>`;
+  s += `<text class="unit" x="${X0 - 8}" y="${y(dbTop) + 4}" text-anchor="end">dB</text><text class="unit" x="${X1 + 8}" y="${y(dbBot) + 4}">ω</text>`;
+  s += `<path class="asym" d="M${x(0.1)} ${y(20)}L${x(1)} ${y(20)}L${x(10)} ${y(0)}L${x(100)} ${y(-40)}"/>`;
+  let d = ""; for (let i = 0; i <= 90; i++) { const w = Math.pow(10, -1 + i / 30), m = 100 / (Math.hypot(1, w) * Math.hypot(10, w)); d += (i ? "L" : "M") + x(w).toFixed(1) + " " + y(20 * Math.log10(m)).toFixed(1); }
+  s += `<path class="curve" d="${d}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bode magnitude plot: flat at 20 dB up to 1 rad per second, falling 20 dB per decade to 10 rad per second, then 40 dB per decade.">${s}</svg>`;
+}
+
+const fr = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const G = `<i>G</i>(<i>s</i>)<span class="op">=</span>`;
+const options = [
+  ["A", G + fr("10", "(<i>s</i> + 1)(<i>s</i> + 10)")],
+  ["B", G + fr("100", "(<i>s</i> + 1)(<i>s</i> + 10)")],
+  ["C", G + fr("10(<i>s</i> + 1)", "<i>s</i> + 10")],
+  ["D", G + fr("100", "<i>s</i>(<i>s</i> + 10)")],
+];
+const opt = ([k, f], state) => `<button class="opt ${state ? "is-" + state : ""}" role="radio" aria-checked="${state === "right" || state === "wrong"}"><kbd>${k}</kbd><span class="m">${f}</span><span class="mark">${state === "right" ? icon("check") : state === "wrong" ? icon("x") : ""}</span></button>`;
+const question = `The magnitude plot below is flat at ${N("20")} dB, then bends down twice. Which transfer function does it describe?`;
+
+const content = `
+  <h1 class="l-title">${L.title}</h1>
+  <div class="meta l-meta"><span>${icon(typeIcon.quiz)}${typeLabel.quiz}</span><span>${icon("user")}${L.source}</span><span>${N("5")} questions</span></div>
+
+  <div class="qprog"><span>Question ${N("3")} of ${N("5")}</span><span class="segs" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+
+  <section class="q" aria-label="Question 3">
+    <p class="q-text">${question}</p>
+    <div class="q-plot">${plot()}</div>
+    <div class="opts" role="radiogroup" aria-label="Answers">
+      ${options.map(o => opt(o, o[0] === "B" ? "right" : "dim")).join("")}
+    </div>
+    <div class="fb ok" role="status">${icon("check")}<div><b>Correct</b>
+      <p>Each real pole adds ${N("−20")} dB/decade after its corner frequency. The two bends at <span class="m"><i>ω</i> = 1</span> and <span class="m"><i>ω</i> = 10</span> are the two poles, and the low-frequency gain is <span class="m">100 / (1 · 10) = 10</span>, which is ${N("20")} dB.</p></div>
+    </div>
+    <div class="q-foot"><span class="hint"><kbd>A</kbd>–<kbd>D</kbd> to answer</span><button class="btn btn-primary btn-lg">Continue<kbd>↵</kbd></button></div>
+  </section>
+
+  <p class="state">State: wrong answer</p>
+  <section class="q q-wrong" aria-label="Question 3, answered incorrectly">
+    <p class="q-text">${question}</p>
+    <div class="opts" role="radiogroup" aria-label="Answers">
+      ${options.map(o => opt(o, o[0] === "D" ? "wrong" : "")).join("")}
+    </div>
+    <div class="fb no" role="status">${icon("x")}<div><b>Not quite</b>
+      <p>A pole at <span class="m"><i>s</i> = 0</span> makes the plot fall from the far left, with no flat region at all. Look at where this plot is flat, and what sets its height.</p></div>
+    </div>
+    <div class="q-foot"><span class="hint">Retries are free. Only the idea counts.</span><button class="btn btn-lg">${icon("refresh")}Try again</button></div>
+  </section>`;
+
+LX.render({ n: 23, content, inner: "quiz" });
+</script>
+</body>
+</html>

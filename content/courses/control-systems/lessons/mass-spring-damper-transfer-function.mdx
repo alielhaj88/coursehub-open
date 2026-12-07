@@ -1,0 +1,33 @@
+---
+id: "mass-spring-damper-transfer-function"
+title: "Derive G(s) for a mass–spring–damper"
+type: "exercise"
+source:
+  name: "CourseHub"
+goal: "Derive the transfer function from applied force to position for a mass–spring–damper, read off its poles, natural frequency and damping ratio, and predict its response to a 10 N step force before you ever simulate it."
+steps:
+  - "Draw the free-body diagram and write Newton's second law: m ẍ = F − c ẋ − k x."
+  - "Laplace-transform with zero initial conditions and solve for G(s) = X(s)/F(s)."
+  - "Substitute the given values and find the two poles."
+  - "Match the denominator to s² + 2ζωₙ s + ωₙ² to read off ωₙ and ζ."
+  - "Predict the final displacement for a 10 N step and its percent overshoot, using Mp = exp(−πζ / √(1 − ζ²))."
+hints:
+  - "G(s) = 1 / (ms² + cs + k). With m = 1 the denominator is already monic."
+  - "The characteristic polynomial is s² + 6s + 25, so the poles are −3 ± 4j, ωₙ = 5 rad/s and ζ = 0.6."
+  - "The final value is 10 · G(0) = 10/25 = 0.4 m, and ζ = 0.6 gives an overshoot of about 9.5%."
+links:
+  - label: "Feedback Systems, Chapter 9: Transfer Functions"
+    url: "https://fbswiki.org/wiki/index.php/Transfer_Functions"
+    kind: "book"
+---
+
+A block of mass $m$ slides on a frictionless surface. A spring of stiffness $k$ and a viscous damper $c$ connect it to a wall. A force $F(t)$ pushes the block; $x$ is its displacement from rest.
+
+| Parameter | Symbol | Value |
+| --- | --- | --- |
+| Mass | $m$ | $1\ \text{kg}$ |
+| Damping | $c$ | $6\ \text{N·s/m}$ |
+| Stiffness | $k$ | $25\ \text{N/m}$ |
+| Step force | $F$ | $10\ \text{N}$, applied at $t = 0$ |
+
+Input: force $F$. Output: displacement $x$.

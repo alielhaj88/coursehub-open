@@ -1,0 +1,120 @@
+/* Today: the page <style> block of design/screens/home.html, plus the Today frames of states.html
+   (first run with no courses, and the loading skeleton). */
+
+.up { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; padding: 28px 28px 26px; }
+.up h2 { font-size: var(--t-28); line-height: 1.15; font-weight: 600; letter-spacing: -0.028em; text-wrap: balance; }
+.up .ctx { margin-top: 8px; color: var(--ink-2); font-size: var(--t-14); }
+.up .ctx b { color: var(--ink); font-weight: 500; }
+.up .meta { margin-top: 18px; }
+.up-actions { display: grid; justify-items: end; gap: 10px; }
+:where(.up) .hint { color: var(--ink-2); font-size: var(--t-12); }
+:where(.up) .hint .num { color: var(--ink); }
+.course { margin-top: 20px; }
+.course .panel-head .l { display: flex; align-items: baseline; gap: 12px; }
+.course .panel-head .l span { color: var(--ink-2); }
+.reward { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.reward b { color: var(--ink); font-weight: 500; }
+.reward .ic { color: var(--ink-3); }
+.course-body { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 24px; padding: 16px 20px 16px 16px; align-items: start; }
+.others { margin-top: 36px; }
+.others .row { grid-template-columns: 1fr 180px 230px 16px; }
+.others .row:hover { background: color-mix(in oklab, var(--surface-2) 60%, transparent); }
+.others .row > .ic { color: var(--ink-3); }
+.streak { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 18px; }
+.streak-n { font: 600 64px/.8 var(--font-control); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.streak-l { margin-top: 10px; color: var(--ink-2); }
+.best { text-align: right; color: var(--ink-2); font-size: var(--t-12); }
+.best .num { display: block; font-size: var(--t-16); color: var(--ink); margin-bottom: 2px; }
+.todo { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-1); border: 1px solid var(--line); }
+.todo .ic { margin-top: 2px; color: var(--warning); }
+.todo b { display: block; font-weight: 500; }
+.todo span { color: var(--ink-2); font-size: var(--t-12); }
+:where(.rail) .blk { margin-top: 32px; }
+:where(.rail) .blk-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+:where(.rail) .blk-h h3 { font-size: var(--t-13); font-weight: 600; }
+:where(.rail) .blk-h span { color: var(--ink-2); font-size: var(--t-12); }
+
+/* app additions: the studied-today card, clickable section rows, the heading of the "Other courses" list */
+.todo.is-done .ic { color: var(--ink-2); }
+.course .cd tbody tr { cursor: pointer; }
+.course .cd tbody tr:focus-visible { outline: 2px solid var(--course); outline-offset: -2px; }
+.others .section-head .h { color: var(--ink); font-size: var(--t-13); font-weight: 600; }
+
+/* ---------- first run: no courses (states.html "First run") ---------- */
+.first .main { display: flex; flex-direction: column; }
+.empty { flex: 1; display: grid; place-items: center; padding: 8px 0 24px; }
+.empty-in { display: grid; justify-items: center; text-align: center; max-width: 460px; }
+.empty .map { width: 400px; max-width: 100%; margin-bottom: 26px; }
+.sample .leg, .sample .leg.final { stroke: var(--course-faint); stroke-dasharray: 3 4; }
+.sample .control, .sample .finish, .sample .start { stroke: var(--course-faint); fill: var(--bg); }
+.sample .start { stroke-dasharray: 3 3; }
+.sample .contour { opacity: .7; }
+.sample .tick { stroke: var(--course-faint); opacity: .7; }
+.empty h2 { font-size: var(--t-18); font-weight: 600; letter-spacing: -0.016em; }
+.empty p { margin-top: 6px; color: var(--ink-2); text-wrap: balance; }
+.empty .more { margin-top: 18px; display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 500; border-radius: var(--r-xs); }
+.empty .more:hover { color: var(--ink); }
+.empty .more .ic { color: var(--ink-3); }
+
+/* ---------- loading skeleton (states.html "Loading") ---------- */
+.sk-up { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; padding: 30px 28px 28px; }
+.sk-up .act { display: grid; justify-items: end; gap: 14px; }
+.sk-course { margin-top: 20px; }
+.sk-course .panel-head { gap: 16px; }
+.sk-body { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 24px; padding: 16px 20px 16px 16px; }
+.sk-map { height: 252px; border-radius: var(--r-md); }
+.sk-rows > div { display: flex; align-items: center; gap: 14px; height: 32px; border-bottom: 1px solid var(--line); padding: 0 8px; }
+.sk-rows > div:first-child { border-bottom-color: var(--line-2); }
+.sk-rows .grow { flex: 1; }
+.sk-heat { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin-top: 30px; }
+.sk-heat i { aspect-ratio: 1; height: auto; border-radius: 2px; }
+.sk-facts > div { display: flex; justify-content: space-between; align-items: center; height: 34px; border-bottom: 1px solid var(--line); }
+
+/* With the 320px rail beside it, the map plus the four-column table needs about 1440px: below that the table
+   overflowed the panel, so the map stacks above it. */
+@media (max-width: 1360px) {
+  .course-body { grid-template-columns: 1fr; }
+  .sk-body { grid-template-columns: 1fr; }
+}
+@media (max-width: 1180px) {
+  .course-body { grid-template-columns: 1fr; }
+  .sk-body { grid-template-columns: 1fr; }
+  .sk-map { height: 200px; }
+}
+@media (max-width: 760px) {
+  .page-head { display: none; }
+  .up { grid-template-columns: 1fr; padding: 20px; }
+  .up h2 { font-size: var(--t-22); }
+  .up-actions { justify-items: stretch; }
+  .up-actions .btn { width: 100%; }
+  .up .meta { margin-top: 14px; gap: 6px 14px; }
+  /* panel head: the title wraps under its own weight; the count stays in one piece beside or below it */
+  .course .panel-head { height: auto; min-height: 52px; padding: 13px 16px; }
+  .course .panel-head .l { flex-wrap: wrap; column-gap: 10px; row-gap: 2px; min-width: 0; }
+  .course .panel-head .l h3 { line-height: 1.35; }
+  .course .panel-head .l > span { white-space: nowrap; font-size: var(--t-13); }
+  .course-body { padding: 8px 8px 6px; gap: 6px; }
+  .course .cd .hide-m { display: none; }
+  /* section rows: 48px touch rows with real vertical padding, so a title that wraps still has air above and below */
+  .course .cd th { height: 34px; }
+  .course .cd th:first-child, .course .cd td.k { padding-left: 10px; }
+  .course .cd th:last-child, .course .cd td.r { padding-right: 10px; }
+  .course .cd td { height: 50px; padding-top: 12px; padding-bottom: 12px; line-height: 1.35; }
+  .course .cd td.k { width: 32px; font-size: 16px; }
+  .course .cd td.t { padding-left: 4px; text-wrap: pretty; }
+  .course .cd td.r { padding-left: 12px; vertical-align: middle; }
+  .course .cd tbody tr:active td { background: color-mix(in oklab, var(--ink) 5%, transparent); }
+  .others .row { grid-template-columns: 1fr auto; }
+  .others .row .reward, .others .row > .ic { display: none; }
+  .rail-m { display: grid; grid-template-columns: 1fr; }
+  .streak-n { font-size: 52px; }
+
+  .empty { align-content: start; padding-top: 28px; }
+  .empty .map { width: 100%; margin-bottom: 22px; }
+  .sk-up { grid-template-columns: 1fr; padding: 20px; }
+  .sk-up .act { justify-items: stretch; }
+  .sk-up .act .sk:first-child { width: 100% !important; }
+  .sk-body { padding: 12px; }
+  .loading > .rail { display: none; }
+  .sk-course .panel-head > .sk { display: none; }
+}

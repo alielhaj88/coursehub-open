@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Certificate · Linear Algebra for Engineers · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<style>
+  /* ---------- page ---------- */
+  .main { padding-top: 22px; }
+  .c-back { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; margin-left: -4px; border-radius: var(--r-sm); color: var(--ink-2); font-weight: 500; transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
+  .c-back:hover { background: var(--surface-2); color: var(--ink); }
+  .c-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 12px 0 20px; }
+  .c-top h1 { font-size: var(--t-22); font-weight: 600; letter-spacing: -0.022em; line-height: 1.2; }
+  .c-top p { margin-top: 4px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+  .c-top p .chip-success .ic { width: 13px; height: 13px; }
+  .c-actions { display: flex; gap: 8px; flex: none; }
+  .c-actions .btn .ic { color: var(--ink-3); }
+  .c-actions .btn-primary .ic { color: currentColor; }
+
+  .stage { position: relative; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--stage); padding: 36px 40px; overflow: hidden; }
+  .fit { position: relative; margin: 0 auto; }
+  .fit > .art { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .viewer .fit { width: min(100%, calc((100vh - 252px) * 1400 / 990)); min-width: 280px; }
+  .viewer .art { box-shadow: 0 0 0 1px var(--line-2), 0 30px 60px -24px rgba(0,0,0,.55), 0 8px 18px -8px rgba(0,0,0,.35); }
+  :root[data-theme="light"] .viewer .art { box-shadow: 0 0 0 1px var(--line-2), 0 30px 60px -28px rgba(10,10,12,.22), 0 6px 14px -6px rgba(10,10,12,.08); }
+
+  .m-actions, .m-facts { display: none; }
+
+  .formats { margin-top: 40px; }
+  .fmt-row { display: grid; grid-template-columns: 0.8fr 1.9108fr 0.5625fr; gap: 24px; margin-top: 18px; align-items: start; }
+  .fmt { min-width: 0; }
+  .fmt-frame { position: relative; width: 100%; border-radius: var(--r-md); overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); background: var(--e-paper); }
+  .fmt-frame > .art { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .fmt figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; min-height: 28px; }
+  .fmt figcaption b { font-weight: 500; }
+  .fmt figcaption .num { color: var(--ink-3); font-size: var(--t-12); }
+  .fmt figcaption .btn { color: var(--ink-3); }
+  .fmt figcaption .btn:hover { color: var(--ink); }
+  .fmt-l { display: grid; gap: 1px; min-width: 0; }
+
+  /* ---------- certificate material (both themes, from tokens) ---------- */
+  :root { --stage: var(--surface-1); --e-paper: var(--bg); --e-grid: rgba(255,255,255,.02); --e-grid-2: rgba(255,255,255,.036); --e-rule: var(--line-2); --e-rule-2: var(--line-3); --e-contour: rgba(255,255,255,.055); }
+  :root[data-theme="light"] { --stage: var(--surface-2); --e-paper: var(--surface-1); --e-grid: rgba(10,10,12,.026); --e-grid-2: rgba(10,10,12,.05); --e-contour: rgba(10,10,12,.06); }
+
+  .e { position: relative; background: var(--e-paper); color: var(--ink); overflow: hidden; font-family: var(--font-ui); line-height: 1.3;
+       --surface-1: var(--e-paper); --contour: var(--e-contour); font-feature-settings: "ss01", "cv11"; }
+  .e-grid { position: absolute; background-image:
+      linear-gradient(var(--e-grid-2) 1px, transparent 1px), linear-gradient(90deg, var(--e-grid-2) 1px, transparent 1px),
+      linear-gradient(var(--e-grid) 1px, transparent 1px), linear-gradient(90deg, var(--e-grid) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px; background-position: -1px -1px; }
+  .e-chrome { position: absolute; inset: 0; pointer-events: none; }
+  .e-chrome .fr { fill: none; stroke: var(--e-rule-2); }
+  .e-chrome .mk { stroke: var(--ink-2); fill: none; }
+  .e-chrome .tk { stroke: var(--e-rule); }
+  .e-chrome .tk2 { stroke: var(--e-rule-2); }
+  .e-in { position: absolute; display: flex; flex-direction: column; }
+  .e-mark { color: var(--course); flex: none; }
+  .e-hd { background: var(--e-paper); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--e-rule); flex: none; }
+  .e-brand { display: flex; align-items: center; gap: 12px; }
+  .e-brand b { font-weight: 600; letter-spacing: -0.015em; }
+  .e-brand i { width: 1px; align-self: stretch; background: var(--e-rule-2); margin: 4px 4px; }
+  .e-brand span { color: var(--ink-2); font-weight: 500; }
+  .e-hd-r { display: flex; gap: 28px; color: var(--ink-2); font-family: var(--font-mono); letter-spacing: 0.01em; }
+  .e-hd-r span:first-child { color: var(--ink-3); }
+  .e-name { font-weight: 600; letter-spacing: -0.058em; line-height: .9; margin-left: -0.04em; white-space: nowrap; }
+  .e-has { color: var(--ink-2); }
+  .e-course { font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+  .e-desc { color: var(--ink-2); text-wrap: pretty; }
+  .e-map { position: relative; }
+  .e-map .map { overflow: visible; }
+  .e .map .an-l { stroke: var(--ink-3); stroke-width: .6; fill: none; }
+  .e .map .an-d { fill: var(--ink-2); }
+  .e .map .an-t { font-family: var(--font-mono); fill: var(--ink-2); letter-spacing: .04em; }
+  .e .map .an-t tspan.k { fill: var(--ink-3); }
+  .e .map .dim { stroke: var(--ink-3); stroke-width: .6; fill: none; }
+  .e .map .dim-t { font-family: var(--font-mono); fill: var(--ink-3); letter-spacing: .06em; }
+
+  /* title block */
+  .tb { background: var(--e-paper); display: grid; border-top: 1px solid var(--e-rule-2); flex: none; }
+  .tb > div { border-right: 1px solid var(--e-rule); border-bottom: 1px solid var(--e-rule); min-width: 0; }
+  .tb > div.r0 { border-right: 0; }
+  .tb > div.b0 { border-bottom: 0; }
+  .tb .l { display: block; color: var(--ink-3); font-weight: 500; }
+  .tb .v { display: block; color: var(--ink); font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+  .tb .v.num { letter-spacing: -0.02em; }
+  .tb .s { display: block; color: var(--ink-3); }
+  .tb ol { display: grid; grid-auto-flow: column; }
+  .tb li { display: flex; align-items: baseline; color: var(--ink-2); white-space: nowrap; }
+  .tb li .ctl { color: var(--ink-3); }
+  .tb .iss { display: flex; justify-content: space-between; }
+  .tb .iss .v { display: flex; align-items: center; gap: 8px; }
+  .dots line { stroke: var(--ink-3); stroke-width: 1; } .dots line.lg { stroke: var(--ink); }
+  .dots circle { fill: none; stroke: var(--course); stroke-width: 1.5; } .dots circle.f { fill: var(--course); stroke: none; }
+
+  /* ---- A: certificate 1400 x 990 ---- */
+  .e-a4 .e-hd { height: 76px; padding: 0 32px; font-size: 18px; }
+  .e-a4 .e-hd-r { font-size: 14px; }
+  .e-a4 .e-body { flex: 1; display: grid; grid-template-columns: 1fr 640px; align-items: center; padding: 0 28px 0 56px; }
+  .e-a4 .e-name { font-size: 164px; }
+  .e-a4 .e-has { font-size: 21px; margin-top: 44px; }
+  .e-a4 .e-course { font-size: 52px; margin-top: 8px; max-width: 560px; }
+  .e-a4 .e-desc { font-size: 17px; line-height: 1.55; margin-top: 22px; max-width: 470px; }
+  .e-a4 .tb { grid-template-columns: 2.3fr .95fr .95fr 1.15fr 1.45fr 2fr; }
+  .e-a4 .tb > div { padding: 16px 20px 0; height: 86px; }
+  .e-a4 .tb > div.tall { height: 132px; padding-top: 16px; }
+  .e-a4 .tb .l { font-size: 14px; margin-bottom: 7px; }
+  .e-a4 .tb .v { font-size: 21px; }
+  .e-a4 .tb .s { font-size: 14px; margin-top: 6px; }
+  .e-a4 .tb ol { grid-template-rows: repeat(3, auto); gap: 6px 44px; justify-content: start; margin-top: 1px; }
+  .e-a4 .tb li { font-size: 16px; gap: 11px; }
+  .e-a4 .tb li .ctl { font-size: 18px; width: 10px; }
+
+  /* ---- Feed 1080 x 1350 ---- */
+  .e-feed .e-hd { height: 72px; padding: 0 30px; font-size: 20px; }
+  .e-feed .e-hd-r { font-size: 16px; }
+  .e-feed .e-map { margin: 34px 30px 0 20px; }
+  .e-feed .e-copy { padding: 0 44px; margin-top: auto; margin-bottom: 44px; }
+  .e-feed .e-name { font-size: 176px; }
+  .e-feed .e-has { font-size: 28px; margin-top: 40px; }
+  .e-feed .e-course { font-size: 66px; margin-top: 8px; }
+  .e-feed .tb { grid-template-columns: 1fr 1fr 1.5fr 1.9fr; }
+  .e-feed .tb > div { padding: 18px 24px 0; height: 104px; }
+  .e-feed .tb .l { font-size: 17px; margin-bottom: 10px; }
+  .e-feed .tb .v { font-size: 27px; }
+
+  /* ---- Link 1200 x 628 ---- */
+  .e-link .e-hd { height: 56px; padding: 0 24px; font-size: 17px; }
+  .e-link .e-hd-r { font-size: 14px; }
+  .e-link .e-body { flex: 1; display: grid; grid-template-columns: 1fr 520px; align-items: center; padding: 0 12px 0 40px; }
+  .e-link .e-name { font-size: 104px; }
+  .e-link .e-has { font-size: 20px; margin-top: 30px; }
+  .e-link .e-course { font-size: 38px; margin-top: 6px; max-width: 520px; }
+  .e-link .tb { grid-template-columns: 1fr 1fr 1.5fr 1.9fr; }
+  .e-link .tb > div { padding: 12px 20px 0; height: 76px; }
+  .e-link .tb .l { font-size: 13px; margin-bottom: 6px; }
+  .e-link .tb .v { font-size: 20px; }
+
+  /* ---- Story 1080 x 1920 ---- */
+  .e-story .e-hd { height: 84px; padding: 0 32px; font-size: 22px; }
+  .e-story .e-hd-r { font-size: 18px; }
+  .e-story .e-map { margin: 130px 24px 0 14px; }
+  .e-story .e-copy { padding: 0 52px; margin-top: 60px; }
+  .e-story .e-name { font-size: 214px; }
+  .e-story .e-has { font-size: 34px; margin-top: 50px; }
+  .e-story .e-course { font-size: 84px; margin-top: 10px; }
+  .e-story .tb { grid-template-columns: 1fr 1fr; margin-top: auto; margin-bottom: 150px; border-bottom: 1px solid var(--e-rule); }
+  .e-story .tb > div { padding: 24px 32px 0; height: 138px; }
+  .e-story .tb .l { font-size: 22px; margin-bottom: 12px; }
+  .e-story .tb .v { font-size: 38px; }
+
+  @media (max-width: 1180px) { .c-top { flex-direction: column; align-items: flex-start; } }
+  @media (max-width: 760px) {
+    .main { padding-top: 4px; }
+    .c-back, .c-top .c-actions { display: none; }
+    .c-top { margin: 6px 0 16px; }
+    .c-top h1 { font-size: var(--t-22); }
+    .c-top p { flex-wrap: wrap; font-size: var(--t-13); }
+    .stage { margin: 0 -16px; border-radius: 0; border-left: 0; border-right: 0; padding: 20px 16px; }
+    .viewer .fit { width: 100%; min-width: 0; }
+    .m-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .m-actions .btn-primary { grid-column: 1 / -1; }
+    .m-facts { display: block; margin-top: 28px; }
+    .m-facts h3 { font-size: var(--t-14); font-weight: 600; margin-bottom: 4px; }
+    .m-facts dl.facts div { min-height: 44px; }
+    .m-facts dd.num { font-size: var(--t-13); }
+    .formats { margin-top: 32px; }
+    .fmt-row { display: flex; overflow-x: auto; gap: 14px; margin: 14px -16px 0; padding: 0 16px 6px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+    .fmt-row::-webkit-scrollbar { display: none; }
+    .fmt { flex: none; width: calc(300px * var(--ar)); scroll-snap-align: start; }
+    .fmt figcaption .btn { width: 40px; height: 40px; }
+  }
+  .fit-phone { display: none; }
+  @media (max-width: 760px) { .fit-desk { display: none; } .fit-phone { display: block; width: 100%; } }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const { icon, byId, user, courseMap, nav, tabbar, rng } = CH;
+const c = byId["linear-algebra"];
+const D = {
+  name: user.name, course: c.title, completed: c.completed, started: "Jun 2026", id: c.credential, serial: "002",
+  lessons: c.total, sections: c.sec.length, secs: c.sec.map(s => ({ n: s.index + 1, title: s.title, count: s.count })),
+};
+const MARK = (s) => CH.mark(s, "e-mark");
+
+/* ---------- map with drafting annotations (start, finish, overall dimension) ---------- */
+function mapPoints(svg) {
+  const num = "(-?[\\d.]+)";
+  const fin = svg.match(new RegExp(`class="finish[^"]*" cx="${num}" cy="${num}"`));
+  const tri = svg.match(/class="start" points="([^"]+)"/)[1].split(" ").map(p => p.split(",").map(Number));
+  const ctl = [...svg.matchAll(new RegExp(`class="control[^"]*" cx="${num}" cy="${num}"`, "g"))].map(m => ({ x: +m[1], y: +m[2] }));
+  return { start: { x: tri.reduce((a, p) => a + p[0], 0) / 3, y: tri.reduce((a, p) => a + p[1], 0) / 3 }, finish: { x: +fin[1], y: +fin[2] }, ctl };
+}
+function engineeredMap(o = {}) {
+  const W = 440, H = 290;
+  let svg = courseMap(c, { w: W, h: H, complete: true });
+  const P = mapPoints(svg); const fs = o.fs || 7.4;
+  const all = [P.start, P.finish, ...P.ctl];
+  const minX = Math.min(...all.map(p => p.x)) - 13, maxX = Math.max(...all.map(p => p.x)) + 13, maxY = Math.max(...all.map(p => p.y)) + 34;
+  const callout = (p, label, k, dx) => {
+    const r = 17, sx = p.x + dx * r * .62, sy = p.y - r * .78, ex = p.x + dx * 24, ey = p.y - 32, tx = ex + dx * (dx < 0 ? 30 : 14);
+    return `<path class="an-l" d="M${sx} ${sy}L${ex} ${ey}H${tx}"/><circle class="an-d" cx="${sx}" cy="${sy}" r="1.1"/>
+      <text class="an-t" x="${tx + dx * 3}" y="${ey + fs * .34}" font-size="${fs}" text-anchor="${dx < 0 ? "end" : "start"}"><tspan class="k">${k}</tspan>  ${label}</text>`;
+  };
+  const sDir = P.start.x < P.finish.x ? -1 : 1;
+  let an = callout(P.start, D.started.toUpperCase(), "START", sDir) + callout(P.finish, D.completed.toUpperCase(), "FINISH", -sDir);
+  if (o.dim !== false) {
+    const low = P.ctl.reduce((m, p) => p.y > m.y ? p : m, P.ctl[0]);
+    const y = Math.min(H - 3, maxY + 22), tw = 98, t0 = minX + 14, gx = low.x;
+    an += `<path class="dim" d="M${minX} ${y - 5}V${y + 5}M${maxX} ${y - 5}V${y + 5}M${minX} ${y}H${t0 - 4}M${t0 + tw + 4} ${y}H${gx - 9}M${gx + 9} ${y}H${maxX}M${minX + 5} ${y - 2.2}L${minX} ${y}L${minX + 5} ${y + 2.2}M${maxX - 5} ${y - 2.2}L${maxX} ${y}L${maxX - 5} ${y + 2.2}"/>
+      <text class="dim-t" x="${t0}" y="${y + fs * .34}" font-size="${fs * .92}" textLength="${tw}" lengthAdjust="spacingAndGlyphs">${D.lessons} LESSONS · ${D.sections} SECTIONS</text>`;
+  }
+  return svg.replace("</svg>", `<g class="anno">${an}</g></svg>`);
+}
+
+/* issuer seal: finish symbol ringed by one tick per lesson; section boundaries get long ticks */
+function dots(size) {
+  const c = size / 2, L = CH.byId["linear-algebra"], total = L.total; let t = "", acc = 0;
+  const bounds = new Set(L.sec.map(x => (acc += x.count)));
+  for (let i = 0; i < total; i++) {
+    const a = (i / total) * Math.PI * 2 - Math.PI / 2, long = bounds.has(i) || i === 0, r1 = c - 3, r2 = r1 - (long ? 9 : 5);
+    t += `<line class="${long ? "lg" : ""}" x1="${c + r1 * Math.cos(a)}" y1="${c + r1 * Math.sin(a)}" x2="${c + r2 * Math.cos(a)}" y2="${c + r2 * Math.sin(a)}"/>`;
+  }
+  return `<svg class="dots" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${t}<circle cx="${c}" cy="${c}" r="${c * .36}"/><circle class="o" cx="${c}" cy="${c}" r="${c * .22}"/><circle class="f" cx="${c}" cy="${c}" r="${c * .08}"/></svg>`;
+}
+
+/* ---------- sheet chrome: hairline frame, crop + registration marks, ruler ticks ---------- */
+function chrome(W, H, m) {
+  let s = `<rect class="fr" x="${m - .5}" y="${m - .5}" width="${W - 2 * m + 1}" height="${H - 2 * m + 1}"/>`;
+  const a = Math.round(m * .2), b = Math.round(m * .72);
+  [[m, m, -1, -1], [W - m, m, 1, -1], [m, H - m, -1, 1], [W - m, H - m, 1, 1]].forEach(([x, y, dx, dy]) => {
+    s += `<path class="mk" d="M${x + dx * a} ${y - .5}H${x + dx * b}M${x - .5} ${y + dy * a}V${y + dy * b}"/>`;
+  });
+  const reg = (x, y, r) => `<g class="mk"><circle cx="${x}" cy="${y}" r="${r}"/><path d="M${x - r * 2} ${y}H${x + r * 2}M${x} ${y - r * 2}V${y + r * 2}"/></g>`;
+  s += reg(m / 2, H / 2, m * .13) + reg(W - m / 2, H / 2, m * .13) + reg(W / 2, m / 2, m * .13) + reg(W / 2, H - m / 2, m * .13);
+  for (let x = m + 10; x < W - m; x += 10) { const k = (x - m) % 100 === 0, h = k ? 9 : (x - m) % 50 === 0 ? 6 : 3; s += `<path class="${k ? "tk2" : "tk"}" d="M${x - .5} ${m}V${m + h}M${x - .5} ${H - m}V${H - m - h}"/>`; }
+  for (let y = m + 10; y < H - m; y += 10) { const k = (y - m) % 100 === 0, h = k ? 9 : (y - m) % 50 === 0 ? 6 : 3; s += `<path class="${k ? "tk2" : "tk"}" d="M${m} ${y - .5}H${m + h}M${W - m} ${y - .5}H${W - m - h}"/>`; }
+  return `<svg class="e-chrome" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${s}</svg>`;
+}
+
+const FMT = { a4: { W: 1400, H: 990, m: 40 }, feed: { W: 1080, H: 1350, m: 36 }, link: { W: 1200, H: 628, m: 24 }, story: { W: 1080, H: 1920, m: 40 } };
+const header = (fmt, s) => `<header class="e-hd"><div class="e-brand">${MARK(s)}<b>CourseHub</b><i></i><span>Certificate of completion</span></div><div class="e-hd-r"><span>No. ${D.serial}</span><span>${D.id}</span></div></header>`;
+const cell = (l, v, cls = "", extra = "") => `<div class="${cls}"><span class="l">${l}</span><span class="v ${/\d/.test(v) ? "num" : ""}">${v}</span>${extra}</div>`;
+const copy = () => `<div class="e-copy"><h2 class="e-name">${D.name}</h2><p class="e-has">completed</p><p class="e-course">${D.course}</p>`;
+
+const BODY = {
+  a4: () => `${header("a4", 22)}
+    <div class="e-body">${copy()}<p class="e-desc">${c.subtitle} ${D.lessons} lessons across ${D.sections} sections, every control punched.</p></div>
+      <figure class="e-map">${engineeredMap({ fs: 7.2 })}</figure></div>
+    <div class="tb">
+      ${cell("Course", D.course)}${cell("Sections", String(D.sections))}${cell("Lessons", String(D.lessons))}${cell("Started", D.started)}${cell("Completed", D.completed)}${cell("Credential ID", D.id, "r0")}
+      <div class="tall b0" style="grid-column: span 3"><span class="l">Sections</span><ol>${D.secs.map(s => `<li><span class="ctl">${s.n}</span>${s.title}</li>`).join("")}</ol></div>
+      <div class="tall b0" style="grid-column: span 2"><span class="l">Recipient</span><span class="v">${D.name}</span><span class="s">Self-signed on completion</span></div>
+      <div class="tall b0 r0 iss"><div><span class="l">Issued by</span><span class="v">${MARK(18)}CourseHub</span><span class="s">Personal course record</span></div>${dots(82)}</div>
+    </div>`,
+  feed: () => `${header("feed", 24)}
+    <figure class="e-map">${engineeredMap({ fs: 6.4 })}</figure>
+    ${copy()}</div>
+    <div class="tb">${cell("Sections", String(D.sections), "b0")}${cell("Lessons", String(D.lessons), "b0")}${cell("Completed", D.completed, "b0")}${cell("Credential ID", D.id, "b0 r0")}</div>`,
+  link: () => `${header("link", 20)}
+    <div class="e-body">${copy()}</div><figure class="e-map">${engineeredMap({ fs: 7.6, dim: false })}</figure></div>
+    <div class="tb">${cell("Sections", String(D.sections), "b0")}${cell("Lessons", String(D.lessons), "b0")}${cell("Completed", D.completed, "b0")}${cell("Credential ID", D.id, "b0 r0")}</div>`,
+  story: () => `${header("story", 26)}
+    <figure class="e-map">${engineeredMap({ fs: 6.4 })}</figure>
+    ${copy()}</div>
+    <div class="tb">${cell("Sections", String(D.sections))}${cell("Lessons", String(D.lessons), "r0")}${cell("Completed", D.completed, "b0")}${cell("Credential ID", D.id, "b0 r0")}</div>`,
+};
+function sheet(fmt) {
+  const F = FMT[fmt];
+  return `<div class="e e-${fmt}" style="width:${F.W}px;height:${F.H}px">
+    <div class="e-grid" style="inset:${F.m}px"></div>${chrome(F.W, F.H, F.m)}
+    <div class="e-in" style="inset:${F.m}px">${BODY[fmt]()}</div></div>`;
+}
+const fmtFig = (fmt, name, ratio) => { const F = FMT[fmt]; return `<figure class="fmt" style="--ar:${F.W / F.H}">
+  <div class="fmt-frame" style="aspect-ratio:${F.W}/${F.H}" data-w="${F.W}"><div class="art">${sheet(fmt)}</div></div>
+  <figcaption><span class="fmt-l"><b>${name}</b><span class="num">${ratio} · ${F.W} × ${F.H}</span></span><button class="btn btn-ghost btn-icon btn-sm" aria-label="Download ${name} image">${icon("download")}</button></figcaption></figure>`; };
+
+document.getElementById("app").innerHTML = `
+${nav("trophies")}
+<header class="m-head"><a class="btn btn-ghost btn-icon" href="trophies.html" aria-label="Back to Trophies">${icon("left")}</a><h1>Certificate</h1><button class="btn btn-ghost btn-icon" aria-label="Share">${icon("share")}</button></header>
+<main class="main">
+  <a class="c-back" href="trophies.html">${icon("left")}Trophies</a>
+  <header class="c-top">
+    <div><h1>${D.course}</h1><p><span class="chip chip-success">${icon("check")}Completed</span><span>${D.completed}</span><span class="faint">·</span><span class="num">${D.id}</span></p></div>
+    <div class="c-actions">
+      <button class="btn" data-copy>${icon("external")}<span>Copy link</span></button>
+      <button class="btn">${icon("download")}Download image</button>
+      <button class="btn btn-primary">${icon("share")}Share</button>
+    </div>
+  </header>
+
+  <section class="stage viewer" aria-label="Certificate">
+    <div class="fit fit-desk" data-w="1400" data-h="990"><div class="art" id="cert">${sheet("a4")}</div></div>
+    <div class="fit fit-phone" data-w="1080" data-h="1920"><div class="art">${sheet("story")}</div></div>
+  </section>
+
+  <div class="m-actions">
+    <button class="btn btn-primary">${icon("share")}Share</button>
+    <button class="btn">${icon("download")}Download</button>
+    <button class="btn" data-copy>${icon("external")}<span>Copy link</span></button>
+  </div>
+  <section class="m-facts" aria-label="Details">
+    <dl class="facts">
+      <div><dt>Recipient</dt><dd>${D.name}</dd></div>
+      <div><dt>Lessons</dt><dd><span class="num">${D.lessons}</span> across <span class="num">${D.sections}</span> sections</dd></div>
+      <div><dt>Started</dt><dd class="num">${D.started}</dd></div>
+      <div><dt>Completed</dt><dd class="num">${D.completed}</dd></div>
+      <div><dt>Credential ID</dt><dd class="num">${D.id}</dd></div>
+    </dl>
+  </section>
+
+  <section class="formats" aria-label="Share formats">
+    <h3 class="section-head"><span style="color:var(--ink);font-size:var(--t-13);font-weight:600">Share formats</span><span>Recomposed for each size</span></h3>
+    <div class="fmt-row">${fmtFig("feed", "Feed post", "4:5")}${fmtFig("link", "Link preview", "1.91:1")}${fmtFig("story", "Story", "9:16")}</div>
+  </section>
+</main>
+${tabbar("trophies")}`;
+
+/* ---------- scale every true-size artwork to its frame ---------- */
+const ro = new ResizeObserver(es => es.forEach(e => {
+  const host = e.target, W = +host.dataset.w, s = host.clientWidth / W, art = host.firstElementChild;
+  art.style.transform = `scale(${s})`;
+  if (host.dataset.h) host.style.height = (+host.dataset.h * s) + "px";
+}));
+document.querySelectorAll("[data-w]").forEach(el => ro.observe(el));
+
+/* copy link feedback */
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+  const t = b.querySelector("span"); const prev = b.innerHTML;
+  b.innerHTML = `${icon("check")}<span>Copied</span>`; setTimeout(() => (b.innerHTML = prev), 1600);
+}));
+
+/* ---------- the one authored moment: the course line is drafted onto the sheet ---------- */
+(function draft() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const svg = document.querySelector("#cert .map"); if (!svg) return;
+  const ease = "cubic-bezier(0.65, 0, 0.35, 1)", spring = "cubic-bezier(0.34, 1.56, 0.64, 1)";
+  const kids = [...svg.children]; let t = 380; const legDur = 240;
+  const fade = (el, d, dur = 260) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, delay: d, fill: "backwards", easing: "ease-out" });
+  const pop = (el, d) => { el.style.transformBox = "fill-box"; el.style.transformOrigin = "center"; el.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 420, delay: d, fill: "backwards", easing: spring }); };
+  const start = kids.find(k => k.classList.contains("start")); if (start) pop(start, 200);
+  const ctrls = kids.filter(k => k.matches(".control, .dot, .numeral, .finish"));
+  kids.forEach(k => {
+    if (k.classList.contains("leg") && !k.classList.contains("final")) {
+      const L = k.getTotalLength(); k.style.strokeDasharray = L; k.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: legDur, delay: t, fill: "backwards", easing: ease });
+      k.dataset.end = t + legDur; t += legDur + 60;
+    } else if (k.classList.contains("leg")) { fade(k, t, 400); k.dataset.end = t + 200; t += 200; }
+    else if (k.classList.contains("tick")) fade(k, t - 220, 180);
+  });
+  const legEnds = kids.filter(k => k.classList.contains("leg")).map(k => +k.dataset.end);
+  // controls i (1..n) appear when leg i-1 ends; finish when the last leg ends
+  const circles = kids.filter(k => k.classList.contains("control"));
+  circles.forEach((el, i) => { pop(el, legEnds[i] - 40); });
+  kids.filter(k => k.classList.contains("numeral")).forEach((el, i) => fade(el, legEnds[i] + 40, 300));
+  const dotsEl = kids.filter(k => k.classList.contains("dot"));
+  dotsEl.forEach((el, i) => pop(el, (legEnds[i] ?? legEnds[legEnds.length - 1]) + 80));
+  kids.filter(k => k.classList.contains("finish")).forEach(el => pop(el, legEnds[legEnds.length - 1] - 40));
+  const anno = svg.querySelector(".anno"); if (anno) fade(anno, legEnds[legEnds.length - 1] + 200, 500);
+})();
+</script>
+</body>
+</html>

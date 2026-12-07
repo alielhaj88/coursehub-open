@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sketch the Bode plot of a lead compensator · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../lesson.css">
+<script src="../ch.js"></script>
+<script src="../lesson.js"></script>
+<style>
+  .lc-in.ex { max-width: 720px; }
+  .blk { margin-top: 36px; }
+  .blk-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .blk-h span { color: var(--ink-2); font-size: var(--t-12); }
+  .blk-h span .num { color: var(--ink); }
+  .goal { margin-top: 24px; font-size: var(--t-16); line-height: 1.65; color: var(--ink); max-width: 64ch; text-wrap: pretty; }
+
+  .given { border-radius: var(--r-lg); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line); }
+  .given .eq { margin: 0; box-shadow: none; background: none; padding: 22px 20px 18px; }
+  .given .eq .m { font-size: 24px; }
+  .vals { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .vals div { padding: 12px 18px 14px; display: grid; gap: 2px; }
+  .vals div + div { border-left: 1px solid var(--line); }
+  .vals dt { color: var(--ink-3); font-size: var(--t-12); }
+  .vals dd { margin: 0; }
+  .vals .m { font-size: 18px; color: var(--ink); }
+
+  .steps { display: grid; border-top: 1px solid var(--line); }
+  .step { display: grid; grid-template-columns: 20px 1fr; gap: 14px; align-items: start; padding: 14px 4px; border-bottom: 1px solid var(--line); cursor: pointer; text-align: left; width: 100%; }
+  .step:hover .cb { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+  .cb { width: 18px; height: 18px; margin-top: 2px; border-radius: 5px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-3); transition: background var(--d-fast) var(--ease-out), box-shadow var(--d-fast); }
+  .cb svg { width: 12px; height: 12px; fill: none; stroke: var(--ink-inverse); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cb path { stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset var(--d-base) var(--ease-out); }
+  .step[aria-checked="true"] .cb { background: var(--ink); box-shadow: none; }
+  .step[aria-checked="true"] .cb path { stroke-dashoffset: 0; }
+  .step[aria-checked="true"] .st-t { color: var(--ink-2); }
+  .st-t { display: block; font-size: var(--t-14); line-height: 1.6; color: var(--ink); text-wrap: pretty; }
+  .st-t b { font-weight: 500; }
+  .step .m { font-size: 1.1em; }
+
+  details.hints { margin-top: 16px; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line-2); }
+  details.hints summary { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; cursor: pointer; list-style: none; font-weight: 500; }
+  details.hints summary::-webkit-details-marker { display: none; }
+  details.hints summary .ic { color: var(--ink-3); transition: transform var(--d-base) var(--ease-out); }
+  details.hints summary .num { color: var(--ink-3); font-weight: 400; }
+  details.hints summary span.r { margin-left: auto; color: var(--ink-3); font-size: var(--t-12); font-weight: 400; }
+  details.hints[open] summary .ic.chev { transform: rotate(90deg); }
+  details.hints ol { padding: 0 16px 14px 42px; display: grid; gap: 8px; color: var(--ink-2); list-style: decimal; }
+
+  .work .textarea { min-height: 112px; font-size: var(--t-14); }
+  .atts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .att { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 14px; padding: 10px 10px 10px 10px; border-radius: var(--r-lg); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .att-thumb { width: 96px; height: 72px; border-radius: var(--r-sm); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .att-thumb svg { width: 100%; height: 100%; }
+  .att b { display: block; font-weight: 500; font-size: var(--t-13); }
+  .att div > span { display: block; color: var(--ink-3); font-size: var(--t-12); }
+  .att .btn { width: 28px; height: 28px; color: var(--ink-3); align-self: start; }
+  .drop { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 92px; padding: 12px 16px; border-radius: var(--r-lg); border: 1.5px dashed var(--line-3); color: var(--ink-2); text-align: left; transition: background var(--d-fast) var(--ease-out), border-color var(--d-fast); }
+  .drop:hover { background: var(--surface-1); border-color: var(--ink-3); color: var(--ink); }
+  .drop .ic { width: 20px; height: 20px; color: var(--ink-3); }
+  .drop b { display: block; font-weight: 500; color: var(--ink); }
+  .drop small { display: block; font-size: var(--t-12); color: var(--ink-3); }
+
+  .assess { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .assess h2 { font-size: var(--t-14); font-weight: 600; }
+  .assess .l { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .rate { display: inline-flex; gap: 6px; }
+  .rate button { height: 34px; padding: 0 14px; border-radius: var(--r-full); color: var(--ink-2); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line-2); transition: background var(--d-fast) var(--ease-out), color var(--d-fast), box-shadow var(--d-fast); }
+  .rate button:hover { background: var(--surface-2); color: var(--ink); }
+  .rate button[aria-checked="true"] { background: var(--ink); color: var(--ink-inverse); box-shadow: none; }
+
+  @media (max-width: 760px) {
+    .goal { font-size: 15px; margin-top: 18px; }
+    .blk { margin-top: 30px; }
+    .given .eq .m { font-size: 20px; }
+    .vals div { padding: 10px 12px 12px; }
+    .step { padding: 14px 2px; }
+    .atts { grid-template-columns: 1fr; }
+    .att .btn { width: 40px; height: 40px; }
+    .drop { min-height: 72px; }
+    .assess { flex-direction: column; align-items: stretch; margin-top: 32px; }
+    .assess .l { flex-direction: column; align-items: stretch; gap: 12px; }
+    .rate { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .rate button { height: 42px; padding: 0 8px; }
+    .assess > .btn { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const { icon, typeIcon, typeLabel, rng } = CH;
+const { N } = LX;
+const L = LX.course.flat[24];
+
+/* ---- photo of a pencil sketch on graph paper (it is a photo, so it keeps paper colors in both themes) ---- */
+function sketch() {
+  const r = rng("lead-sketch");
+  const wob = pts => pts.map((p, i) => (i ? "L" : "M") + (p[0] + (r() - 0.5) * 1.6).toFixed(1) + " " + (p[1] + (r() - 0.5) * 1.6).toFixed(1)).join("");
+  const seg = (a, b, n = 6) => Array.from({ length: n + 1 }, (_, k) => [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+  let g = "";
+  for (let x = 6; x < 200; x += 9) g += `<path d="M${x} 0V150" stroke="#9DB8D6" stroke-opacity=".35" stroke-width=".6"/>`;
+  for (let y = 4; y < 150; y += 9) g += `<path d="M0 ${y}H200" stroke="#9DB8D6" stroke-opacity=".35" stroke-width=".6"/>`;
+  const pen = `fill="none" stroke="#2F3136" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"`;
+  let s = `<rect width="200" height="150" fill="#EEEAE0"/>${g}`;
+  s += `<path ${pen} stroke-opacity=".8" d="${wob([...seg([24, 14], [24, 70], 4), ...seg([24, 70], [186, 70], 8)])}"/>`;
+  s += `<path ${pen} d="${wob([...seg([24, 54], [70, 54], 3), ...seg([70, 54], [128, 28], 4), ...seg([128, 28], [182, 28], 3)])}"/>`;
+  s += `<path ${pen} stroke-opacity=".5" stroke-dasharray="2 3" d="M70 74V50M128 74V24"/>`;
+  s += `<path ${pen} stroke-opacity=".8" d="${wob([...seg([24, 84], [24, 138], 4), ...seg([24, 134], [186, 134], 8)])}"/>`;
+  s += `<path ${pen} d="M28 132C60 132 72 128 86 116C96 106 102 98 106 98C112 98 118 106 128 116C142 128 154 132 182 132"/>`;
+  s += `<g font-family="'Bradley Hand', 'Segoe Print', cursive" font-size="10" fill="#2F3136"><text x="30" y="49">12 dB</text><text x="140" y="22">32 dB</text><text x="64" y="84">2</text><text x="121" y="84">20</text><text x="94" y="93">55°</text></g>`;
+  // photo lighting
+  s += `<defs><radialGradient id="vig" cx=".45" cy=".4" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs><rect width="200" height="150" fill="url(#vig)"/>`;
+  return `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo of a pencil sketch: magnitude rising from 12 to 32 dB between 2 and 20 rad per second, phase bump peaking near 55 degrees"><g transform="rotate(-2.5 100 75) scale(1.06) translate(-6 -4)">${s}</g></svg>`;
+}
+
+const camera = `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5a1 1 0 0 1 1-1h2l1-1.75h4L11 4.5h2a1 1 0 0 1 1 1v6.75a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><circle cx="8" cy="8.75" r="2.5"/></svg>`;
+const fr = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const steps = [
+  [true, `Mark the corner frequencies <span class="m">1/<i>τ</i> = 2</span> and <span class="m">1/(<i>ατ</i>) = 20</span> rad/s on a log axis.`],
+  [true, `Draw the low-frequency asymptote at <span class="m">20 log<sub>10</sub><i>K</i> ≈ 12</span> dB.`],
+  [false, `Rise at ${N("+20")} dB/decade between the corners, then level off at <span class="m">20 log<sub>10</sub>(<i>K</i>/<i>α</i>) ≈ 32</span> dB.`],
+  [false, `Sketch the phase bump. It peaks at <span class="m"><i>φ</i><sub>max</sub> = sin<sup>−1</sup>((1 − <i>α</i>)/(1 + <i>α</i>)) ≈ 55°</span> at the geometric mean of the corners.`],
+];
+
+const content = `
+  <h1 class="l-title">${L.title}</h1>
+  <div class="meta l-meta"><span>${icon(typeIcon.exercise)}${typeLabel.exercise}</span><span>${icon("user")}${L.source}</span><span>Paper and pencil</span></div>
+  <p class="goal">Sketch the magnitude and phase of a lead compensator by hand, then check that the peak phase lead lands where the formula says it should. This is the shape you will place on purpose in the PID and loop-shaping lessons.</p>
+
+  <section class="blk" aria-labelledby="g-h">
+    <div class="blk-h"><h2 class="l-h" id="g-h">Given</h2></div>
+    <div class="given">
+      <div class="eq" role="math" aria-label="C of s equals K times tau s plus 1, over alpha tau s plus 1"><span class="m"><i>C</i>(<i>s</i>)<span class="op">=</span><i>K</i>${fr("<i>τs</i> + 1", "<i>ατs</i> + 1")}</span></div>
+      <dl class="vals">
+        <div><dt>Gain</dt><dd><span class="m"><i>K</i> = 4</span></dd></div>
+        <div><dt>Time constant</dt><dd><span class="m"><i>τ</i> = 0.5 s</span></dd></div>
+        <div><dt>Ratio</dt><dd><span class="m"><i>α</i> = 0.1</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="blk" aria-labelledby="s-h">
+    <div class="blk-h"><h2 class="l-h" id="s-h">Steps</h2><span><span class="num" id="done-n">2</span> of <span class="num">4</span> done</span></div>
+    <div class="steps" role="group" aria-label="Steps">
+      ${steps.map(([on, t]) => `<button class="step" role="checkbox" aria-checked="${on}"><span class="cb"><svg viewBox="0 0 12 12"><path d="M2.5 6.25 5 8.5l4.5-5"/></svg></span><span class="st-t">${t}</span></button>`).join("")}
+    </div>
+    <details class="hints">
+      <summary>${icon("right", "chev")}Hints<span class="num">2</span><span class="r">Open only if you are stuck</span></summary>
+      <ol>
+        <li>The magnitude only changes slope at the two corners. Everywhere else it is a flat line.</li>
+        <li>On a log axis the geometric mean of 2 and 20 sits exactly halfway between them, at about 6.3 rad/s.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="blk work" aria-labelledby="w-h">
+    <div class="blk-h"><h2 class="l-h" id="w-h">Your work</h2><span>Saved</span></div>
+    <textarea class="textarea" aria-label="Your work" placeholder="Working, observations, anything you want to remember">Corners at 2 and 20 rad/s. Low-frequency gain 4 is 12 dB, high-frequency gain K/α = 40 is 32 dB. Phase peak near 6.3 rad/s, still need to draw it properly.</textarea>
+    <div class="atts">
+      <div class="att"><span class="att-thumb">${sketch()}</span><div><b>Sketch, magnitude</b><span>Photo · <span class="num">2.4</span> MB</span></div><button class="btn btn-ghost btn-icon" aria-label="Remove photo">${icon("x", "ic-sm")}</button></div>
+      <button class="drop">${camera}<span><b>Attach a photo of your sketch</b><small class="hide-m">Drop an image, or press <kbd>⌘</kbd><kbd>V</kbd></small><small class="show-m">Take a photo or choose one</small></span></button>
+    </div>
+  </section>
+
+  <section class="assess" aria-labelledby="a-h">
+    <div class="l"><h2 id="a-h">How did it go?</h2>
+      <div class="rate" role="radiogroup" aria-labelledby="a-h"><button role="radio" aria-checked="false">Nailed it</button><button role="radio" aria-checked="false">Mostly</button><button role="radio" aria-checked="false">Need to revisit</button></div>
+    </div>
+    <button class="btn btn-primary mc" data-complete><span class="mc-a">Mark complete<kbd>⌘↵</kbd></span><span class="mc-b">${icon("check")}Completed</span></button>
+  </section>`;
+
+const app = LX.render({ n: 25, content, inner: "ex" });
+app.addEventListener("click", e => {
+  const st = e.target.closest(".step");
+  if (st) { st.setAttribute("aria-checked", st.getAttribute("aria-checked") !== "true"); document.getElementById("done-n").textContent = app.querySelectorAll('.step[aria-checked="true"]').length; }
+  const rb = e.target.closest(".rate button");
+  if (rb) rb.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", b === rb));
+});
+</script>
+</body>
+</html>

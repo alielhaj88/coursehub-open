@@ -1,0 +1,39 @@
+---
+id: "tune-pid-dc-motor"
+title: "Tune a PID loop for a DC motor"
+type: "exercise"
+source:
+  name: "CourseHub"
+goal: "Design a speed controller for the DC motor you modeled earlier that tracks a step with zero steady-state error, under 5% overshoot and a 2% settling time under 2 s. Then check it in simulation."
+steps:
+  - "Start from your motor model: G(s) = 2/(s² + 12s + 20.02) ≈ 2/((s + 2)(s + 10))."
+  - "Try proportional control alone with Kp = 10 and compute the steady-state error for a unit step. Why can't more gain fix it?"
+  - "Switch to PI control, C(s) = Kp(s + Ki/Kp)/s, and place its zero on the slow motor pole by choosing Ki/Kp = 2."
+  - "With that cancellation the closed loop is s² + 10s + 2Kp. Choose Kp for ζ = 0.8, then predict the overshoot and settling time."
+  - "Simulate the step response and a step in load torque (MATLAB, Python control or Simulink). Explain why the load disturbance recovers more slowly than the reference step."
+hints:
+  - "With P control, e_ss = 1/(1 + Kp·G(0)) and G(0) ≈ 0.1, so Kp = 10 leaves about a 50% error. Pushing Kp up adds overshoot long before the error becomes small."
+  - "2ζωₙ = 10 fixes ζωₙ = 5, so the 2% settling time is about 0.8 s for any Kp that keeps the poles complex. ζ = 0.8 gives ωₙ = 6.25 rad/s, so 2Kp = 39 and Kp ≈ 19.5, Ki ≈ 39, and an overshoot of about 1.5%."
+  - "Cancelling a plant pole hides it from the reference response but not from a disturbance that enters inside the plant: the slow mode at −2 rad/s still shows up there."
+links:
+  - label: "DC Motor Speed: System Modeling (Control Tutorials for MATLAB and Simulink)"
+    url: "https://ctms.engin.umich.edu/CTMS/index.php?example=MotorSpeed&section=SystemModeling"
+    kind: "docs"
+  - label: "A PID Tuning Guide, Understanding PID Control Part 4 (MATLAB)"
+    url: "https://www.youtube.com/watch?v=sFOEsA0Irjs"
+    kind: "video"
+---
+
+The plant is the DC motor from the Modeling section, from armature voltage to shaft speed:
+
+$$
+G(s) = \frac{2}{s^2 + 12s + 20.02}, \qquad \text{poles at about } -2 \text{ and } -10.
+$$
+
+| Requirement | Value |
+| --- | --- |
+| Steady-state error to a step | zero |
+| Overshoot | under 5% |
+| 2% settling time | under 2 s |
+
+The controller acts on the speed error $e = r - \omega$ in unity feedback. For the disturbance test, add a step in load torque $T_L$ on the motor shaft. It enters the mechanical equation, $J\dot\omega + b\,\omega = K i - T_L$, not the voltage input.

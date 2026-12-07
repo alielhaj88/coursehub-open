@@ -1,0 +1,37 @@
+---
+id: "linearization"
+title: "Linearization around an operating point"
+type: "video"
+source:
+  name: "Steve Brunton, Control Bootcamp"
+  url: "https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m"
+youtubeId: "1YMTkELi3tE"
+focus:
+  - "How to find the fixed points of a nonlinear system, where the state stops changing."
+  - "How the Jacobian turns the nonlinear dynamics into a linear model that is valid near one fixed point."
+  - "Why the pendulum hanging down is stable and the pendulum pointing up is not, read straight from the eigenvalues."
+links:
+  - label: "Linear Systems, Control Bootcamp (Steve Brunton)"
+    url: "https://www.youtube.com/watch?v=nyqJJdhReiA"
+    kind: "video"
+  - label: "Stability and Eigenvalues, Control Bootcamp (Steve Brunton)"
+    url: "https://www.youtube.com/watch?v=h7nJ6ZL4Lf0"
+    kind: "video"
+---
+
+Start from a nonlinear model $\dot x = f(x, u)$. An **operating point** (a fixed point, or equilibrium) is a pair $(\bar x, \bar u)$ where nothing changes: $f(\bar x, \bar u) = 0$.
+
+Near that point, write $x = \bar x + \delta x$ and $u = \bar u + \delta u$ and keep only the first-order terms of a Taylor expansion:
+
+$$
+\delta\dot x = A\,\delta x + B\,\delta u, \qquad
+A = \left.\frac{\partial f}{\partial x}\right|_{\bar x, \bar u}, \quad
+B = \left.\frac{\partial f}{\partial u}\right|_{\bar x, \bar u}.
+$$
+
+For a pendulum of length $L$ with angle $\theta$ measured from hanging straight down, $\ddot\theta = -\tfrac{g}{L}\sin\theta$.
+
+- Hanging down, $\theta = 0$ and $\cos 0 = 1$: $\delta\ddot\theta = -\tfrac{g}{L}\,\delta\theta$. The eigenvalues are $\pm j\sqrt{g/L}$, a pure oscillation.
+- Pointing up, $\theta = \pi$ and $\cos\pi = -1$: $\delta\ddot\theta = +\tfrac{g}{L}\,\delta\theta$. The eigenvalues are $\pm\sqrt{g/L}$, and the positive one means a small tilt grows exponentially.
+
+The linear model is only trustworthy near its operating point. That is enough for control: the controller's whole job is to keep the system near that point, where the linear model stays valid.

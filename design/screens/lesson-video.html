@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bode plots by hand · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../lesson.css">
+<script src="../ch.js"></script>
+<script src="../lesson.js"></script>
+<style>
+  .lc-in.wide { max-width: 860px; }
+
+  /* video embed placeholder: the embed itself is always dark, like the real player */
+  .vid {
+    --v-bg: #0E0F12; --v-chalk: #ECEAE4; --v-chalk-2: #E7CF86; --v-ui: #FFFFFF; --v-seg: #8F8BFA;
+    position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-lg); overflow: hidden; background: var(--v-bg);
+    box-shadow: 0 0 0 1px var(--line-2), var(--shadow-card); color: var(--v-ui); isolation: isolate;
+  }
+  .vid-board { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .vid-board .grid { stroke: rgba(236,234,228,0.07); stroke-width: 1.5; }
+  .vid-board .chalk { fill: none; stroke: var(--v-chalk); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .vid-board .chalk.soft { stroke-width: 7; opacity: 0.12; }
+  .vid-board .true { fill: none; stroke: var(--v-chalk-2); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 2 13; }
+  .vid-board .axis { fill: none; stroke: rgba(236,234,228,0.78); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .vid-board .corner { stroke: rgba(236,234,228,0.32); stroke-width: 2.5; stroke-dasharray: 6 10; stroke-linecap: round; }
+  .vid-board text { font-family: "STIX Two Text", "Times New Roman", serif; fill: var(--v-chalk); }
+  .vid-board .t-ax { font-size: 30px; fill: rgba(236,234,228,0.62); }
+  .vid-board .t-note { font-size: 38px; font-style: italic; }
+  .vid-board .t-note.y { fill: var(--v-chalk-2); }
+  .vid-board .t-big { font-size: 46px; }
+  .vid-board .t-big i, .vid-board tspan.i { font-style: italic; }
+
+  .vid-top { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 16px 18px 40px; background: linear-gradient(rgba(0,0,0,0.62), transparent); }
+  .vid-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #2A2B31; font: 600 12px var(--font-control); letter-spacing: 0.04em; flex: none; }
+  .vid-top b { display: block; font-weight: 500; font-size: var(--t-16); letter-spacing: -0.01em; }
+  .vid-top div span { display: block; color: rgba(255,255,255,0.7); font-size: var(--t-12); }
+  .vid-play {
+    position: absolute; left: 50%; top: 47%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
+    display: grid; place-items: center; background: rgba(14,15,18,0.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #fff;
+    transition: transform var(--d-base) var(--ease-out), background var(--d-base) var(--ease-out);
+  }
+  .vid-play .ic { width: 26px; height: 26px; margin-left: 3px; }
+  .vid-play:hover { transform: scale(1.06); background: rgba(14,15,18,0.78); }
+  .vid-play:active { transform: scale(0.97); }
+
+  .vid-bot { position: absolute; inset: auto 0 0; padding: 44px 16px 8px; background: linear-gradient(transparent, rgba(0,0,0,0.72)); }
+  .vid-rail { position: relative; height: 36px; }
+  .vid-seg { position: absolute; left: var(--a); width: calc(var(--b) - var(--a)); bottom: 12px; height: 9px; border: 1.5px solid rgba(255,255,255,0.75); border-bottom: 0; border-radius: 3px 3px 0 0; }
+  .vid-seg > span { position: absolute; left: 50%; bottom: 13px; transform: translateX(-50%); white-space: nowrap; font-size: var(--t-12); font-weight: 500; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+  .vid-seg > span .num { color: rgba(255,255,255,0.75); margin-left: 6px; }
+  .vid-track { position: absolute; left: 0; right: 0; bottom: 3px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.22); }
+  .vid-track i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+  .vid-track .skip { left: 0; width: var(--a); background: rgba(255,255,255,0.32); }
+  .vid-track .seg { left: var(--a); width: calc(var(--b) - var(--a)); background: var(--v-seg); }
+  .vid-track .head { left: var(--a); top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+  .vid-ctl { display: flex; align-items: center; gap: 4px; height: 40px; margin-top: 4px; }
+  .vid-ctl button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r-sm); color: rgba(255,255,255,0.92); }
+  .vid-ctl button:hover { background: rgba(255,255,255,0.1); }
+  .vid-ctl .ic { width: 18px; height: 18px; }
+  .vid-ctl .time { margin-left: 4px; font-size: var(--t-12); color: rgba(255,255,255,0.86); }
+  .vid-ctl .sp { flex: 1; }
+
+  .l-head { margin-top: 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+  .l-head .btn .ic { color: var(--ink-3); }
+  .focus { margin-top: 36px; padding: 18px 20px 20px; border-radius: var(--r-lg); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line); }
+  .focus ul { margin-top: 12px; display: grid; gap: 10px; }
+  .focus li { position: relative; padding-left: 22px; color: var(--ink); line-height: 1.55; font-size: var(--t-14); max-width: 72ch; text-wrap: pretty; }
+  .focus li::before { content: ""; position: absolute; left: 3px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.25px var(--ink-3); }
+  .focus li .num { color: var(--ink-2); }
+  .ideas { margin-top: 40px; }
+  .ideas .l-h { margin-bottom: 14px; }
+  .ideas p { max-width: 70ch; color: var(--ink); font-size: 15px; line-height: 1.7; text-wrap: pretty; }
+  .ideas p + p { margin-top: 14px; }
+  .ideas .eq { max-width: 70ch; }
+
+  @media (max-width: 760px) {
+    .vid { margin: -20px -16px 0; border-radius: 0; box-shadow: none; }
+    .vid-top { padding: 10px 12px 28px; }
+    .vid-top b { font-size: var(--t-14); }
+    .vid-av { width: 28px; height: 28px; font-size: 10px; }
+    .vid-play { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+    .vid-play .ic { width: 18px; height: 18px; margin-left: 2px; }
+    .vid-bot { padding: 24px 12px 2px; }
+    .vid-ctl { height: 32px; margin-top: 0; }
+    .vid-ctl button { width: 32px; height: 32px; }
+    .vid-ctl .opt { display: none; }
+    .vid-seg > span { display: none; }
+    .vid-seg { height: 7px; bottom: 11px; }
+    .vid-rail { height: 26px; }
+    .vid-top { display: none; }
+    .l-head { margin-top: 18px; flex-direction: column; gap: 14px; }
+    .focus { margin-top: 28px; padding: 16px; }
+    .focus li { font-size: var(--t-14); }
+    .ideas { margin-top: 32px; }
+    .ideas p { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const { icon, typeIcon, typeLabel, rng } = CH;
+const { N } = LX;
+const L = LX.course.flat[23];
+
+/* ---- hand-drawn Bode magnitude plot for G(s) = 10(s+10) / ((s+1)(s+100)) ---- */
+function board() {
+  const r = rng("bode-by-hand");
+  const X0 = 170, X1 = 1300, dec = (X1 - X0) / 4;            // ω from 0.1 to 1000, four decades
+  const Y0 = 330, dB = 5.6, YB = Y0 + 50 * dB;               // y at 0 dB, px per dB, x-axis at −50 dB
+  const x = w => X0 + (Math.log10(w) + 1) * dec, y = d => Y0 - d * dB;
+  const slope = Math.atan2(20 * dB, dec) * 180 / Math.PI;
+  const wob = (pts, amp = 2.2) => {                             // jittered polyline with a slight overshoot, like chalk
+    let d = "";
+    pts.forEach((p, i) => {
+      if (!i) { d += `M${p[0] - (r() * 4)} ${p[1] + (r() - 0.5) * 2}`; return; }
+      const [ax, ay] = pts[i - 1], n = Math.max(3, Math.round(Math.hypot(p[0] - ax, p[1] - ay) / 70));
+      for (let k = 1; k <= n; k++) {
+        const t = k / n, j = k === n ? 0.6 : 1;
+        d += `L${(ax + (p[0] - ax) * t + (r() - 0.5) * amp * j).toFixed(1)} ${(ay + (p[1] - ay) * t + (r() - 0.5) * amp * 1.6 * j).toFixed(1)}`;
+      }
+    });
+    return d;
+  };
+  const asymDb = w => w <= 1 ? 0 : w <= 10 ? -20 * Math.log10(w) : w <= 100 ? -20 : -20 - 20 * Math.log10(w / 100);
+  let s = "";
+  for (let k = 0; k <= 3; k++) for (let m = 1; m <= 10; m++) { const xx = x(Math.pow(10, k - 1) * m); s += `<path class="grid" d="M${xx} ${y(24)}V${YB}"/>`; }
+  [20, 0, -20, -40].forEach(d => s += `<path class="grid" d="M${X0} ${y(d)}H${X1}"/>`);
+  // axes
+  s += `<path class="axis" d="${wob([[X0, y(28)], [X0, YB], [X1 + 30, YB]], 1.6)}"/>`;
+  s += `<path class="axis" d="M${X0 - 10} ${y(28) + 20} L${X0} ${y(28)} L${X0 + 11} ${y(28) + 21}"/><path class="axis" d="M${X1 + 12} ${YB - 11} L${X1 + 32} ${YB} L${X1 + 12} ${YB + 12}"/>`;
+  [0.1, 1, 10, 100, 1000].forEach(w => s += `<text class="t-ax" x="${x(w)}" y="${YB + 40}" text-anchor="middle">${w}</text>`);
+  [20, 0, -20, -40].forEach(d => s += `<text class="t-ax" x="${X0 - 22}" y="${y(d) + 10}" text-anchor="end">${d > 0 ? d : d < 0 ? "−" + -d : 0}</text>`);
+  s += `<text class="t-ax" x="${X0 + 22}" y="${y(28) + 14}">dB</text><text class="t-ax" x="${X1 + 46}" y="${YB + 10}" font-style="italic">ω</text>`;
+  // corner frequencies
+  [1, 10, 100].forEach(w => s += `<path class="corner" d="M${x(w)} ${y(10)}V${YB}"/>`);
+  // true curve, dotted
+  let tp = "";
+  for (let i = 0; i <= 120; i++) { const w = Math.pow(10, -1 + i / 30); const m = 10 * Math.hypot(10, w) / (Math.hypot(1, w) * Math.hypot(100, w)); tp += (i ? "L" : "M") + x(w).toFixed(1) + " " + y(20 * Math.log10(m)).toFixed(1); }
+  s += `<path class="true" d="${tp}"/>`;
+  // asymptotes, chalk
+  const d1 = wob([[x(0.1), y(0)], [x(1), y(0)], [x(10), y(-20)], [x(100), y(-20)], [x(1000), y(-40)]], 2.4);
+  s += `<path class="chalk soft" d="${d1}"/><path class="chalk" d="${d1}"/>`;
+  // annotations, written along the slopes
+  const along = (w, lift) => { const px = x(w), py = y(asymDb(w)) - lift; return `x="${px.toFixed(1)}" y="${py.toFixed(1)}" transform="rotate(${slope.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})"`; };
+  s += `<text class="t-note" ${along(1.5, 24)}>−20 dB/dec</text>`;
+  s += `<text class="t-note" ${along(150, 24)}>−20 dB/dec</text>`;
+  s += `<text class="t-note" x="${x(38)}" y="${y(-14)}">zero cancels</text>`;
+  s += `<text class="t-note y" x="${x(1) - 18}" y="${y(-9)}" text-anchor="end">−3 dB</text>`;
+  s += `<text class="t-big" x="${x(9)}" y="${y(17)}"><tspan class="i">G</tspan>(<tspan class="i">s</tspan>) = 10(<tspan class="i">s</tspan>+10) / (<tspan class="i">s</tspan>+1)(<tspan class="i">s</tspan>+100)</text>`;
+  s += `<path class="axis" d="${wob([[x(9) - 8, y(17) + 20], [x(9) + 660, y(17) + 23]], 2)}" opacity=".5"/>`;
+  return `<svg class="vid-board" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
+}
+
+const seg = { a: "14.9%", b: "80.8%" }; // 2:10 and 11:45 of the video
+const ccIcon = `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="2"/><path d="M7 6.6a1.6 1.6 0 1 0 0 2.8M11.25 6.6a1.6 1.6 0 1 0 0 2.8"/></svg>`;
+const fsIcon = `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>`;
+const volIcon = `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6.25h2.25L8 3.5v9L4.75 9.75H2.5zM10.75 5.75a3.2 3.2 0 0 1 0 4.5M12.6 4a5.7 5.7 0 0 1 0 8"/></svg>`;
+
+const content = `
+  <div class="vid" role="region" aria-label="Video: ${L.title}">
+    ${board()}
+    <div class="vid-top"><span class="vid-av">BD</span><div><b>${L.title}</b><span>Brian Douglas</span></div></div>
+    <button class="vid-play" aria-label="Play from 2:10">${icon("play")}</button>
+    <div class="vid-bot" style="--a:${seg.a};--b:${seg.b}">
+      <div class="vid-rail">
+        <div class="vid-seg"><span>Assigned segment</span></div>
+        <div class="vid-track" role="slider" aria-label="Seek" aria-valuetext="2:10"><i class="skip"></i><i class="seg"></i><i class="head"></i></div>
+      </div>
+      <div class="vid-ctl">
+        <button aria-label="Play">${icon("play")}</button><button aria-label="Mute">${volIcon}</button>
+        <span class="time num">2:10</span><span class="sp"></span>
+        <button class="opt" aria-label="Captions">${ccIcon}</button><button class="opt" aria-label="Settings">${icon("settings")}</button><button aria-label="Full screen">${fsIcon}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="l-head">
+    <div>
+      <h1 class="l-title">${L.title}</h1>
+      <div class="meta l-meta"><span>${icon(typeIcon.video)}${typeLabel.video}</span><span>${icon("user")}${L.source}</span><span>Starts at ${N("2:10")}</span></div>
+    </div>
+    <a class="btn" href="https://www.youtube.com/" target="_blank" rel="noopener">Open on YouTube${icon("external", "ic-sm")}</a>
+  </div>
+
+  <section class="focus" aria-labelledby="f-h">
+    <h2 class="l-h" id="f-h">What to focus on</h2>
+    <ul>
+      <li>How each pole and zero becomes a straight-line asymptote, and why the lines simply add in decibels.</li>
+      <li>Where the slope changes: every real pole bends it by ${N("−20")} dB/decade, every real zero by ${N("+20")}.</li>
+      <li>The phase rule of thumb: ${N("±45°")} per decade, starting one decade before each corner.</li>
+    </ul>
+  </section>
+
+  <section class="ideas" aria-labelledby="k-h">
+    <h2 class="l-h" id="k-h">Key ideas</h2>
+    <p>Gain is plotted in decibels, so multiplying factors of <span class="m"><i>G</i>(<i>s</i>)</span> turns into adding their curves. A Bode plot by hand is a sum of a few straight lines you can draw with a ruler.</p>
+    <div class="eq" role="math" aria-label="magnitude in decibels equals 20 log base 10 of the magnitude of G of j omega">
+      <span class="m">|<i>G</i>(<i>jω</i>)|<sub>dB</sub><span class="op">=</span>20<span class="fn"> log</span><sub>10</sub>|<i>G</i>(<i>jω</i>)|</span>
+    </div>
+    <p>Mark every corner frequency on the axis first. Start from the low-frequency gain, then walk left to right and change the slope at each corner. For the example on the board the slope goes ${N("0")}, then ${N("−20")}, back to ${N("0")} where the zero cancels, then ${N("−20")} dB/decade again.</p>
+    <p>The straight lines are never off by more than about ${N("3")} dB, and the worst error sits right at the corner. That is close enough to read crossover frequency and margins at a glance, which is the whole point of sketching.</p>
+  </section>`;
+
+LX.render({
+  n: 24, content, inner: "wide",
+  notes: [{ body: `<p>Asymptote error is exactly 3 dB at a single real pole. Two poles close together and it gets worse, so check the true curve there.</p>`, meta: `<a href="#">${icon("play", "ic-sm")}<span class="num">6:40</span></a><span>Dec 3</span>` }],
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+---
+id: "pole-placement-lqr"
+title: "Pole placement and LQR"
+type: "reading"
+source:
+  name: "Åström & Murray, Feedback Systems, Chapter 7: State Feedback"
+  url: "https://fbswiki.org/wiki/index.php/State_Feedback"
+lede: "If you can measure the whole state, a single matrix of gains can put the closed-loop poles anywhere you want. The real question is where to put them, and LQR answers it with a cost you get to choose."
+links:
+  - label: "Feedback Systems, Chapter 7: State Feedback"
+    url: "https://fbswiki.org/wiki/index.php/State_Feedback"
+    kind: "book"
+  - label: "What is Pole Placement (Full State Feedback), State Space Part 2 (MATLAB)"
+    url: "https://www.youtube.com/watch?v=FXSpHy8LvmY"
+    kind: "video"
+  - label: "What Is Linear Quadratic Regulator (LQR) Optimal Control? State Space Part 4 (MATLAB)"
+    url: "https://www.youtube.com/watch?v=E_RDCFOlJx4"
+    kind: "video"
+  - label: "Pole Placement for the Inverted Pendulum on a Cart (Steve Brunton)"
+    url: "https://www.youtube.com/watch?v=M_jchYsTZvM"
+    kind: "video"
+---
+
+## State feedback
+
+With the full state available, use the control law
+
+$$
+u = -Kx + k_r\,r.
+$$
+
+Substituting into $\dot x = Ax + Bu$ gives the closed loop
+
+$$
+\dot x = (A - BK)\,x + B k_r\,r.
+$$
+
+The closed-loop poles are the eigenvalues of $A - BK$. The central result of Åström and Murray's Chapter 7: if $(A, B)$ is controllable, then for any set of desired eigenvalues (in complex-conjugate pairs) there is a gain $K$ that achieves them. For a single input that $K$ is unique, and Ackermann's formula computes it.
+
+## A worked example
+
+A double integrator, such as a cart on a frictionless track, has
+
+$$
+A = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}, \qquad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \qquad C = \begin{bmatrix} 1 & 0 \end{bmatrix}.
+$$
+
+With $K = \begin{bmatrix} k_1 & k_2 \end{bmatrix}$,
+
+$$
+A - BK = \begin{bmatrix} 0 & 1 \\ -k_1 & -k_2 \end{bmatrix}, \qquad \det(sI - A + BK) = s^2 + k_2 s + k_1.
+$$
+
+To get $\omega_n = 2$ rad/s and $\zeta = 0.7$, match $s^2 + 2.8s + 4$: $k_1 = 4$ and $k_2 = 2.8$. The gain on position sets the stiffness, the gain on velocity sets the damping, exactly like a virtual spring and damper.
+
+The reference gain makes the output settle at $r$. In general
+
+$$
+k_r = \frac{-1}{C\,(A - BK)^{-1}B},
+$$
+
+and here the transfer function from $r$ to $y$ is $\dfrac{k_r}{s^2 + 2.8s + 4}$, so $k_r = 4$.
+
+## Where should the poles go?
+
+Pole placement answers *how*, not *where*. Poles far to the left give a fast response but need large gains, which means large control effort, saturation and amplified noise. In higher-order systems there are many choices and no obvious way to trade them off. That is the gap LQR fills.
+
+## The linear quadratic regulator
+
+Instead of choosing poles, choose what you care about. LQR finds the state feedback $u = -Kx$ that minimises
+
+$$
+J = \int_0^\infty \left( x^\top Q\, x + u^\top R\, u \right) dt,
+$$
+
+where $Q \succeq 0$ weights state error and $R \succ 0$ weights control effort. The optimal gain is
+
+$$
+K = R^{-1}B^\top P,
+$$
+
+where $P$ is the positive-definite solution of the algebraic Riccati equation
+
+$$
+A^\top P + P A - P B R^{-1} B^\top P + Q = 0.
+$$
+
+You will never solve that by hand: `lqr(A, B, Q, R)` in MATLAB or `control.lqr` in Python does it. Your job is choosing $Q$ and $R$.
+
+## Choosing the weights
+
+A good starting point is **Bryson's rule**: make $Q$ and $R$ diagonal, with each entry equal to one over the square of the largest acceptable value of that variable,
+
+$$
+Q_{ii} = \frac{1}{\left(x_{i,\max}\right)^2}, \qquad R_{jj} = \frac{1}{\left(u_{j,\max}\right)^2}.
+$$
+
+Then iterate in simulation. Raising a state weight makes the controller fight harder to keep that state small. Raising $R$ makes it gentler and slower.
+
+## Why LQR is popular
+
+Beyond giving a principled way to trade performance against effort, LQR has remarkable robustness. For a single input with full-state feedback, the loop has at least $60^\circ$ of phase margin, an unlimited upward gain margin, and tolerates the gain dropping by half. Those guarantees weaken once the state is estimated by an observer rather than measured, a lesson the LQG controller taught the field the hard way, but they make LQR an excellent default when the full state is available.

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Edit Control Systems · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<style>
+  body { overflow: hidden; height: 100vh; }
+  /* the course page, underneath */
+  .under { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .scrim { z-index: 1; animation: fade var(--d-base) var(--ease-out) both; }
+
+  /* ---------- sheet ---------- */
+  .sheet {
+    position: fixed; z-index: 2; top: 8px; right: 8px; bottom: 8px; width: 440px;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface-3); border: 1px solid var(--line-2); border-radius: var(--r-xl); box-shadow: var(--shadow-pop);
+    animation: sheet-in var(--d-slow) var(--ease-out) both;
+  }
+  .grab { display: none; }
+  .sh-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 16px 16px 24px; border-bottom: 1px solid var(--line); }
+  .sh-head h2 { font-size: var(--t-16); font-weight: 600; letter-spacing: -0.014em; line-height: 1.35; }
+  .sh-head p { margin-top: 3px; color: var(--ink-2); font-size: var(--t-12); }
+  .sh-head .btn-icon { margin-top: -4px; color: var(--ink-3); }
+  .sh-head .btn-icon:hover { color: var(--ink); }
+  .sh-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .part { padding: 18px 24px 22px; display: grid; gap: 12px; }
+  .part + .part { border-top: 1px solid var(--line); }
+  .part-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+  .part-h h3 { font-size: var(--t-13); font-weight: 600; }
+  .part-h > span { color: var(--ink-2); font-size: var(--t-12); }
+
+  .sheet .input, .sheet .textarea { background: var(--surface-1); }
+  .field label { display: flex; justify-content: space-between; }
+  .field label i { font-style: normal; color: var(--ink-3); font-weight: 400; }
+  .field .hint { color: var(--ink-3); font-size: var(--t-12); }
+  .with-ic { position: relative; }
+  .with-ic > .ic { position: absolute; left: 12px; top: 50%; margin-top: -8px; color: var(--ink-3); pointer-events: none; }
+  .with-ic .input { padding-left: 36px; }
+  .textarea.why { min-height: 60px; }
+
+  .picker { gap: 6px; color: var(--ink); }
+  .picker .ic { color: var(--ink-3); }
+  .picker .num { color: var(--ink-2); }
+  .select {
+    display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px 0 12px; border-radius: var(--r-md);
+    background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-2); text-align: left;
+  }
+  .select .ic { color: var(--ink-3); }
+  .select .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .select .num { color: var(--ink-2); }
+
+  /* reorder list */
+  .ord { position: relative; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--line-2); background: var(--surface-1); }
+  .o-row { display: grid; grid-template-columns: 16px 22px 16px minmax(0, 1fr); align-items: center; gap: 10px; height: 40px; padding: 0 12px 0 8px; }
+  .o-row + .o-row, .o-slot + .o-row, .o-row + .o-slot { border-top: 1px solid var(--line); }
+  .o-row .grip { color: var(--ink-3); cursor: grab; }
+  .o-row .num { color: var(--ink-3); font-size: var(--t-12); text-align: right; }
+  .o-row .ty { color: var(--ink-3); }
+  .o-row .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .o-slot { position: relative; height: 40px; background: color-mix(in oklab, var(--surface-2) 55%, transparent); }
+  .drop { position: absolute; left: 6px; right: 6px; top: -1px; height: 2px; margin-top: -0.5px; border-radius: 2px; background: var(--course); z-index: 2; }
+  .drop::before { content: ""; position: absolute; left: -2px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--surface-1); box-shadow: inset 0 0 0 2px var(--course); }
+  .lifted {
+    position: absolute; z-index: 3; left: 2px; right: -6px; top: 9px;
+    background: var(--surface-3); border-radius: var(--r-md); border: 1px solid var(--line-2);
+    box-shadow: var(--shadow-pop); transform: scale(1.025) rotate(-0.4deg); transform-origin: 30% 50%;
+    cursor: grabbing;
+  }
+  .lifted .grip { color: var(--ink); cursor: grabbing; }
+  .lifted .tt { color: var(--ink); font-weight: 500; }
+  .ord-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ord-foot p { color: var(--ink-2); font-size: var(--t-12); }
+  .ord-foot .btn { margin-right: -10px; flex: none; }
+  .ord-foot .btn .ic { color: var(--ink-3); }
+
+  .textarea.notes { min-height: 200px; line-height: 1.6; resize: none; }
+
+  /* footer */
+  .sh-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 14px 24px; border-top: 1px solid var(--line); background: var(--surface-3); }
+  .sh-foot .acts { display: flex; gap: 8px; }
+  .sync { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); font-size: var(--t-12); }
+  .sync .ic { color: var(--ink-2); }
+
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes sheet-in { from { opacity: 0; transform: translateX(24px); } }
+  @keyframes sheet-up { from { transform: translateY(100%); } }
+
+  /* ---------- iPhone: bottom sheet ---------- */
+  @media (max-width: 760px) {
+    .sheet {
+      top: 54px; left: 0; right: 0; bottom: 0; width: auto;
+      border-radius: 16px 16px 0 0; border-width: 1px 0 0;
+      animation: sheet-up var(--d-slow) var(--ease-out) both;
+    }
+    .grab { display: block; width: 36px; height: 5px; border-radius: 3px; background: var(--line-3); margin: 7px auto 0; flex: none; }
+    .sh-head { padding: 10px 8px 14px 20px; }
+    .sh-head .btn-icon { width: 40px; height: 40px; margin-top: -6px; }
+    .part { padding: 18px 20px 22px; }
+    .input, .select { height: 44px; font-size: 16px; }
+    .textarea { font-size: 16px; }
+    .textarea.why { min-height: 72px; }
+    .o-row { height: 48px; grid-template-columns: 20px 22px 16px minmax(0, 1fr); }
+    .o-row .grip { width: 20px; height: 20px; }
+    .o-slot { height: 48px; }
+    .lifted { top: 10px; }
+    .ord-foot { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .ord-foot .btn { margin: 0 0 0 -10px; height: 40px; }
+    .sh-foot { padding: 12px 16px calc(12px + max(env(safe-area-inset-bottom), 22px)) 20px; }
+    .sh-foot .acts .btn { height: 44px; }
+    .sh-foot .acts .btn-primary { padding: 0 18px; }
+  }
+</style>
+</head>
+<body>
+<script>
+const { icon, byId, typeIcon } = CH;
+const c = byId["control-systems"];
+const theme = document.documentElement.dataset.theme;
+const s5 = c.sec[4], L = c.flat.filter(f => f.section === 4);
+const lesson = n => c.flat.find(f => f.n === n);
+const moved = lesson(28);
+const row = (l, cls = "") => `<div class="o-row ${cls}">${icon("grip", "grip")}<span class="num">${l.n}</span>${icon(typeIcon[l.type], "ty")}<span class="tt">${l.title}</span></div>`;
+const noteFor = lesson(21);
+const notes = `Asymptotes first, then round the corners.
+- Pole: −20 dB/dec past its corner. Zero: +20 dB/dec.
+- Corner at ω = 1/τ; true curve sits 3 dB under it.
+- Integrator 1/s: −20 dB/dec, crosses 0 dB at ω = 1.
+- Gain K lifts everything by 20·log10(K) dB.
+
+Check: G(s) = 10 / ((s + 1)(0.1s + 1))
+20 dB flat, −20 from ω = 1, −40 from ω = 10.`;
+
+document.body.insertAdjacentHTML("beforeend", `
+<iframe class="under" src="course.html?theme=${theme}&still=1" title="Control Systems" tabindex="-1" aria-hidden="true" inert></iframe>
+<div class="scrim" aria-hidden="true"></div>
+<aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+  <div class="grab" aria-hidden="true"></div>
+  <header class="sh-head">
+    <div><h2 id="sh-t">Edit ${c.title}</h2><p>Edits sit on top of the course file, which never changes.</p></div>
+    <a class="btn btn-ghost btn-icon" href="course.html" aria-label="Close">${icon("x")}</a>
+  </header>
+
+  <div class="sh-body">
+    <section class="part" aria-labelledby="p-reward">
+      <div class="part-h"><h3 id="p-reward">Reward</h3><span>Shown at the finish and on your certificate</span></div>
+      <div class="with-ic">${icon("gift")}<input class="input" id="reward" aria-label="Reward" value="${c.reward}"></div>
+      <div class="field">
+        <label for="why">Why it matters <i>Optional</i></label>
+        <textarea class="textarea why" id="why" rows="2">The board I’ll write the pendulum firmware on. Earned, not bought.</textarea>
+      </div>
+    </section>
+
+    <section class="part" aria-labelledby="p-order">
+      <div class="part-h"><h3 id="p-order">Lesson order</h3>
+        <button class="btn btn-sm picker" aria-haspopup="listbox"><span>Section&nbsp;<span class="num">${s5.index + 1}</span> · ${s5.title}</span>${icon("down", "ic-sm")}</button></div>
+      <div class="ord" role="list" aria-label="Section ${s5.index + 1} lessons, drag to reorder">
+        ${row(lesson(26))}
+        <div class="o-slot" aria-hidden="true"><span class="drop"></span>${row(moved, "lifted")}</div>
+        ${row(lesson(27))}${row(lesson(29))}${row(lesson(30))}
+      </div>
+      <div class="ord-foot">
+        <p>The course file’s order is always kept.</p>
+        <button class="btn btn-ghost btn-sm">${icon("refresh", "ic-sm")}Reset to course order</button>
+      </div>
+    </section>
+
+    <section class="part" aria-labelledby="p-notes">
+      <div class="part-h"><h3 id="p-notes">Notes</h3><span>Private to you</span></div>
+      <button class="select" aria-haspopup="listbox" aria-label="Lesson">${icon(typeIcon[noteFor.type])}<span class="grow">Lesson&nbsp;<span class="num">${noteFor.n}</span> · ${noteFor.title}</span>${icon("down", "ic-sm")}</button>
+      <textarea class="textarea notes" aria-label="Note for lesson ${noteFor.n}" spellcheck="false">${notes}</textarea>
+    </section>
+  </div>
+
+  <footer class="sh-foot">
+    <span class="sync" role="status">${icon("check", "ic-sm")}Synced</span>
+    <div class="acts">
+      <a class="btn" href="course.html">Cancel</a>
+      <button class="btn btn-primary">Save changes<kbd class="hide-m">⌘↵</kbd></button>
+    </div>
+  </footer>
+</aside>`);
+</script>
+</body>
+</html>

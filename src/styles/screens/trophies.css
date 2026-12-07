@@ -1,0 +1,104 @@
+/* Trophies: the <style> block of design/screens/trophies.html, scoped to `.main.tro`.
+   The certificate itself is the shared CertThumb; only its card shadow and hover lift live here. */
+
+.main.tro { max-width: 1296px; }
+.tro .page-head { align-items: center; margin-bottom: 32px; }
+
+/* facts row: plain counts, not hero metrics */
+.tro .tally { display: flex; flex-wrap: wrap; align-items: center; color: var(--ink-2); }
+.tro .tally span { display: inline-flex; align-items: baseline; gap: 6px; }
+.tro .tally span + span::before { content: ""; width: 1px; height: 12px; margin: 0 14px; background: var(--line-2); align-self: center; }
+.tro .tally .num { color: var(--ink); font-size: var(--t-13); }
+
+.tro .blk { margin-top: 48px; }
+.tro .blk-h { margin-bottom: 20px; }
+.tro .blk-h h2 { color: var(--ink); font-size: var(--t-13); font-weight: 600; }
+.tro .blk-h span .num { color: var(--ink); }
+
+:root {
+  --cert-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.07), 0 18px 36px -14px rgba(0, 0, 0, 0.9), 0 4px 10px -2px rgba(0, 0, 0, 0.55);
+  --cert-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 30px 52px -18px rgba(0, 0, 0, 0.95), 0 8px 16px -4px rgba(0, 0, 0, 0.55);
+}
+:root[data-theme="light"] {
+  --cert-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(10, 10, 12, 0.9), 0 18px 34px -16px rgba(10, 10, 12, 0.42), 0 4px 10px -3px rgba(10, 10, 12, 0.16);
+  --cert-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(10, 10, 12, 0.9), 0 30px 48px -20px rgba(10, 10, 12, 0.5), 0 8px 16px -4px rgba(10, 10, 12, 0.16);
+}
+
+.tro .certs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 28px; }
+.tro .tcert { position: relative; display: block; overflow: hidden; border-radius: var(--r-lg); box-shadow: var(--cert-shadow);
+  transition: transform var(--d-slow) var(--ease-out), box-shadow var(--d-slow) var(--ease-out); }
+.tro .tcert:hover { transform: translateY(-4px); box-shadow: var(--cert-shadow-hover); }
+.tro .tcert:active { transform: translateY(-2px); transition-duration: var(--d-fast); }
+.tro .tcert:focus-visible { outline-offset: 4px; }
+
+.tro .cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 0 2px; color: var(--ink-3); font-size: var(--t-12); }
+.tro .cap .num { color: var(--ink-2); }
+.tro .cap .acts { display: flex; gap: 2px; margin-right: -8px; }
+.tro .cap .btn .ic { color: var(--ink-3); }
+.tro .cap .btn:hover .ic { color: var(--ink); }
+
+/* rewards ledger */
+.tro .ledger th:first-child, .tro .ledger td:first-child { padding-left: 2px; }
+.tro .ledger th:last-child, .tro .ledger td:last-child { padding-right: 2px; }
+.tro .ledger td { height: 52px; }
+.tro .ledger .rw { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 500; }
+.tro .ledger .rw .ic { color: var(--ink-3); }
+.tro .ledger .rw small { display: none; }
+.tro .ledger td.date { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tro .ledger .btn { margin-right: -8px; }
+.tro .claimed { color: var(--ink-2); }
+.tro .claimed .ic { color: var(--ink-2); }
+
+/* locked certificate slots */
+.tro .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.tro .slot { --surface-1: var(--bg); position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; aspect-ratio: 1.414; border-radius: var(--r-lg); border: 1px dashed var(--line-3); color: var(--ink-2);
+  transition: border-color var(--d-base) var(--ease-out), background var(--d-base) var(--ease-out); }
+.tro .slot:hover { border-color: var(--ink-3); background: color-mix(in oklab, var(--surface-2) 40%, transparent); }
+.tro .slot-h { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 14px; color: var(--ink-3); font-size: var(--t-12); }
+.tro .slot-h span { display: inline-flex; align-items: center; gap: 6px; }
+.tro .smap { position: relative; opacity: 0.5; transition: opacity var(--d-base) var(--ease-out); }
+.tro .smap .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tro .slot:hover .smap { opacity: 0.7; }
+.tro .slot-b { padding: 4px 14px 14px; }
+.tro .slot-b h3 { color: var(--ink); font-size: var(--t-14); font-weight: 600; letter-spacing: -0.012em; }
+.tro .slot-b p { margin-top: 2px; font-size: var(--t-12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tro .slot-b p .num { color: var(--ink); }
+
+/* nothing earned yet: one quiet panel */
+.tro .t-empty { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: center; gap: 56px; padding: 40px 48px;
+  border-radius: var(--r-lg); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line); }
+.tro .t-copy h2 { font-size: var(--t-22); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; max-width: 22ch; }
+.tro .t-copy p { margin: 8px 0 22px; color: var(--ink-2); max-width: 40ch; }
+
+@media (max-width: 1180px) {
+  .tro .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .tro .page-head { margin: 4px 0 20px; }
+  .tro .page-head h1 { display: none; }
+  /* three equal cells with hairline dividers: no divider left dangling when a label would wrap */
+  .tro .tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; font-size: var(--t-12); line-height: 1.35; }
+  .tro .tally > span { display: grid; align-content: start; gap: 2px; padding: 0 12px; }
+  .tro .tally > span:first-child { padding-left: 0; }
+  .tro .tally > span + span { border-left: 1px solid var(--line-2); }
+  .tro .tally > span + span::before { content: none; }
+  .tro .tally .num { font-size: var(--t-16); line-height: 1.2; }
+  .tro .certs { grid-template-columns: 1fr; gap: 28px; }
+  .tro .tcert:hover { transform: none; }
+  .tro .cap { margin-top: 10px; font-size: var(--t-13); }
+  .tro .cap .btn { height: 40px; }
+  .tro .blk { margin-top: 36px; }
+  .tro .ledger thead, .tro .ledger td.course, .tro .ledger td.date { display: none; }
+  .tro .ledger td { height: auto; padding-top: 12px; padding-bottom: 12px; }
+  .tro .ledger .rw { align-items: flex-start; }
+  .tro .ledger .rw .ic { margin-top: 3px; }
+  .tro .ledger .rw small { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--t-12); font-weight: 400; }
+  .tro .slots { grid-template-columns: 1fr; gap: 16px; }
+  .tro .slot { aspect-ratio: 16 / 10; }
+  .tro .t-empty { grid-template-columns: 1fr; gap: 24px; padding: 20px; }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .tro .t-empty { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 32px; justify-items: center; text-align: center; }
+  .tro .t-copy h2, .tro .t-copy p { margin-inline: auto; }
+}

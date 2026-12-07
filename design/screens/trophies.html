@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trophies · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<style>
+  .main { max-width: 1296px; }
+  .page-head { align-items: center; margin-bottom: 32px; }
+
+  /* facts row: plain counts, not hero metrics */
+  .tally { display: flex; flex-wrap: wrap; align-items: center; color: var(--ink-2); }
+  .tally span { display: inline-flex; align-items: baseline; gap: 6px; }
+  .tally span + span::before { content: ""; width: 1px; height: 12px; margin: 0 14px; background: var(--line-2); align-self: center; }
+  .tally .num { color: var(--ink); font-size: var(--t-13); }
+
+  .blk { margin-top: 48px; }
+  .blk-h { margin-bottom: 20px; }
+  .blk-h h2 { color: var(--ink); font-size: var(--t-13); font-weight: 600; }
+
+  /* ink scope: the certificate is always a dark object. Values mirror the dark set in tokens.css. */
+  .ink {
+    --surface-1: #17171A; --ink: #EDEDED; --ink-2: #A1A1A6; --ink-3: #75757B;
+    --line: rgba(255, 255, 255, 0.075); --line-2: rgba(255, 255, 255, 0.13); --line-3: rgba(255, 255, 255, 0.2);
+    --course: #7C78F5; --course-faint: rgba(124, 120, 245, 0.42); --contour: rgba(255, 255, 255, 0.05); --success: #3DD68C;
+    color-scheme: dark; color: var(--ink);
+  }
+  :root {
+    --cert-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.07), 0 18px 36px -14px rgba(0, 0, 0, 0.9), 0 4px 10px -2px rgba(0, 0, 0, 0.55);
+    --cert-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 30px 52px -18px rgba(0, 0, 0, 0.95), 0 8px 16px -4px rgba(0, 0, 0, 0.55);
+  }
+  :root[data-theme="light"] {
+    --cert-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(10, 10, 12, 0.9), 0 18px 34px -16px rgba(10, 10, 12, 0.42), 0 4px 10px -3px rgba(10, 10, 12, 0.16);
+    --cert-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(10, 10, 12, 0.9), 0 30px 48px -20px rgba(10, 10, 12, 0.5), 0 8px 16px -4px rgba(10, 10, 12, 0.16);
+  }
+
+  .certs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 28px; }
+  .cert { position: relative; display: block; aspect-ratio: 1.414; border-radius: var(--r-lg); background: var(--surface-1); box-shadow: var(--cert-shadow);
+    transition: transform var(--d-slow) var(--ease-out), box-shadow var(--d-slow) var(--ease-out); }
+  .cert:hover { transform: translateY(-4px); box-shadow: var(--cert-shadow-hover); }
+  .cert:active { transform: translateY(-2px); transition-duration: var(--d-fast); }
+  .cert:focus-visible { outline-offset: 4px; border-radius: var(--r-lg); }
+  .frame { position: absolute; inset: 10px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; }
+  .cert-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 38px; padding: 0 14px; color: var(--ink-3); font-size: var(--t-12); }
+  .cert-h .mark { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 600; letter-spacing: -0.01em; }
+  .cert-h .brand-mark { width: 14px; height: 14px; }
+  .cmap { position: relative; }
+  .cmap .map, .smap .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tb { border-top: 1px solid var(--line-2); }
+  .tb h3 { padding: 12px 14px 11px; font-size: var(--t-18); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+  .tb dl { display: grid; grid-template-columns: 1fr 1fr 1.35fr; border-top: 1px solid var(--line); }
+  .tb dl div { display: grid; gap: 2px; padding: 8px 14px 10px; min-width: 0; }
+  .tb dl div + div { border-left: 1px solid var(--line); }
+  .tb dt { color: var(--ink-3); font-size: var(--t-11); }
+  .tb dd { color: var(--ink); font-size: var(--t-13); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tb dd.num { font-weight: 400; color: var(--ink-2); font-size: var(--t-12); line-height: 19.5px; }
+  .tb dd .ic { display: inline-block; vertical-align: -3px; margin-right: 5px; color: var(--success); }
+
+  .cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 0 2px; color: var(--ink-3); font-size: var(--t-12); }
+  .cap .acts { display: flex; gap: 2px; margin-right: -8px; }
+  .cap .btn .ic { color: var(--ink-3); }
+  .cap .btn:hover .ic { color: var(--ink); }
+
+  /* rewards ledger */
+  .ledger th:first-child, .ledger td:first-child { padding-left: 2px; }
+  .ledger th:last-child, .ledger td:last-child { padding-right: 2px; }
+  .ledger td { height: 52px; }
+  .ledger .rw { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 500; }
+  .ledger .rw .ic { color: var(--ink-3); }
+  .ledger .rw small { display: none; }
+  .ledger td.date { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .claimed { color: var(--ink-2); }
+  .claimed .ic { color: var(--ink-2); }
+
+  /* locked certificate slots */
+  .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .slot { --surface-1: var(--bg); position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; aspect-ratio: 1.414; border-radius: var(--r-lg); border: 1px dashed var(--line-3); color: var(--ink-2);
+    transition: border-color var(--d-base) var(--ease-out), background var(--d-base) var(--ease-out); }
+  .slot:hover { border-color: var(--ink-3); background: color-mix(in oklab, var(--surface-2) 40%, transparent); }
+  .slot-h { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 14px; color: var(--ink-3); font-size: var(--t-12); }
+  .slot-h span { display: inline-flex; align-items: center; gap: 6px; }
+  .smap { position: relative; opacity: 0.5; transition: opacity var(--d-base) var(--ease-out); }
+  .slot:hover .smap { opacity: 0.7; }
+  .slot-b { padding: 4px 14px 14px; }
+  .slot-b h3 { color: var(--ink); font-size: var(--t-14); font-weight: 600; letter-spacing: -0.012em; }
+  .slot-b p { margin-top: 2px; font-size: var(--t-12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slot-b p .num { color: var(--ink); }
+
+  @media (max-width: 1180px) {
+    .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tb dl { grid-template-columns: 1fr 1fr; }
+    .tb dl div:last-child { display: none; }
+  }
+  @media (max-width: 760px) {
+    .page-head { margin: 4px 0 20px; }
+    .page-head h1 { display: none; }
+    .tally, .tally .num { font-size: var(--t-12); }
+    .tally span + span::before { margin: 0 9px; }
+    .certs { grid-template-columns: 1fr; gap: 28px; }
+    .cert { aspect-ratio: auto; height: 384px; }
+    .cert:hover { transform: none; }
+    .tb h3 { font-size: var(--t-16); }
+    .tb dl { grid-template-columns: 1fr 1fr; }
+    .tb dl div:last-child { display: grid; grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+    .cap { margin-top: 10px; font-size: var(--t-13); }
+    .cap .btn { height: 40px; }
+    .blk { margin-top: 36px; }
+    .ledger thead, .ledger td.course, .ledger td.date { display: none; }
+    .ledger td { height: auto; padding-top: 12px; padding-bottom: 12px; }
+    .ledger .rw { align-items: flex-start; }
+    .ledger .rw .ic { margin-top: 3px; }
+    .ledger .rw small { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--t-12); font-weight: 400; }
+    .slots { grid-template-columns: 1fr; gap: 16px; }
+    .slot { aspect-ratio: 16 / 10; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const { icon, courses, byId, user, courseMap, nav, tabbar, brand } = CH;
+const finished = courses.filter(c => c.done >= c.total).sort((a, b) => new Date(b.completed) - new Date(a.completed));
+const active = courses.filter(c => c.done > 0 && c.done < c.total);
+const lessonsFinished = CH.courses.reduce((a, c) => a + c.done, 0);
+
+const cert = c => `<figure>
+  <a class="cert ink" href="cert-engineered.html" aria-label="Open certificate: ${c.title}">
+    <div class="frame">
+      <header class="cert-h"><span class="mark">${brand}CourseHub</span><span>Certificate of completion</span></header>
+      <div class="cmap" data-map="${c.id}" data-opts='{"radius":10,"pad":34,"complete":true}'></div>
+      <div class="tb">
+        <h3>${c.title}</h3>
+        <dl>
+          <div><dt>Awarded to</dt><dd>${user.name}</dd></div>
+          <div><dt>Completed</dt><dd>${icon("cert", "ic-sm")}${c.completed}</dd></div>
+          <div><dt>Credential</dt><dd class="num">${c.credential}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </a>
+  <figcaption class="cap"><span><span class="num">${c.sec.length}</span> sections · <span class="num">${c.total}</span> lessons</span>
+    <span class="acts"><button class="btn btn-ghost btn-sm" type="button">${icon("share", "ic-sm")}Share image</button><button class="btn btn-ghost btn-sm" type="button">${icon("download", "ic-sm")}Download</button></span></figcaption>
+</figure>`;
+
+const slot = c => `<a class="slot" href="course.html" aria-label="${c.title}: certificate locked, ${c.total - c.done} lessons to go">
+  <div class="slot-h"><span>${icon("lock", "ic-sm")}Locked</span><span class="num">${c.done}/${c.total}</span></div>
+  <div class="smap" data-map="${c.id}" data-opts='{"numerals":false,"radius":8,"pad":26,"showHere":false}'></div>
+  <div class="slot-b"><h3>${c.title}</h3><p><span class="num">${c.total - c.done}</span> lessons to go · ${c.reward}</p></div>
+</a>`;
+
+document.getElementById("app").innerHTML = `
+${nav("trophies")}
+<header class="m-head"><span class="avatar">${user.initials}</span><h1>Trophies</h1><a class="btn btn-ghost btn-icon" href="palette.html" aria-label="Search">${icon("search")}</a></header>
+<main class="main">
+  <header class="page-head"><h1>Trophies</h1>
+    <p class="tally"><span><span class="num">${finished.length}</span>certificates</span><span><span class="num">${finished.length}</span>rewards claimed</span><span><span class="num">${lessonsFinished}</span>lessons finished</span></p>
+  </header>
+
+  <section aria-label="Certificates">
+    <div class="certs">${finished.map(cert).join("")}</div>
+  </section>
+
+  <section class="blk" aria-labelledby="rw-h">
+    <div class="section-head blk-h"><h2 id="rw-h">Rewards unlocked</h2><span>Set by you, earned at the finish</span></div>
+    <table class="cd ledger">
+      <thead><tr><th>Reward</th><th>Course</th><th>Unlocked</th><th class="r">Status</th></tr></thead>
+      <tbody>${finished.map(c => `<tr>
+        <td><span class="rw">${icon("gift")}<span>${c.reward}<small>${c.title} · <span style="white-space:nowrap">${c.completed}</span></small></span></span></td>
+        <td class="course">${c.title}</td>
+        <td class="date">${c.completed}</td>
+        <td class="r"><span class="chip claimed">${icon("check", "ic-sm")}Claimed</span></td>
+      </tr>`).join("")}</tbody>
+    </table>
+  </section>
+
+  <section class="blk" aria-labelledby="ip-h">
+    <div class="section-head blk-h"><h2 id="ip-h">In progress</h2><span><span class="num">${CH.courses.filter(c => c.done < c.total).length}</span> certificates still to earn</span></div>
+    <div class="slots">${active.map(slot).join("")}</div>
+  </section>
+</main>
+${tabbar("trophies")}`;
+
+// Maps render at their real pixel size so strokes stay crisp at every card size.
+function paint(el) {
+  const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const w = Math.round(r.width), h = Math.round(r.height);
+  if (el._w === w && el._h === h) return; el._w = w; el._h = h;
+  el.innerHTML = courseMap(byId[el.dataset.map], { w, h, ...JSON.parse(el.dataset.opts || "{}") });
+}
+const ro = new ResizeObserver(es => es.forEach(e => paint(e.target)));
+document.querySelectorAll("[data-map]").forEach(el => { paint(el); ro.observe(el); });
+</script>
+</body>
+</html>

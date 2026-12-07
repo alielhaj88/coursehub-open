@@ -1,0 +1,157 @@
+/* Library: the <style> block of design/screens/library.html, scoped to `.main.lib`.
+   Empty state: the first-run frame of design/screens/states.html. */
+
+.main.lib { max-width: 1296px; }
+.lib .page-head { align-items: center; }
+.lib .page-head .sub { margin-top: 4px; color: var(--ink-2); }
+.lib .tools { display: flex; align-items: center; gap: 10px; }
+.lib .seg button { display: inline-flex; align-items: center; gap: 6px; transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out); }
+.lib .seg button:hover { color: var(--ink); }
+.lib .seg .num { font-size: var(--t-11); color: var(--ink-3); }
+.lib .seg button[aria-pressed="true"] .num { color: var(--ink-2); }
+.lib .sort { gap: 6px; padding: 0 8px 0 10px; }
+.lib .sort .faint { font-weight: 400; }
+.lib .sort .ic { color: var(--ink-3); }
+
+/* sort menu (the Sort button opens it; recent activity or title) */
+.sort-at { position: relative; display: inline-flex; }
+.sort-pop { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; min-width: 188px; padding: 4px; border-radius: var(--r-lg); animation: sort-in var(--d-fast) var(--ease-out) both; transform-origin: top right; }
+.sort-pop button { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; border-radius: var(--r-sm); color: var(--ink-2); font-weight: 500; font-size: var(--t-13); text-align: left; white-space: nowrap; }
+.sort-pop button:hover, .sort-pop button:focus-visible { background: color-mix(in oklab, var(--ink) 7%, transparent); color: var(--ink); outline: 0; }
+.sort-pop button[aria-checked="true"] { color: var(--ink); }
+.sort-pop button .ic { margin-left: auto; color: var(--ink-2); }
+@keyframes sort-in { from { opacity: 0; transform: scale(0.97); } }
+
+/* grid: hero spans two columns and two rows, every other course is one tile */
+.lib .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.lib .tile { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; transition: border-color var(--d-base) var(--ease-out); }
+.lib .tile:hover { border-color: var(--line-2); }
+.lib .tile:focus-within { border-color: var(--line-2); }
+.lib .stretch::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--r-lg); }
+.lib .stretch:focus-visible { outline: 0; }
+.lib .stretch:focus-visible::after { outline: 2px solid var(--course); outline-offset: -2px; }
+.lib .lift { position: relative; z-index: 2; }
+
+.lib .tmap { position: relative; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--line); }
+.lib .tmap .map, .lib .hmap .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lib .tbody { display: grid; gap: 4px; padding: 14px 16px 0; }
+.lib .ttop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.lib .tile h3 { font-size: var(--t-14); font-weight: 600; letter-spacing: -0.012em; min-width: 0; }
+.lib .ttop .num { font-size: var(--t-12); color: var(--ink-2); flex: none; }
+.lib .tile .desc { color: var(--ink-2); font-size: var(--t-12); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lib .tfoot { display: grid; gap: 6px; margin-top: auto; padding: 14px 16px 16px; }
+.lib .tline { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink-2); font-size: var(--t-12); }
+.lib .tline .ic { color: var(--ink-3); }
+.lib .tline > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib .tline b { color: var(--ink); font-weight: 500; }
+.lib .tline.earned, .lib .tline.earned .ic { color: var(--success); }
+.lib .tline .dim { color: var(--ink-3); }
+.lib .tfoot-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.lib .tfoot-row > div { display: grid; gap: 6px; min-width: 0; }
+.lib .ttop .state { font-size: var(--t-12); color: var(--ink-3); flex: none; }
+
+/* hero (the course on the current leg) */
+.lib .hero { grid-column: span 2; grid-row: span 2; }
+.lib .hmap { position: relative; flex: 1; min-height: 320px; border-bottom: 1px solid var(--line); }
+.lib .hbody { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px; padding: 20px 20px 18px; }
+.lib .hero h2 { font-size: var(--t-22); font-weight: 600; letter-spacing: -0.022em; line-height: 1.2; }
+.lib .hero .desc { margin-top: 4px; color: var(--ink-2); font-size: var(--t-13); -webkit-line-clamp: 1; }
+.lib .hfacts { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; border-top: 1px solid var(--line); }
+.lib .hfacts div { display: grid; gap: 3px; padding: 12px 20px 14px; min-width: 0; }
+.lib .hfacts div + div { border-left: 1px solid var(--line); }
+.lib .hfacts dt { color: var(--ink-3); font-size: var(--t-12); }
+.lib .hfacts dd { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--ink); font-weight: 500; }
+.lib .hfacts dd > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib .hfacts dd .ic { color: var(--ink-3); }
+.lib .hfacts dd .num { font-weight: 400; }
+.lib .hfacts dd .unit { font-weight: 400; color: var(--ink-2); }
+.lib .hfacts .ctl { font-size: 15px; }
+.lib .hfacts .cur { color: var(--course); }
+
+.lib .end-link { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 3px; }
+.lib .end-link:hover { color: var(--ink); }
+.lib .end { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--t-12); }
+.lib .none { grid-column: 1 / -1; padding: 48px 0; color: var(--ink-3); text-align: center; }
+
+/* the only course: the hero takes the whole row, its map a calmer landscape */
+.lib .hero.solo { grid-column: 1 / -1; }
+
+/* loading: tile frames with shimmer blocks */
+.lib .sk-fill { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.lib .sk-col { display: grid; gap: 10px; min-width: 0; }
+
+/* no courses at all: the first-run frame of states.html */
+.lib .first { display: grid; place-items: center; padding: 48px 0 24px; }
+.lib .first-in { display: grid; justify-items: center; text-align: center; max-width: 460px; }
+.lib .first .sample { width: 400px; max-width: 100%; margin-bottom: 26px; }
+.lib .sample .leg, .lib .sample .leg.final { stroke: var(--course-faint); stroke-dasharray: 3 4; }
+.lib .sample .control, .lib .sample .finish, .lib .sample .start { stroke: var(--course-faint); fill: var(--bg); }
+.lib .sample .start { stroke-dasharray: 3 3; }
+.lib .sample .contour { opacity: .7; }
+.lib .sample .tick { stroke: var(--course-faint); opacity: .7; }
+.lib .first h2 { font-size: var(--t-18); font-weight: 600; letter-spacing: -0.016em; }
+.lib .first p { margin-top: 6px; color: var(--ink-2); text-wrap: balance; }
+
+@media (min-width: 761px) {
+  .lib .hero.solo .hmap { flex: none; aspect-ratio: 16 / 7; }
+  .lib .filters { display: none; }
+}
+@media (max-width: 1180px) {
+  .lib .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lib .hero { grid-row: auto; }
+  .lib .hmap { flex: none; aspect-ratio: 16 / 8; min-height: 0; }
+}
+@media (max-width: 760px) {
+  .lib .page-head { display: none; }
+  /* Filters: a row of pills that runs to the screen edges and scrolls sideways when it overflows, so every
+     label keeps the same padding and gap instead of being squeezed into a fixed-width track. */
+  .lib .filters { position: relative; margin: 4px -16px 18px; }
+  .lib .filters .seg {
+    display: flex; gap: 8px; width: auto; padding: 0 16px; border-radius: 0; background: none; box-shadow: none;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 16px; scrollbar-width: none;
+  }
+  .lib .filters .seg::-webkit-scrollbar { display: none; }
+  .lib .filters .seg { mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent); }
+  .lib .filters .seg button {
+    flex: none; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: var(--r-full);
+    font-size: var(--t-13); color: var(--ink-2); background: none; box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .lib .filters .seg .num { font-size: var(--t-12); }
+  /* selected: filled in ink (neutral, not indigo: a filter is not the course line) */
+  .lib .filters .seg button[aria-pressed="true"] { color: var(--ink-inverse); background: var(--ink); box-shadow: none; }
+  .lib .filters .seg button[aria-pressed="true"] .num { color: color-mix(in oklab, var(--ink-inverse) 62%, transparent); }
+  .lib .grid { grid-template-columns: 1fr; gap: 16px; }
+  .lib .hero { grid-column: auto; }
+  .lib .hmap { aspect-ratio: 16 / 11; }
+  .lib .hbody { grid-template-columns: 1fr; gap: 16px; padding: 16px 16px 16px; }
+  .lib .hero h2 { font-size: var(--t-18); }
+  .lib .hero .desc { font-size: var(--t-13); -webkit-line-clamp: 2; }
+  .lib .hbody .btn-primary { width: 100%; }
+  .lib .hfacts { grid-template-columns: 1fr; padding: 0 16px; }
+  .lib .hfacts div { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; min-height: 44px; padding: 0; }
+  .lib .hfacts div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .lib .hfacts dt { font-size: var(--t-13); }
+  .lib .hfacts dd { justify-content: flex-end; text-align: right; }
+  .lib .tbody { padding: 14px 16px 0; }
+  .lib .tile h3 { font-size: var(--t-16); }
+  .lib .tile .desc, .lib .tline { font-size: var(--t-13); }
+  .lib .tfoot .btn { height: 40px; }
+  .lib .end { margin-top: 24px; text-align: left; }
+  .lib .first { padding-top: 28px; }
+  .lib .first .sample { width: 100%; margin-bottom: 22px; }
+  .m-head .sort-pop { top: calc(100% + 4px); }
+}
+
+/* archive: a quiet icon button on each tile (the whole-tile link sits beneath it); archived tiles read dimmer */
+.lib .arch { position: absolute; top: 8px; right: 8px; z-index: 3; color: var(--ink-3); background: color-mix(in oklab, var(--surface-1) 82%, transparent); opacity: .6; transition: opacity var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
+.lib .tile:hover .arch, .lib .tile:focus-within .arch, .lib .arch:focus-visible { opacity: 1; }
+.lib .arch:hover { color: var(--ink); }
+.lib .is-archived .tmap, .lib .is-archived .tbody { opacity: .6; }
+@media (hover: none) { .lib .arch { opacity: 1; } }
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .lib .page-head { flex-wrap: wrap; row-gap: 14px; }
+  .lib .hfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lib .hfacts div:nth-child(odd) { border-left: 0; }
+  .lib .hfacts div:nth-child(n+3) { border-top: 1px solid var(--line); }
+}

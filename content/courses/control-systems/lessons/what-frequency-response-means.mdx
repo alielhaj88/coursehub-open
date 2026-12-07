@@ -1,0 +1,32 @@
+---
+id: "what-frequency-response-means"
+title: "What frequency response means"
+type: "video"
+source:
+  name: "Brian Douglas"
+  url: "https://www.youtube.com/@BrianBDouglas"
+youtubeId: "noycLIZbK_k"
+focus:
+  - "The same signal described two ways: as a function of time, and as a mix of frequencies."
+  - "Why a linear system can be fully understood by how it treats each frequency on its own."
+  - "When each view helps: the time view shows overshoot and settling, the frequency view shows filtering, resonance and noise."
+links:
+  - label: "What Are Bode Plots? (MATLAB Tech Talks)"
+    url: "https://www.youtube.com/watch?v=gNT1g0VO3yA"
+    kind: "video"
+  - label: "Feedback Systems, Chapter 10: Frequency Domain Analysis"
+    url: "https://fbswiki.org/wiki/index.php/Frequency_Domain_Analysis"
+    kind: "book"
+---
+
+Almost any signal can be built from sinusoids. A linear time-invariant system treats each sinusoid independently: a sine wave goes in, a sine wave at the same frequency comes out, only scaled and delayed. By superposition, knowing what the system does to every frequency tells you what it does to every signal.
+
+That per-frequency description is the **frequency response**. It is the transfer function evaluated on the imaginary axis:
+
+$$
+G(j\omega) = M(\omega)\,e^{j\phi(\omega)}, \qquad M = \lvert G(j\omega)\rvert, \quad \phi = \angle G(j\omega).
+$$
+
+For a first-order low-pass filter $G(s) = \dfrac{1}{s + 1}$ at $\omega = 1$ rad/s, $G(j) = \dfrac{1}{1 + j}$, so $M = 1/\sqrt{2} \approx 0.707$ and $\phi = -45^\circ$. Slow inputs pass almost untouched; fast ones are attenuated and lag behind.
+
+The frequency response is also something you can measure. Shake a real system with sine waves at a range of frequencies, record the gain and phase of the output, and you have an experimental model with no differential equations written at all.

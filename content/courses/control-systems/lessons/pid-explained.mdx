@@ -1,0 +1,47 @@
+---
+id: "pid-explained"
+title: "PID control, explained"
+type: "video"
+source:
+  name: "MATLAB Tech Talks, Understanding PID Control"
+  url: "https://www.youtube.com/playlist?list=PLn8PRpmsu08pQBgjxYFXSsODEF3Jqmm-y"
+youtubeId: "wkfEZmsQqiA"
+focus:
+  - "What each of the three paths does: P reacts to the present error, I to its accumulated past, D to its trend."
+  - "Why integral action removes steady-state error and derivative action adds damping."
+  - "How the three gains trade speed, overshoot and accuracy against one another."
+links:
+  - label: "PID Control: A brief introduction (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=UR0hOmjaHp0"
+    kind: "video"
+  - label: "Anti-windup for PID control, Understanding PID Control Part 2 (MATLAB)"
+    url: "https://www.youtube.com/watch?v=NVLXCwc8HzM"
+    kind: "video"
+  - label: "Noise Filtering in PID Control, Understanding PID Control Part 3 (MATLAB)"
+    url: "https://www.youtube.com/watch?v=7dUVdrs1e18"
+    kind: "video"
+---
+
+The PID controller computes its command from the error $e = r - y$:
+
+$$
+u(t) = K_p\,e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d\,\frac{de}{dt},
+\qquad
+C(s) = K_p + \frac{K_i}{s} + K_d s.
+$$
+
+As a single fraction, $C(s) = \dfrac{K_d s^2 + K_p s + K_i}{s}$: one pole at the origin and two zeros you can place.
+
+| Raising | Speed | Overshoot | Steady-state error |
+| --- | --- | --- | --- |
+| $K_p$ | Faster | Usually more | Smaller, rarely zero |
+| $K_i$ | Faster | More | Removed |
+| $K_d$ | Little change | Less, more damping | No effect |
+
+Treat the table as a tendency, not a law: on real plants the gains interact.
+
+The textbook equation needs three changes before it runs on hardware:
+
+- **Filter the derivative.** A pure $K_d s$ amplifies high-frequency sensor noise without limit. Use $\dfrac{K_d s}{T_f s + 1}$.
+- **Differentiate the measurement, not the error,** so a step in the reference does not produce a huge spike in $u$.
+- **Prevent integrator windup.** When the actuator saturates, stop or bleed off the integral, or it keeps growing and causes a large overshoot once the error changes sign.

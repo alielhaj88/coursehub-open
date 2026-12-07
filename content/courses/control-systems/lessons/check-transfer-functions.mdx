@@ -1,0 +1,48 @@
+---
+id: "check-transfer-functions"
+title: "Check: transfer functions"
+type: "check"
+source:
+  name: "CourseHub"
+questions:
+  - prompt: "What is the DC gain of G(s) = (s + 4) / ((s + 1)(s + 2))?"
+    options:
+      - "4"
+      - "2"
+      - "0.5"
+      - "1"
+    answer: 1
+    explanation: "The DC gain is G(0) = 4 / (1 · 2) = 2. It is the steady-state output for a unit step input."
+  - prompt: "A unity-feedback loop has C(s) = K and P(s) = 1 / (s(s + 2)). What is the closed-loop transfer function Y/R?"
+    options:
+      - "K / (s² + 2s + K)"
+      - "K / (s² + 2s)"
+      - "1 / (s² + 2s + K)"
+      - "K / (s² + 2s + 1 + K)"
+    answer: 0
+    explanation: "T = L / (1 + L) with L = K / (s(s + 2)). Multiply top and bottom by s(s + 2) to get K / (s² + 2s + K)."
+  - prompt: "A system has a pair of poles at −1 ± 3j. What does its impulse response look like?"
+    options:
+      - "A smooth decay with no oscillation"
+      - "An oscillation at 3 rad/s inside an envelope that decays like e^(−t)"
+      - "An oscillation that grows over time"
+      - "An oscillation at 1 rad/s that never decays"
+    answer: 1
+    explanation: "The imaginary part sets the oscillation frequency (3 rad/s) and the real part sets the decay envelope e^(−1·t). Both poles are in the left half-plane, so it decays."
+  - prompt: "Which pole gives the slowest-decaying mode?"
+    options:
+      - "s = −10"
+      - "s = −0.5"
+      - "s = −2 ± 5j"
+      - "s = −3"
+    answer: 1
+    explanation: "Decay speed is set by the real part. The mode from s = −0.5 decays as e^(−0.5t), a time constant of 2 s. The complex pair decays as e^(−2t), faster, even though it oscillates."
+  - prompt: "The step response of G(s) = (s − 1) / ((s + 1)(s + 2)) settles at −0.5. What does it do first?"
+    options:
+      - "Moves smoothly straight towards −0.5"
+      - "Starts moving upward, the wrong way, before heading down to −0.5"
+      - "Jumps instantly to −0.5"
+      - "Oscillates around −0.5 before settling"
+    answer: 1
+    explanation: "The zero at s = +1 is in the right half-plane. The exact response is y(t) = −0.5 + 2e^(−t) − 1.5e^(−2t), whose initial slope is +1 while its final value is negative: an inverse response, or undershoot."
+---

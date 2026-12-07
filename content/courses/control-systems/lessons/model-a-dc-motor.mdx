@@ -1,0 +1,34 @@
+---
+id: "model-a-dc-motor"
+title: "Model a DC motor"
+type: "exercise"
+source:
+  name: "CourseHub"
+goal: "Derive the transfer function from armature voltage to shaft speed for a DC motor, find its poles, and predict its steady-state speed for a 1 V step. You will reuse this model in the PID section."
+steps:
+  - "Write the electrical equation for the armature circuit, including the back-EMF: L di/dt + R i = V − Kω."
+  - "Write the mechanical equation for the rotor: J dω/dt + b ω = K i."
+  - "Laplace-transform both with zero initial conditions and eliminate I(s) to get Ω(s)/V(s) = K / ((Js + b)(Ls + R) + K²)."
+  - "Substitute the given values, write the denominator as a monic polynomial, and find the two poles. Which one dominates the response?"
+  - "Use the final value theorem to find the steady-state speed for a 1 V step input."
+hints:
+  - "From the mechanical equation, I(s) = (Js + b)Ω(s) / K. Substitute that into the electrical equation."
+  - "Dividing the denominator by JL = 0.005 gives s² + 12s + 20.02, so the poles are close to −2 and −10 rad/s."
+  - "The steady-state gain is G(0) = K / (bR + K²) ≈ 0.1 rad/s per volt."
+links:
+  - label: "DC Motor Speed: System Modeling (Control Tutorials for MATLAB and Simulink)"
+    url: "https://ctms.engin.umich.edu/CTMS/index.php?example=MotorSpeed&section=SystemModeling"
+    kind: "docs"
+---
+
+A permanent-magnet DC motor turns current into torque, $T = K i$, and its spinning rotor generates a back-EMF proportional to speed, $e = K\omega$. In SI units the torque constant and the back-EMF constant are the same number $K$.
+
+| Parameter | Symbol | Value |
+| --- | --- | --- |
+| Rotor moment of inertia | $J$ | $0.01\ \text{kg·m}^2$ |
+| Viscous friction | $b$ | $0.1\ \text{N·m·s}$ |
+| Motor constant | $K$ | $0.01\ \text{N·m/A} = 0.01\ \text{V·s/rad}$ |
+| Armature resistance | $R$ | $1\ \Omega$ |
+| Armature inductance | $L$ | $0.5\ \text{H}$ |
+
+Input: armature voltage $V$. Output: shaft speed $\omega$ in rad/s.

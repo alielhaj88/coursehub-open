@@ -1,0 +1,117 @@
+  .edit-sheet .scrim{ z-index: 30; animation: edit-fade var(--d-base) var(--ease-out) both; }
+
+  /* ---------- sheet ---------- */
+  .edit-sheet .sheet{
+    position: fixed; z-index: 31; top: 8px; right: 8px; bottom: 8px; width: 440px;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface-3); border: 1px solid var(--line-2); border-radius: var(--r-xl); box-shadow: var(--shadow-pop);
+    animation: edit-sheet-in var(--d-slow) var(--ease-out) both;
+  }
+  .edit-sheet .grab{ display: none; }
+  .edit-sheet .sh-head{ display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 16px 16px 24px; border-bottom: 1px solid var(--line); }
+  .edit-sheet .sh-head h2{ font-size: var(--t-16); font-weight: 600; letter-spacing: -0.014em; line-height: 1.35; }
+  .edit-sheet .sh-head p{ margin-top: 3px; color: var(--ink-2); font-size: var(--t-12); }
+  .edit-sheet .sh-head .btn-icon{ margin-top: -4px; color: var(--ink-3); }
+  .edit-sheet .sh-head .btn-icon:hover{ color: var(--ink); }
+  .edit-sheet .sh-body{ flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .edit-sheet .part{ padding: 18px 24px 22px; display: grid; gap: 12px; }
+  .edit-sheet .part + .part{ border-top: 1px solid var(--line); }
+  .edit-sheet .part-h{ display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+  .edit-sheet .part-h h3{ font-size: var(--t-13); font-weight: 600; }
+  .edit-sheet .part-h > span{ color: var(--ink-2); font-size: var(--t-12); }
+
+  .edit-sheet .sheet .input,  .edit-sheet .sheet .textarea{ background: var(--surface-1); }
+  .edit-sheet .field label{ display: flex; justify-content: space-between; }
+  .edit-sheet .field label i{ font-style: normal; color: var(--ink-3); font-weight: 400; }
+  .edit-sheet .field .hint{ color: var(--ink-3); font-size: var(--t-12); }
+  .edit-sheet .with-ic{ position: relative; }
+  .edit-sheet .with-ic > .ic{ position: absolute; left: 12px; top: 50%; margin-top: -8px; color: var(--ink-3); pointer-events: none; }
+  .edit-sheet .with-ic .input{ padding-left: 36px; }
+  .edit-sheet .textarea.why{ min-height: 60px; }
+
+  .edit-sheet .picker{ gap: 6px; color: var(--ink); }
+  .edit-sheet .picker .ic{ color: var(--ink-3); }
+  .edit-sheet .picker .num{ color: var(--ink-2); }
+  .edit-sheet .select{
+    display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px 0 12px; border-radius: var(--r-md);
+    background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-2); text-align: left;
+  }
+  .edit-sheet .select .ic{ color: var(--ink-3); }
+  .edit-sheet .select .grow{ flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .edit-sheet .select .num{ color: var(--ink-2); }
+
+  /* reorder list */
+  .edit-sheet .ord{ position: relative; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--line-2); background: var(--surface-1); }
+  .edit-sheet .o-row{ display: grid; grid-template-columns: 16px 22px 16px minmax(0, 1fr); align-items: center; gap: 10px; height: 40px; padding: 0 12px 0 8px; }
+  .edit-sheet .o-row + .o-row,  .edit-sheet .o-slot + .o-row,  .edit-sheet .o-row + .o-slot{ border-top: 1px solid var(--line); }
+  .edit-sheet .o-row .grip{ color: var(--ink-3); cursor: grab; }
+  .edit-sheet .o-row .num{ color: var(--ink-3); font-size: var(--t-12); text-align: right; }
+  .edit-sheet .o-row .ty{ color: var(--ink-3); }
+  .edit-sheet .o-row .tt{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .edit-sheet .o-slot{ position: relative; height: 40px; background: color-mix(in oklab, var(--surface-2) 55%, transparent); }
+  .edit-sheet .drop{ position: absolute; left: 6px; right: 6px; top: -1px; height: 2px; margin-top: -0.5px; border-radius: 2px; background: var(--course); z-index: 2; }
+  .edit-sheet .drop::before{ content: ""; position: absolute; left: -2px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--surface-1); box-shadow: inset 0 0 0 2px var(--course); }
+  .edit-sheet .lifted{
+    position: absolute; z-index: 3; left: 2px; right: -6px; top: 9px;
+    background: var(--surface-3); border-radius: var(--r-md); border: 1px solid var(--line-2);
+    box-shadow: var(--shadow-pop); transform: scale(1.025) rotate(-0.4deg); transform-origin: 30% 50%;
+    cursor: grabbing;
+  }
+  .edit-sheet .lifted .grip{ color: var(--ink); cursor: grabbing; }
+  .edit-sheet .lifted .tt{ color: var(--ink); font-weight: 500; }
+  .edit-sheet .ord-foot{ display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .edit-sheet .ord-foot p{ color: var(--ink-2); font-size: var(--t-12); }
+  .edit-sheet .ord-foot .btn{ margin-right: -10px; flex: none; }
+  .edit-sheet .ord-foot .btn .ic{ color: var(--ink-3); }
+
+  .edit-sheet .textarea.notes{ min-height: 200px; line-height: 1.6; resize: none; }
+
+  /* footer */
+  .edit-sheet .sh-foot{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 14px 24px; border-top: 1px solid var(--line); background: var(--surface-3); }
+  .edit-sheet .sh-foot .acts{ display: flex; gap: 8px; }
+  .edit-sheet .sync{ display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); font-size: var(--t-12); }
+  .edit-sheet .sync .ic{ color: var(--ink-2); }
+
+  @keyframes edit-fade { from { opacity: 0; } }
+  @keyframes edit-sheet-in { from { opacity: 0; transform: translateX(24px); } }
+  @keyframes edit-sheet-up { from { transform: translateY(100%); } }
+
+  /* ---------- iPhone: bottom sheet ---------- */
+  @media (max-width: 760px) {
+    .edit-sheet .sheet{
+      top: calc(54px + var(--safe-top)); left: 0; right: 0; bottom: 0; width: auto;
+      border-radius: 16px 16px 0 0; border-width: 1px 0 0;
+      animation: edit-sheet-up var(--d-slow) var(--ease-out) both;
+    }
+    .edit-sheet .grab{ display: block; width: 36px; height: 5px; border-radius: 3px; background: var(--line-3); margin: 7px auto 0; flex: none; }
+    .edit-sheet .sh-head{ padding: 10px 8px 14px 20px; }
+    .edit-sheet .sh-head .btn-icon{ width: 40px; height: 40px; margin-top: -6px; }
+    .edit-sheet .part{ padding: 18px 20px 22px; }
+    .edit-sheet .input,  .edit-sheet .select{ height: 44px; font-size: 16px; }
+    .edit-sheet .textarea{ font-size: 16px; }
+    .edit-sheet .textarea.why{ min-height: 72px; }
+    .edit-sheet .o-row{ height: 48px; grid-template-columns: 20px 22px 16px minmax(0, 1fr); }
+    .edit-sheet .o-row .grip{ width: 20px; height: 20px; }
+    .edit-sheet .o-slot{ height: 48px; }
+    .edit-sheet .lifted{ top: 10px; }
+    .edit-sheet .ord-foot{ flex-direction: column; align-items: flex-start; gap: 4px; }
+    .edit-sheet .ord-foot .btn{ margin: 0 0 0 -10px; height: 40px; }
+    .edit-sheet .sh-foot{ padding: 12px 16px calc(12px + max(env(safe-area-inset-bottom), 22px)) 20px; }
+    .edit-sheet .sh-foot .acts .btn{ height: 44px; }
+    .edit-sheet .sh-foot .acts .btn-primary{ padding: 0 18px; }
+  }
+
+  /* additions: React-only parts (native pickers, grip buttons, hints, per-note actions) */
+  .edit-sheet .pick-l{ position: relative; }
+  .edit-sheet .pick-l:focus-within{ outline: 2px solid var(--course); outline-offset: 2px; }
+  .edit-sheet .pick-native{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  .edit-sheet .grip-b{ display: grid; place-items: center; width: 100%; height: 100%; touch-action: none; border-radius: var(--r-xs); }
+  .edit-sheet .grip-b:hover .grip{ color: var(--ink); }
+  .edit-sheet .ord[data-lifting="ptr"], .edit-sheet .ord[data-lifting="ptr"] *{ cursor: grabbing; user-select: none; }
+  .edit-sheet .o-hint{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .edit-sheet .o-live{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .edit-sheet .note-item{ display: grid; gap: 4px; justify-items: end; }
+  .edit-sheet .note-item .textarea{ justify-self: stretch; }
+  .edit-sheet .note-item .btn{ margin-right: -10px; color: var(--ink-2); }
+  .edit-sheet .textarea.add{ min-height: 72px; }
+  .edit-sheet .btn:disabled{ opacity: 0.45; cursor: default; }

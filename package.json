@@ -1,0 +1,61 @@
+{
+  "name": "coursehub",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "next typegen && tsc --noEmit",
+    "icons": "node scripts/make-icons.mjs",
+    "publish:private": "tsx scripts/publish-private.mts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@mdx-js/mdx": "^3.1.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "gray-matter": "^4.0.3",
+    "hast-util-to-jsx-runtime": "^2.3.7",
+    "html-to-image": "^1.11.13",
+    "idb-keyval": "^6.3.0",
+    "katex": "^0.19.1",
+    "next": "16.5.0",
+    "next-mdx-remote": "^6.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "server-only": "^0.0.1",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "license": "MIT",
+  "description": "Open source course app: follow courses on a map, earn certificates, ask a lesson tutor.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alielhaj88/coursehub-open.git"
+  },
+  "homepage": "https://trycoursehub.vercel.app",
+  "bugs": {
+    "url": "https://github.com/alielhaj88/coursehub-open/issues"
+  }
+}

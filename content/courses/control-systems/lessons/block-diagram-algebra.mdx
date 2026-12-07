@@ -1,0 +1,84 @@
+---
+id: "block-diagram-algebra"
+title: "Block diagram algebra"
+type: "reading"
+source:
+  name: "Control Tutorials for MATLAB and Simulink"
+  url: "https://ctms.engin.umich.edu/CTMS/index.php?aux=Home"
+lede: "Transfer functions multiply in series, add in parallel, and close into one formula around a loop. With three rules you can reduce almost any control diagram to a single transfer function."
+links:
+  - label: "Feedback Systems, Chapter 9: Transfer Functions"
+    url: "https://fbswiki.org/wiki/index.php/Transfer_Functions"
+    kind: "book"
+  - label: "Control Tutorials for MATLAB and Simulink"
+    url: "https://ctms.engin.umich.edu/CTMS/index.php?aux=Home"
+    kind: "docs"
+---
+
+## Three rules
+
+**Series.** If $G_1$ feeds $G_2$, the signal is multiplied by each in turn:
+
+$$
+G = G_2 G_1.
+$$
+
+**Parallel.** If two blocks see the same input and their outputs are added:
+
+$$
+G = G_1 + G_2.
+$$
+
+**Feedback.** A forward path $G$ with a feedback path $H$ subtracted at the input. Write the two equations the diagram states, $E = R - HY$ and $Y = GE$, and eliminate $E$:
+
+$$
+Y = G(R - HY) \quad\Rightarrow\quad \frac{Y}{R} = \frac{G}{1 + GH}.
+$$
+
+With positive feedback the sign in the denominator flips to $1 - GH$. Memorise the negative-feedback form: *forward path over one plus loop*.
+
+## The standard loop
+
+Most of this course uses one diagram: a controller $C(s)$ and a plant $P(s)$ in the forward path, a reference $r$, a disturbance $d$ entering at the plant input, and unity feedback. The product around the loop is the **loop transfer function**
+
+$$
+L(s) = P(s)\,C(s).
+$$
+
+Every closed-loop transfer function of this loop has the same denominator $1 + L$:
+
+| From | To | Transfer function |
+| --- | --- | --- |
+| Reference $r$ | Output $y$ | $T = \dfrac{L}{1 + L}$ |
+| Reference $r$ | Error $e$ | $S = \dfrac{1}{1 + L}$ |
+| Disturbance $d$ | Output $y$ | $\dfrac{P}{1 + L}$ |
+
+$S$ is the **sensitivity function** and $T$ the **complementary sensitivity**. They always satisfy $S + T = 1$, which is a compact statement of a basic tradeoff: you cannot make both small at the same frequency.
+
+Because they share the denominator, these transfer functions share their poles. The closed-loop poles are the roots of the characteristic equation
+
+$$
+1 + L(s) = 0.
+$$
+
+That single equation is the starting point of the Routh–Hurwitz test, the root locus and the Nyquist criterion.
+
+## A worked example
+
+Take a proportional controller $C(s) = K$ and a plant $P(s) = \dfrac{1}{s(s + 2)}$, such as a motor position loop. Then
+
+$$
+T(s) = \frac{\dfrac{K}{s(s + 2)}}{1 + \dfrac{K}{s(s + 2)}} = \frac{K}{s^2 + 2s + K}.
+$$
+
+Multiplying the top and bottom by $s(s + 2)$ is the step most people forget. The closed-loop poles are the roots of $s^2 + 2s + K$, and they move as you turn the gain, which you will picture with the root locus later.
+
+## Rearranging diagrams
+
+When a diagram has crossing loops, move blocks until the rules apply:
+
+- Moving a summing junction backwards past a block $G$ means dividing the moved signal by $G$; moving it forwards means multiplying by $G$.
+- Moving a pick-off point forwards past a block means dividing the picked signal by $G$; moving it backwards means multiplying by $G$.
+- Inner loops can be closed first and replaced by their closed-loop transfer function.
+
+For large diagrams there is a systematic alternative, Mason's gain formula, but for the loops in this course the three rules and some care with signs are enough. Always check the result by setting $s = 0$ and asking whether the steady-state gain makes physical sense.

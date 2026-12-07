@@ -1,0 +1,47 @@
+---
+id: "lead-compensator-bode-sketch"
+title: "Sketch the Bode plot of a lead compensator"
+type: "exercise"
+source:
+  name: "CourseHub"
+goal: "Sketch the magnitude and phase of a lead compensator by hand, then check that the peak phase lead lands where the formula says it should. This is the shape you place on purpose when you design a lead compensator, as you will in Place poles for a target overshoot."
+steps:
+  - "Mark the corner frequencies 1/τ = 2 and 1/(ατ) = 20 rad/s on a log axis."
+  - "Draw the low-frequency asymptote at 20 log₁₀ K ≈ 12 dB."
+  - "Rise at +20 dB/decade between the corners, then level off at 20 log₁₀(K/α) ≈ 32 dB."
+  - "Sketch the phase bump. It peaks at φ_max = sin⁻¹((1 − α)/(1 + α)) ≈ 55° at the geometric mean of the corners."
+  - "Check your sketch: at the peak frequency the magnitude should sit halfway between the two levels, at about 22 dB."
+hints:
+  - "The magnitude only changes slope at the two corners. Everywhere else it is a flat line."
+  - "On a log axis the geometric mean of 2 and 20 sits exactly halfway between them, at √40 ≈ 6.3 rad/s."
+links:
+  - label: "What are Lead Lag Compensators? An Introduction (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=xLhvil5sDcU"
+    kind: "video"
+  - label: "Designing a Lead Compensator with Bode Plot (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=rH44ttR3G4Q"
+    kind: "video"
+  - label: "Feedback Systems, Chapter 12: Frequency Domain Design"
+    url: "https://fbswiki.org/wiki/index.php/Frequency_Domain_Design"
+    kind: "book"
+---
+
+A lead compensator has a zero below its pole, so it adds positive phase over a band of frequencies:
+
+$$
+C(s) = K\,\frac{\tau s + 1}{\alpha\tau s + 1}, \qquad 0 < \alpha < 1.
+$$
+
+| Parameter | Symbol | Value |
+| --- | --- | --- |
+| Gain | $K$ | $4$ |
+| Time constant | $\tau$ | $0.5\ \text{s}$ |
+| Ratio | $\alpha$ | $0.1$ |
+
+Useful facts: the zero is at $1/\tau$ and the pole at $1/(\alpha\tau)$. The maximum phase lead occurs at $\omega_m = 1/(\tau\sqrt{\alpha})$ and equals
+
+$$
+\phi_\text{max} = \sin^{-1}\frac{1 - \alpha}{1 + \alpha}.
+$$
+
+Work on paper. A photo of your sketch is the best record of this one.

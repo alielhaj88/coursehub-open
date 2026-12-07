@@ -1,0 +1,66 @@
+---
+id: "inverted-pendulum-project"
+title: "Final project: balance an inverted pendulum"
+type: "exercise"
+source:
+  name: "CourseHub"
+goal: "Design a full-state feedback controller that balances an inverted pendulum on a cart, prove in simulation that it recovers from a 0.1 rad tilt and moves the cart 0.2 m without dropping the pendulum, and write down what it would take to run it as firmware on real hardware."
+steps:
+  - "Enter the linearized model below and confirm it is unstable: compute the eigenvalues of A and explain each one physically."
+  - "Check controllability: the matrix [B AB A²B A³B] must have rank 4. Also check which single measurement, cart position or pendulum angle, makes the system observable."
+  - "Design K twice: once by pole placement and once by LQR. Start LQR from Bryson's rule and iterate on Q and R."
+  - "Simulate both closed loops from x₀ = (0, 0, 0.1, 0) and compare cart position, pendulum angle and force. If you can, also run the nonlinear model."
+  - "Add a reference: a 0.2 m step in cart position with a precompensation gain. Tune until the cart settles within 5 s and the angle stays within 0.35 rad, then list what the firmware needs: sample rate, sensors, a state estimate for the velocities, and actuator limits."
+hints:
+  - "The eigenvalues are about 0, −0.14, −5.60 and +5.57. The +5.57 is the pendulum falling over. The 0 is the cart's position, which nothing pulls back to the origin."
+  - "MATLAB: ctrb, place, lqr, ss, initial and step. Python: control.ctrb, control.place, control.lqr and control.forced_response from the python-control package."
+  - "If the force is unrealistically large, raise R. If the pendulum wobbles, raise the angle weight in Q. If the cart drifts or overshoots its target, raise the cart-position weight."
+links:
+  - label: "Inverted Pendulum: System Modeling (Control Tutorials for MATLAB and Simulink)"
+    url: "https://ctms.engin.umich.edu/CTMS/index.php?example=InvertedPendulum&section=SystemModeling"
+    kind: "docs"
+  - label: "Inverted Pendulum on a Cart, Control Bootcamp (Steve Brunton)"
+    url: "https://www.youtube.com/watch?v=qjhAAQexzLg"
+    kind: "video"
+  - label: "LQR Control for the Inverted Pendulum on a Cart, Control Bootcamp (Steve Brunton)"
+    url: "https://www.youtube.com/watch?v=1_UobILf3cc"
+    kind: "video"
+  - label: "What Is Linear Quadratic Regulator (LQR) Optimal Control? (MATLAB Tech Talks)"
+    url: "https://www.youtube.com/watch?v=E_RDCFOlJx4"
+    kind: "video"
+---
+
+A pendulum is hinged on a cart that moves along a track. A horizontal force $F$ on the cart is the only input. The goal is to hold the pendulum upright while placing the cart where you want it.
+
+| Parameter | Symbol | Value |
+| --- | --- | --- |
+| Cart mass | $M$ | $0.5\ \text{kg}$ |
+| Pendulum mass | $m$ | $0.2\ \text{kg}$ |
+| Cart friction | $b$ | $0.1\ \text{N·s/m}$ |
+| Pivot to pendulum centre of mass | $l$ | $0.3\ \text{m}$ |
+| Pendulum inertia about its centre of mass | $I$ | $0.006\ \text{kg·m}^2$ |
+| Gravity | $g$ | $9.8\ \text{m/s}^2$ |
+
+The state is $x = (x_c, \dot x_c, \phi, \dot\phi)$: cart position and velocity, and the pendulum's angle from upright and its rate. Linearized about upright, the model (from the Control Tutorials for MATLAB and Simulink) is
+
+$$
+\dot x =
+\begin{bmatrix}
+0 & 1 & 0 & 0 \\
+0 & -0.1818 & 2.6727 & 0 \\
+0 & 0 & 0 & 1 \\
+0 & -0.4545 & 31.1818 & 0
+\end{bmatrix} x
++
+\begin{bmatrix} 0 \\ 1.8182 \\ 0 \\ 4.5455 \end{bmatrix} F,
+\qquad
+y = \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix} x.
+$$
+
+| Requirement | Value |
+| --- | --- |
+| Recover from an initial tilt | $\phi(0) = 0.1$ rad |
+| Cart step | $0.2$ m, settled within 5 s |
+| Pendulum angle during the step | within $0.35$ rad of upright |
+
+This project uses everything in the course: modeling, linearization, stability, state space, controllability and LQR. When it balances in simulation, it is ready to become firmware.

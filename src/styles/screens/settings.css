@@ -1,0 +1,132 @@
+/* Settings and sign-in: no mockup. Linear/Raycast-style groups (a quiet label over one card of rows), at the
+   home and edit-sheet density. Scoped to `.main.set`, `.dlg` and `.cb`. */
+.main.set { max-width: 760px; }
+.set .page-head { margin-bottom: 28px; }
+.set-stack { display: grid; gap: 28px; }
+.set-stack > *, .set-card > *, .set-block, .set-setup, .set-sql { min-width: 0; }
+.set-sec-h { display: flex; align-items: center; justify-content: space-between; min-height: 24px; margin: 0 2px 8px; }
+.set-sec-h h2 { color: var(--ink-2); font-size: var(--t-12); font-weight: 500; }
+.set-sec-h .chip { height: 20px; padding: 0 8px; font-size: var(--t-11); }
+.set-card { padding: 0; overflow: hidden; }
+
+.set-line { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; padding: 14px 18px; }
+.set-card > :not(.dlg-wrap) + :not(.dlg-wrap) { border-top: 1px solid var(--line); }
+.set-l { display: grid; gap: 3px; min-width: 0; }
+.set-l > b, .set-l > label { color: var(--ink); font-size: var(--t-13); font-weight: 500; }
+.set-c { display: flex; align-items: center; gap: 8px; flex: none; }
+.set-help { display: block; color: var(--ink-2); font-size: var(--t-12); line-height: 1.5; max-width: 52ch; }
+.set-help kbd { margin: 0 1px; vertical-align: 1px; }
+.set-err { display: block; color: var(--danger); font-size: var(--t-12); line-height: 1.5; }
+.set-block { padding: 16px 18px 18px; }
+.set-lead { color: var(--ink); line-height: 1.55; }
+.set .input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--danger); }
+
+.set-inline { display: flex; align-items: center; gap: 8px; }
+.set-inline .btn { height: 32px; }
+.set-inline .input { width: 240px; height: 32px; }
+.set-signin .set-inline .input { width: 220px; }
+.set-to { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.set-again { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0 0 -8px; }
+
+.set-email { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.set-status { display: inline-flex; align-items: center; gap: 7px; }
+.set-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.set-status.ok i { background: var(--success); }
+.set-status.bad { color: var(--danger); }
+.set-status.bad i { background: var(--danger); }
+.set-status.busy i { background: var(--ink-3); animation: set-pulse 1.2s var(--ease-in-out) infinite; }
+@keyframes set-pulse { 50% { opacity: .35; } }
+.set-ver { color: var(--ink-2); font-size: var(--t-12); }
+.set-ver .num { color: var(--ink); margin-left: 4px; }
+
+.btn-danger-ghost { color: var(--danger); }
+.btn-danger-ghost:hover { color: var(--danger); background: color-mix(in oklab, var(--danger) 10%, transparent); }
+.btn-danger { background: var(--danger); color: #fff; font-weight: 600; box-shadow: none; }
+.btn-danger:hover { background: color-mix(in oklab, var(--danger) 88%, white); }
+
+/* setup guide */
+.set-setup { display: grid; gap: 14px; }
+.set-steps { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.set-steps li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: baseline; line-height: 1.55; }
+.set-steps li > span:last-child { display: block; min-width: 0; }
+.set-steps li .btn { margin-left: 8px; vertical-align: middle; }
+.set-n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2); font-size: var(--t-11); }
+/* The app's link style (as .prose a): ink with a quiet underline that firms up on hover. Indigo is kept for the course line. */
+.set-link { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 3px; }
+.set-link:hover { text-decoration-color: var(--ink-2); }
+.set-sql summary { cursor: pointer; color: var(--ink-2); font-size: var(--t-12); font-weight: 500; }
+.set-sql summary:hover { color: var(--ink); }
+.set-sql pre { margin: 10px 0 0; max-height: 240px; overflow: auto; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--t-11); line-height: 1.6; color: var(--ink-2); }
+
+/* confirm dialog */
+.dlg-wrap { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; }
+.dlg-wrap .scrim { position: absolute; }
+.dlg { position: relative; width: min(400px, 100%); padding: 22px 22px 18px; display: grid; gap: 8px; animation: dlg-in var(--d-base) var(--ease-out) both; }
+.dlg h3 { font-size: var(--t-16); font-weight: 600; letter-spacing: -0.015em; }
+.dlg p { color: var(--ink-2); line-height: 1.55; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+@keyframes dlg-in { from { opacity: 0; transform: scale(0.97) translateY(4px); } }
+
+/* auth callback */
+.cb { min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; }
+.cb h1 { font-size: var(--t-18); font-weight: 600; letter-spacing: -0.02em; margin-top: 6px; }
+.cb p { color: var(--ink-2); max-width: 340px; line-height: 1.55; }
+.cb p[role="alert"] { color: var(--danger); }
+.cb .btn { margin-top: 10px; }
+
+@media (max-width: 760px) {
+  .set .page-head { display: none; }
+  .set-stack { gap: 24px; margin-top: 4px; }
+  .set-line { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 16px; }
+  .set-c { flex-wrap: wrap; }
+  .set-inline { width: 100%; }
+  .set-inline .input, .set-signin .set-inline .input { flex: 1; width: auto; min-width: 0; height: 40px; font-size: 16px; }
+  .set-inline .btn { height: 40px; }
+  .set-kbd { display: none; }
+  .set-block { padding: 14px 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .dlg, .set-status.busy i { animation: none; } }
+
+/* password sign-in and the set-password form */
+.set-c.set-col { display: grid; gap: 8px; width: 260px; }
+.set-c.set-col .input { width: 100%; height: 32px; }
+.set-c.set-col .btn-primary { height: 32px; }
+.set-pw { position: relative; display: block; min-width: 0; }
+.set-pw .input { width: 100%; padding-right: 58px; }
+.set-pw .set-show { position: absolute; top: 50%; right: 3px; transform: translateY(-50%); height: 26px; padding: 0 8px; color: var(--ink-2); }
+.set-inline .set-pw { width: 260px; }
+.set-pwform { display: grid; gap: 8px; }
+.set-pwform > label { color: var(--ink); font-size: var(--t-13); font-weight: 500; }
+@media (max-width: 760px) {
+  .set-c.set-col { width: 100%; }
+  .set-c.set-col .input, .set-c.set-col .btn-primary { height: 40px; }
+  .set-c.set-col .input, .set-pw .input { font-size: 16px; }
+  .set-pw .set-show { height: 32px; }
+  .set-pwform .set-inline { flex-wrap: wrap; }
+  .set-inline .set-pw { width: auto; flex: 1 0 100%; }
+  .set-inline .set-pw .input { width: 100%; }
+}
+
+/* Rows with a long description and a control wrap instead of overlapping at narrower widths. */
+.set-line { flex-wrap: wrap; row-gap: 12px; }
+.set-line > .set-l { flex: 1 1 260px; }
+
+/* iPhone: each row stacks (name and help, then the control). In a column the 260px flex-basis above would become a
+   260px height, so the text block sizes to its content here. Controls take the full row, iOS-style. */
+@media (max-width: 760px) {
+  .set-stack { gap: 28px; }
+  .set-sec-h { margin: 0 4px 8px; }
+  .set-line { min-height: 0; gap: 14px; padding: 16px; }
+  .set-line > .set-l { flex: none; gap: 4px; }
+  .set-l > b, .set-l > label { font-size: var(--t-14); }
+  .set-help { font-size: var(--t-13); line-height: 1.45; }
+  .set-c { gap: 8px; }
+  .set-c > .btn { flex: 1 1 0; min-width: 0; }
+  .set-c > .seg { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; width: 100%; padding: 3px; border-radius: var(--r-md); }
+  .set-c > .seg button { height: 34px; padding: 0 8px; font-size: var(--t-13); }
+  /* a lone label with no control (sync off) or a short readout (version) stays on one line with its value */
+  .set-line:has(> .set-c > .set-ver) { flex-direction: row; align-items: center; }
+  .set-line:has(> .set-c > .set-ver) > .set-l { flex: 1 1 0; min-width: 0; }
+  .set-ver { font-size: var(--t-13); }
+  .set-c > .btn-danger-ghost { box-shadow: inset 0 0 0 1px var(--line-2); }
+}

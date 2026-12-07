@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Certificate · Linear Algebra for Engineers · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<style>
+  /* ---------- page ---------- */
+  .main { padding-top: 22px; }
+  .c-back { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; margin-left: -4px; border-radius: var(--r-sm); color: var(--ink-2); font-weight: 500; transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
+  .c-back:hover { background: var(--surface-2); color: var(--ink); }
+  .c-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 12px 0 20px; }
+  .c-top h1 { font-size: var(--t-22); font-weight: 600; letter-spacing: -0.022em; line-height: 1.2; }
+  .c-top p { margin-top: 4px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+  .c-top p .chip-success .ic { width: 13px; height: 13px; }
+  .c-actions { display: flex; gap: 8px; flex: none; }
+  .c-actions .btn .ic { color: var(--ink-3); }
+  .c-actions .btn-primary .ic { color: currentColor; }
+
+
+  /* ---------- viewer: card on the trophy shelf + details ---------- */
+  .viewer { display: grid; grid-template-columns: minmax(0, 1fr) 340px; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface-1); overflow: hidden; }
+  .shelf { position: relative; display: grid; place-items: end center; min-height: clamp(620px, calc(100vh - 196px), 780px); padding: 32px 24px 74px; overflow: hidden; }
+  .shelf::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; border-top: 1px solid var(--line); background: var(--surface-2); opacity: .55; }
+  .holder { position: relative; z-index: 2; width: calc(420px * var(--cs, 1)); height: calc(588px * var(--cs, 1)); }
+  .holder > .h-scene { position: absolute; left: 0; top: 0; transform: scale(var(--cs, 1)); transform-origin: 0 0; }
+  .floor { position: absolute; z-index: 1; left: 50%; bottom: 40px; width: 380px; height: 34px; margin-left: -190px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); transform: translateX(calc(var(--fx, 0) * 1px)); }
+  :root[data-theme="light"] .floor { background: radial-gradient(closest-side, rgba(10,10,12,.18), transparent); }
+  .hint { position: absolute; z-index: 1; left: 0; right: 0; bottom: 18px; text-align: center; color: var(--ink-3); font-size: var(--t-12); }
+  .side { border-left: 1px solid var(--line); padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 26px; }
+  .side h3 { font-size: var(--t-13); font-weight: 600; margin-bottom: 6px; }
+  .side .cd td { height: 30px; }
+  .side .cd .t { white-space: normal; }
+  .side .note { color: var(--ink-3); font-size: var(--t-12); line-height: 1.5; margin-top: auto; }
+  .m-actions { display: none; }
+
+  .formats { margin-top: 40px; }
+  .fmt-row { display: grid; grid-template-columns: 0.8fr 1.9108fr 0.5625fr; gap: 24px; margin-top: 18px; align-items: start; }
+  .fmt { min-width: 0; }
+  .fmt-frame { position: relative; width: 100%; border-radius: var(--r-md); overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); background: var(--h-bg); }
+  .fmt-frame > .art { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .fmt figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; min-height: 28px; }
+  .fmt figcaption b { font-weight: 500; }
+  .fmt figcaption .num { color: var(--ink-3); font-size: var(--t-12); }
+  .fmt figcaption .btn { color: var(--ink-3); }
+  .fmt figcaption .btn:hover { color: var(--ink); }
+  .fmt-l { display: grid; gap: 1px; min-width: 0; }
+
+  /* ---------- the card: obsidian (dark) / pearl (light), holographic foil as a material ---------- */
+  :root { --h-bg: #09090C; --h-face: #15151C; --h-face-2: #09090D; --h-win: #07070A; --h-ink: #F2F2F5; --h-ink-2: rgba(242,242,245,.64); --h-ink-3: rgba(242,242,245,.42); --h-line: rgba(255,255,255,.09);
+    --foil-blend: color-dodge; --foil-o: .2; --mapfoil-blend: normal; --mapfoil-o: .92; --mapfoil-l: 72%; --frame-o: .85; --glare-blend: overlay; --glare-o: .9; --foil-l: 62%;
+    --card-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(255,255,255,.06), 0 50px 90px -40px rgba(0,0,0,.85), 0 22px 40px -22px rgba(0,0,0,.6); }
+  :root[data-theme="light"] { --h-bg: #EDEDEF; --h-face: #FDFDFE; --h-face-2: #E9E9EE; --h-win: #F0F0F4; --h-ink: #111113; --h-ink-2: rgba(17,17,19,.62); --h-ink-3: rgba(17,17,19,.44); --h-line: rgba(10,10,12,.09);
+    --foil-blend: multiply; --foil-o: .16; --mapfoil-blend: normal; --mapfoil-o: .85; --mapfoil-l: 52%; --frame-o: .7; --glare-blend: soft-light; --glare-o: 1; --foil-l: 50%;
+    --card-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 1px rgba(10,10,12,.08), 0 50px 80px -40px rgba(10,10,12,.35), 0 20px 34px -22px rgba(10,10,12,.25); }
+
+  .h-scene { width: 420px; height: 588px; perspective: 1500px; }
+  .h-card { --rx: 0; --ry: 0; --mx: 50; --my: 50; position: relative; width: 420px; height: 588px; border-radius: 18px; overflow: hidden; isolation: isolate; color: var(--h-ink);
+    background: linear-gradient(160deg, var(--h-face), var(--h-face-2)); box-shadow: var(--card-shadow);
+    transform: rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg)); will-change: transform; font-family: var(--font-ui);
+    --surface-1: var(--h-win); --contour: var(--h-line); }
+  .h-face { position: absolute; inset: 0; padding: 22px 22px 0; display: flex; flex-direction: column; }
+  .h-top { display: flex; align-items: center; justify-content: space-between; height: 20px; font-size: 13px; }
+  .h-brand { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; letter-spacing: -0.01em; }
+  .h-brand svg { color: var(--course); flex: none; }
+  .h-kind { display: inline-flex; align-items: center; gap: 6px; color: var(--h-ink-2); font-size: 12px; font-weight: 500; }
+  .h-kind .ic { width: 14px; height: 14px; color: var(--h-ink-3); }
+  .h-win { position: relative; margin-top: 14px; height: 250px; border-radius: 12px; background: var(--h-win);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.07); overflow: hidden; }
+  :root[data-theme="light"] .h-win { box-shadow: inset 0 2px 5px rgba(10,10,12,.12), inset 0 0 0 1px rgba(10,10,12,.06), 0 1px 0 rgba(255,255,255,.95); }
+  .h-mapwrap { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); }
+  .h-mapwrap .map { filter: drop-shadow(0 1px 0 rgba(255,255,255,.14)) drop-shadow(0 -1px 0 rgba(0,0,0,.7)); }
+  :root[data-theme="light"] .h-mapwrap .map { filter: drop-shadow(0 1px 0 rgba(255,255,255,1)) drop-shadow(0 -1px 0 rgba(10,10,12,.22)); }
+  .h-card .map .leg, .h-card .map .tick { stroke-width: 1.8; }
+  .h-mapfoil { --band: 170%; --sat: 78%; --foil-l: var(--mapfoil-l); position: absolute; inset: 0; mix-blend-mode: var(--mapfoil-blend); opacity: var(--mapfoil-o); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+  .h-name { margin-top: 18px; font-size: 40px; font-weight: 600; letter-spacing: -0.045em; line-height: 1; }
+  .h-course { margin-top: 7px; font-size: 15px; font-weight: 500; color: var(--h-ink-2); letter-spacing: -0.01em; }
+  .h-stats { display: grid; grid-template-columns: .8fr .8fr 1.4fr; margin-top: 16px; border-top: 1px solid var(--h-line); border-bottom: 1px solid var(--h-line); }
+  .h-stats div { padding: 8px 0 8px 12px; border-left: 1px solid var(--h-line); }
+  .h-stats div:first-child { border-left: 0; padding-left: 0; }
+  .h-stats dt { font-size: 10.5px; color: var(--h-ink-3); font-weight: 500; }
+  .h-stats dd { font: 500 14px var(--font-mono); letter-spacing: -0.02em; margin-top: 2px; }
+  .h-secs { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(3, auto); gap: 3px 14px; margin-top: 11px; font-size: 11px; color: var(--h-ink-2); }
+  .h-secs li { display: flex; gap: 7px; align-items: baseline; white-space: nowrap; }
+  .h-secs .ctl { font-size: 12px; color: var(--h-ink-3); width: 7px; }
+  .h-foot { margin-top: auto; height: 42px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--h-line); font: 500 11px var(--font-mono); color: var(--h-ink-2); letter-spacing: .02em; }
+  .h-foot b { color: var(--h-ink); font-weight: 500; }
+  .h-foot span:last-child { color: var(--h-ink-3); }
+
+  /* foil: iridescent stripes + fine grain, positioned by the pointer */
+  .h-foil, .h-frame, .h-mapfoil { --sat: 100%; --band: 340%;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.55) 0 .6px, transparent 1.1px) 0 0 / 5px 5px,
+      repeating-linear-gradient(118deg, hsl(0 var(--sat) var(--foil-l)) 0%, hsl(48 var(--sat) var(--foil-l)) 3.5%, hsl(140 var(--sat) var(--foil-l)) 7%, hsl(195 var(--sat) var(--foil-l)) 10.5%, hsl(255 var(--sat) calc(var(--foil-l) + 4%)) 14%, hsl(310 var(--sat) var(--foil-l)) 17.5%, hsl(360 var(--sat) var(--foil-l)) 21%)
+        calc(var(--mx) * 1%) calc(var(--my) * 1%) / var(--band) var(--band),
+      repeating-conic-gradient(from 0deg at calc(100% - var(--mx) * 1%) calc(var(--my) * 1%), rgba(255,255,255,.0) 0deg 7deg, rgba(255,255,255,.35) 9deg, rgba(255,255,255,0) 11deg 18deg); }
+  .h-foil { --sat: 72%; --band: 150%; position: absolute; inset: 0; mix-blend-mode: var(--foil-blend); opacity: var(--foil-o); pointer-events: none;
+    -webkit-mask-image: radial-gradient(130% 90% at calc(var(--mx) * 1%) calc(var(--my) * 1%), #000 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.1) 100%); mask-image: radial-gradient(130% 90% at calc(var(--mx) * 1%) calc(var(--my) * 1%), #000 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.1) 100%); }
+  .h-frame { position: absolute; inset: 8px; border-radius: 12px; padding: 1.5px; opacity: var(--frame-o); pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .h-glare { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: var(--glare-blend); opacity: var(--glare-o);
+    background: radial-gradient(farthest-corner circle at calc(var(--mx) * 1%) calc(var(--my) * 1%), rgba(255,255,255,.62) 0%, rgba(255,255,255,.16) 24%, rgba(0,0,0,.28) 85%); }
+
+  /* ---------- share formats (true pixel size) ---------- */
+  .x { position: relative; overflow: hidden; background: var(--h-bg); color: var(--h-ink); font-family: var(--font-ui); }
+  .x .h-scene { position: absolute; transform-origin: 0 0; }
+  .x-brand { position: absolute; display: flex; align-items: center; gap: .45em; font-weight: 600; letter-spacing: -0.015em; }
+  .x-brand svg { color: var(--course); flex: none; }
+  .x-name { font-weight: 600; letter-spacing: -0.045em; line-height: 1; }
+  .x-course { color: var(--h-ink-2); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+  .x-meta { font-family: var(--font-mono); color: var(--h-ink-3); letter-spacing: .01em; }
+  .x-meta b { color: var(--h-ink-2); font-weight: 500; }
+
+  @media (max-width: 1180px) { .c-top { flex-direction: column; align-items: flex-start; } .viewer { grid-template-columns: 1fr; } .side { border-left: 0; border-top: 1px solid var(--line); } }
+  @media (max-width: 760px) {
+    .main { padding-top: 4px; }
+    .c-back, .c-top .c-actions { display: none; }
+    .c-top { margin: 6px 0 16px; }
+    .c-top p { flex-wrap: wrap; font-size: var(--t-13); }
+    .viewer { margin: 0 -16px; border-radius: 0; border-left: 0; border-right: 0; }
+    .shelf { min-height: 0; padding: 22px 16px 44px; }
+    .shelf::after { height: 40px; }
+    .floor { bottom: 26px; width: 300px; margin-left: -150px; }
+    .hint { display: none; }
+    .side { padding: 20px 16px 24px; }
+    .m-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .m-actions .btn-primary { grid-column: 1 / -1; }
+    .formats { margin-top: 32px; }
+    .fmt-row { display: flex; overflow-x: auto; gap: 14px; margin: 14px -16px 0; padding: 0 16px 6px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+    .fmt-row::-webkit-scrollbar { display: none; }
+    .fmt { flex: none; width: calc(300px * var(--ar)); scroll-snap-align: start; }
+    .fmt figcaption .btn { width: 40px; height: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const { icon, byId, user, courseMap, nav, tabbar } = CH;
+const c = byId["linear-algebra"];
+const D = { name: user.name, course: c.title, completed: c.completed, started: "Jun 2026", id: c.credential, serial: "002", lessons: c.total, sections: c.sec.length, secs: c.sec.map(s => ({ n: s.index + 1, title: s.title, count: s.count })) };
+const MARK = (s) => CH.mark(s, "h-mark");
+
+/* the course line itself is foil-stamped: a mask cut from the same map */
+const maskSvg = courseMap(c, { w: 440, h: 290, complete: true, terrain: false })
+  .replace(/<svg class="map"/, '<svg xmlns="http://www.w3.org/2000/svg"')
+  .replace(/(<svg[^>]*>)/, '$1<style>.leg,.tick,.control,.finish,.start,.halo{fill:none;stroke:#fff;stroke-width:2.6}.final{stroke-dasharray:3 4}.dot{fill:#fff}.numeral{display:none}</style>');
+const MASK = `url('data:image/svg+xml;utf8,${encodeURIComponent(maskSvg).replace(/'/g, "%27")}')`;
+
+function card(p = {}) {
+  const rx = p.rx ?? 0, ry = p.ry ?? 0, mx = p.mx ?? 50 + ry * 3.4, my = p.my ?? 50 - rx * 3.4;
+  return `<div class="h-scene"><article class="h-card" style="--rx:${rx};--ry:${ry};--mx:${mx};--my:${my}" aria-label="Certificate card: ${D.name}, ${D.course}">
+    <div class="h-face">
+      <div class="h-top"><span class="h-brand">${MARK(15)}CourseHub</span><span class="h-kind">${icon("cert")}Certificate of completion</span></div>
+      <div class="h-win"><div class="h-mapwrap">${courseMap(c, { w: 440, h: 290, complete: true })}<div class="h-mapfoil" style="-webkit-mask-image:${MASK};mask-image:${MASK}"></div></div></div>
+      <h2 class="h-name">${D.name}</h2>
+      <p class="h-course">${D.course}</p>
+      <dl class="h-stats"><div><dt>Lessons</dt><dd>${D.lessons}</dd></div><div><dt>Sections</dt><dd>${D.sections}</dd></div><div><dt>Completed</dt><dd>${D.completed}</dd></div></dl>
+      <ol class="h-secs">${D.secs.map(s => `<li><span class="ctl">${s.n}</span>${s.title}</li>`).join("")}</ol>
+      <div class="h-foot"><span>No. <b>${D.serial}</b> · ${D.id}</span><span>${D.started.slice(0, 3)} – ${D.completed.slice(0, 3)} 2026</span></div>
+    </div>
+    <div class="h-foil"></div><div class="h-frame"></div><div class="h-glare"></div>
+  </article></div>`;
+}
+
+/* ---------- share formats, composed at true pixel size ---------- */
+const FMT = { feed: { W: 1080, H: 1350 }, link: { W: 1200, H: 628 }, story: { W: 1080, H: 1920 } };
+const place = (x, y, s, pose) => card(pose).replace('<div class="h-scene">', `<div class="h-scene" style="left:${x}px;top:${y}px;transform:scale(${s})">`);
+const COMPOSE = {
+  feed: () => `<div class="x-brand" style="left:64px;top:52px;font-size:26px">${MARK(26)}CourseHub</div>
+    <div class="x-meta" style="position:absolute;right:64px;top:56px;font-size:22px">No. <b>${D.serial}</b></div>
+    ${place(232, 128, 1.47, { rx: 4, ry: -9 })}
+    <div style="position:absolute;left:80px;right:80px;top:1066px;text-align:center">
+      <p class="x-name" style="font-size:54px;text-wrap:balance">${D.name} finished ${D.course}</p>
+      <p class="x-meta" style="font-size:23px;margin-top:22px"><b>${D.lessons}</b> lessons · <b>${D.sections}</b> sections · ${D.completed}</p>
+    </div>`,
+  link: () => `${place(78, 46, .915, { rx: 2, ry: 14 })}
+    <div style="position:absolute;left:560px;right:64px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center">
+      <div class="x-brand" style="position:static;font-size:22px">${MARK(22)}CourseHub</div>
+      <p class="x-name" style="font-size:82px;margin-top:44px">${D.name}</p>
+      <p class="x-course" style="font-size:34px;margin-top:14px">${D.course}</p>
+      <p class="x-meta" style="font-size:20px;margin-top:40px"><b>${D.lessons}</b> lessons · ${D.completed}</p>
+      <p class="x-meta" style="font-size:20px;margin-top:8px">No. <b>${D.serial}</b> · ${D.id}</p>
+    </div>`,
+  story: () => `<div class="x-brand" style="left:0;right:0;justify-content:center;top:232px;font-size:30px">${MARK(30)}CourseHub</div>
+    ${place(162, 370, 1.8, { rx: 5, ry: -10 })}
+    <div style="position:absolute;left:90px;right:90px;top:1520px;text-align:center">
+      <p class="x-course" style="font-size:52px;color:var(--h-ink);font-weight:600;letter-spacing:-0.035em;text-wrap:balance">${D.course}</p>
+      <p class="x-meta" style="font-size:26px;margin-top:26px">Completed ${D.completed} · No. <b>${D.serial}</b></p>
+    </div>`,
+};
+const sheet = fmt => `<div class="x x-${fmt}" style="width:${FMT[fmt].W}px;height:${FMT[fmt].H}px">${COMPOSE[fmt]()}</div>`;
+const fmtFig = (fmt, name, ratio) => { const F = FMT[fmt]; return `<figure class="fmt" style="--ar:${F.W / F.H}">
+  <div class="fmt-frame" style="aspect-ratio:${F.W}/${F.H}" data-w="${F.W}"><div class="art">${sheet(fmt)}</div></div>
+  <figcaption><span class="fmt-l"><b>${name}</b><span class="num">${ratio} · ${F.W} × ${F.H}</span></span><button class="btn btn-ghost btn-icon btn-sm" aria-label="Download ${name} image">${icon("download")}</button></figcaption></figure>`; };
+
+document.getElementById("app").innerHTML = `
+${nav("trophies")}
+<header class="m-head"><a class="btn btn-ghost btn-icon" href="trophies.html" aria-label="Back to Trophies">${icon("left")}</a><h1>Certificate</h1><button class="btn btn-ghost btn-icon" aria-label="Share">${icon("share")}</button></header>
+<main class="main">
+  <a class="c-back" href="trophies.html">${icon("left")}Trophies</a>
+  <header class="c-top">
+    <div><h1>${D.course}</h1><p><span class="chip chip-success">${icon("check")}Completed</span><span>${D.completed}</span><span class="faint">·</span><span class="num">No. ${D.serial}</span></p></div>
+    <div class="c-actions">
+      <button class="btn" data-copy>${icon("external")}<span>Copy link</span></button>
+      <button class="btn">${icon("download")}Download image</button>
+      <button class="btn btn-primary">${icon("share")}Share</button>
+    </div>
+  </header>
+
+  <section class="viewer" aria-label="Certificate">
+    <div class="shelf" id="shelf">
+      <div class="floor"></div>
+      <div class="holder" id="holder">${card()}</div>
+      <p class="hint">Tilt the card to catch the foil</p>
+    </div>
+    <aside class="side">
+      <div class="m-actions">
+        <button class="btn btn-primary">${icon("share")}Share</button>
+        <button class="btn">${icon("download")}Download</button>
+        <button class="btn" data-copy>${icon("external")}<span>Copy link</span></button>
+      </div>
+      <section><h3>Details</h3>
+        <dl class="facts">
+          <div><dt>Recipient</dt><dd>${D.name}</dd></div>
+          <div><dt>Started</dt><dd class="num">${D.started}</dd></div>
+          <div><dt>Completed</dt><dd class="num">${D.completed}</dd></div>
+          <div><dt>Serial</dt><dd class="num">No. ${D.serial}</dd></div>
+          <div><dt>Credential ID</dt><dd class="num">${D.id}</dd></div>
+        </dl>
+      </section>
+      <section><h3>Sections</h3>
+        <table class="cd"><tbody>${D.secs.map(s => `<tr><td class="k">${s.n}</td><td class="t">${s.title}</td><td class="r num">${s.count}/${s.count}</td></tr>`).join("")}
+          <tr><td class="k">F</td><td class="t">Finish · ${c.reward}</td><td class="r"><span class="punch" style="color:var(--success)"><i></i></span></td></tr></tbody></table>
+      </section>
+      <p class="note">A personal record of a self-designed course, signed by the learner. Not an accredited credential.</p>
+    </aside>
+  </section>
+
+  <section class="formats" aria-label="Share formats">
+    <h3 class="section-head"><span style="color:var(--ink);font-size:var(--t-13);font-weight:600">Share formats</span><span>Recomposed for each size</span></h3>
+    <div class="fmt-row">${fmtFig("feed", "Feed post", "4:5")}${fmtFig("link", "Link preview", "1.91:1")}${fmtFig("story", "Story", "9:16")}</div>
+  </section>
+</main>
+${tabbar("trophies")}`;
+
+/* scale true-size artwork to frames */
+const ro = new ResizeObserver(es => es.forEach(e => { const host = e.target; host.firstElementChild.style.transform = `scale(${host.clientWidth / +host.dataset.w})`; }));
+document.querySelectorAll("[data-w]").forEach(el => ro.observe(el));
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+  const prev = b.innerHTML; b.innerHTML = `${icon("check")}<span>Copied</span>`; setTimeout(() => (b.innerHTML = prev), 1600);
+}));
+
+/* size the card to the shelf */
+const shelf = document.getElementById("shelf"), holder = document.getElementById("holder");
+function sizeCard() {
+  const minH = parseFloat(getComputedStyle(shelf).minHeight) || 0, w = shelf.clientWidth - 32;
+  const cs = minH ? Math.min(1.12, (minH - 120) / 588, w / 420) : Math.min(1, (w - 24) / 420);
+  holder.style.setProperty("--cs", cs.toFixed(3));
+}
+sizeCard(); new ResizeObserver(sizeCard).observe(shelf);
+
+/* ---------- the authored moment: pointer tilt with a travelling glare; idles on its own ---------- */
+(function tilt() {
+  const el = holder.querySelector(".h-card"), floor = shelf.querySelector(".floor");
+  const set = (rx, ry) => { el.style.setProperty("--rx", rx.toFixed(2)); el.style.setProperty("--ry", ry.toFixed(2)); el.style.setProperty("--mx", (50 + ry * 3.4).toFixed(1)); el.style.setProperty("--my", (50 - rx * 3.4).toFixed(1)); floor.style.setProperty("--fx", (-ry * 1.6).toFixed(1)); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { set(3, -8); return; }
+  const clamp = (v, a) => Math.max(-a, Math.min(a, v));
+  let tx = 0, ty = 0, cx = 3, cy = -8, live = false, t0 = performance.now();
+  shelf.addEventListener("pointermove", e => {
+    const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    ty = clamp((px - .5) * 24, 12); tx = clamp((.5 - py) * 24, 12); live = true;
+  });
+  shelf.addEventListener("pointerleave", () => { live = false; t0 = performance.now() - 2400; });
+  (function frame(now) {
+    if (!live) { const t = (now - t0) / 1000; ty = 10 * Math.sin(t * .62 - .9); tx = 4.5 * Math.sin(t * .93 + .6); }
+    const k = live ? .14 : .06; cx += (tx - cx) * k; cy += (ty - cy) * k; set(cx, cy);
+    requestAnimationFrame(frame);
+  })(t0);
+})();
+</script>
+</body>
+</html>

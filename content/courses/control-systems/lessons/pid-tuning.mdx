@@ -1,0 +1,81 @@
+---
+id: "pid-tuning"
+title: "Tuning: Ziegler–Nichols and beyond"
+type: "reading"
+source:
+  name: "Åström & Murray, Feedback Systems, Chapter 11: PID Control"
+  url: "https://fbswiki.org/wiki/index.php/PID_Control"
+lede: "Most PID loops in the world were tuned with a rule of thumb, a step test and some patience. Here are the classic rules, what they get wrong, and the model-based methods that replaced them."
+links:
+  - label: "Feedback Systems, Chapter 11: PID Control"
+    url: "https://fbswiki.org/wiki/index.php/PID_Control"
+    kind: "book"
+  - label: "A PID Tuning Guide, Understanding PID Control Part 4 (MATLAB)"
+    url: "https://www.youtube.com/watch?v=sFOEsA0Irjs"
+    kind: "video"
+  - label: "Manual and Automatic PID Tuning Methods, Understanding PID Control Part 6 (MATLAB)"
+    url: "https://www.youtube.com/watch?v=qj8vTO1eIHo"
+    kind: "video"
+  - label: "Ziegler–Nichols method (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Ziegler%E2%80%93Nichols_method"
+    kind: "article"
+---
+
+## The ideal form
+
+Tuning rules are usually stated for the PID controller in ideal form,
+
+$$
+C(s) = K_p\left(1 + \frac{1}{T_i s} + T_d s\right),
+$$
+
+with integral time $T_i$ and derivative time $T_d$. The parallel gains follow as $K_i = K_p/T_i$ and $K_d = K_p T_d$.
+
+## Ziegler–Nichols: the frequency-response method
+
+In 1942 Ziegler and Nichols published two experiments that need no model at all. The frequency-response method works like this:
+
+1. Turn off integral and derivative action.
+2. Raise the proportional gain until the loop oscillates steadily with constant amplitude. Record that **ultimate gain** $K_u$ and the oscillation period $T_u$.
+3. Set the gains from the table.
+
+| Controller | $K_p$ | $T_i$ | $T_d$ |
+| --- | --- | --- | --- |
+| P | $0.5\,K_u$ | | |
+| PI | $0.45\,K_u$ | $T_u/1.2$ | |
+| PID | $0.6\,K_u$ | $T_u/2$ | $T_u/8$ |
+
+**Worked example.** For the plant $\dfrac{1}{s(s + 1)(s + 3)}$ from the root locus lessons, the Routh array gave $K_u = 12$ and an oscillation at $\omega_u = \sqrt{3}$ rad/s, so $T_u = 2\pi/\sqrt{3} \approx 3.63$ s. The PID rule gives $K_p = 7.2$, $T_i \approx 1.81$ s and $T_d \approx 0.45$ s, that is $K_i \approx 3.97$ and $K_d \approx 3.26$.
+
+The step-response method is the same idea with an open-loop experiment instead: apply a step, fit a tangent at the steepest point, and read off an apparent delay and slope that index a similar table.
+
+## What Ziegler–Nichols gets wrong
+
+The rules were designed for a quarter-amplitude decay: each overshoot a quarter the size of the one before. That is a damping ratio of only about 0.2, far too oscillatory for most modern requirements, and the resulting loops are fragile to changes in the plant. Driving a real plant to the edge of instability to find $K_u$ can also be unsafe. Åström and Murray treat the Ziegler–Nichols gains as a historical starting point; in practice you will usually detune them, typically by lowering $K_p$ and lengthening $T_i$.
+
+## Model-based tuning
+
+A better route is to fit a simple model and tune for it. Many process plants are well described by a first-order system with a time delay,
+
+$$
+P(s) = \frac{K}{T s + 1}\,e^{-Ls},
+$$
+
+with static gain $K$, time constant $T$ and apparent delay $L$, all readable from a single step test. **Lambda tuning** then picks a PI controller that cancels the plant's time constant and sets the closed-loop time constant to a value $\lambda$ you choose:
+
+$$
+T_i = T, \qquad K_p = \frac{T}{K(\lambda + L)}.
+$$
+
+Choosing $\lambda$ is choosing the tradeoff explicitly: small $\lambda$ is fast and aggressive, large $\lambda$ is slow and robust. A common default is $\lambda$ between $L$ and $T$. Refinements such as AMIGO and SIMC give similar formulas with better robustness guarantees.
+
+## Tuning by hand
+
+When there is no time for a model, a careful manual procedure works on most stable plants:
+
+1. Start with $K_i = K_d = 0$. Raise $K_p$ until the response is fast but begins to overshoot noticeably.
+2. Add derivative action to damp the overshoot, increasing $K_d$ until the response is crisp or noise in $u$ becomes a problem.
+3. Add integral action to remove the remaining steady-state error, increasing $K_i$ until the error disappears at an acceptable rate without too much extra overshoot.
+4. Check the control signal as well as the output: saturation and noise in $u$ are where real loops fail.
+
+Whatever method you use, finish by testing the loop against what it will actually face: setpoint steps, load disturbances, sensor noise and a plant that is not quite the one you modeled.

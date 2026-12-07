@@ -1,0 +1,44 @@
+---
+id: "state-space-representation"
+title: "State-space representation"
+type: "video"
+source:
+  name: "MATLAB Tech Talks, State Space"
+  url: "https://www.youtube.com/playlist?list=PLn8PRpmsu08podBgFw66-IavqU2SqPg_w"
+youtubeId: "hpeKrMG-WP0"
+focus:
+  - "What the state of a system is: the smallest set of variables that, with the input, determines its future."
+  - "How the four matrices A, B, C and D describe the dynamics, the inputs, the measurements and any direct feedthrough."
+  - "How a higher-order differential equation becomes a set of first-order equations you can stack into vectors."
+links:
+  - label: "Linear Systems, Control Bootcamp (Steve Brunton)"
+    url: "https://www.youtube.com/watch?v=nyqJJdhReiA"
+    kind: "video"
+  - label: "Feedback Systems, Chapter 6: Linear Systems"
+    url: "https://fbswiki.org/wiki/index.php/Linear_Systems"
+    kind: "book"
+---
+
+A linear time-invariant system in state space is
+
+$$
+\dot x = A x + B u, \qquad y = C x + D u,
+$$
+
+where $x$ is the state vector, $u$ the inputs and $y$ the outputs. Unlike a transfer function, this form handles many inputs and outputs at once, keeps the internal variables visible, and is what a microcontroller actually integrates.
+
+For the mass–spring–damper with $x = (q, \dot q)$:
+
+$$
+A = \begin{bmatrix} 0 & 1 \\ -k/m & -c/m \end{bmatrix}, \qquad
+B = \begin{bmatrix} 0 \\ 1/m \end{bmatrix}, \qquad
+C = \begin{bmatrix} 1 & 0 \end{bmatrix}.
+$$
+
+The two descriptions are linked:
+
+- The **poles** are the eigenvalues of $A$, the roots of $\det(sI - A) = 0$.
+- The **transfer function** is $G(s) = C(sI - A)^{-1}B + D$.
+- The **free response** from an initial state is $x(t) = e^{At}x(0)$, the matrix exponential.
+
+A state-space model is not unique. Any invertible change of variables $z = Tx$ gives another valid model with the same transfer function and the same eigenvalues. Choosing states with a physical meaning, such as positions and velocities, makes the matrices easier to read and the controller easier to tune.

@@ -1,0 +1,42 @@
+---
+id: "bode-plots-by-hand"
+title: "Bode plots by hand"
+type: "video"
+source:
+  name: "Brian Douglas"
+  url: "https://www.youtube.com/@BrianBDouglas"
+youtubeId: "O2Cw_4zd-aU"
+focus:
+  - "How each real pole and zero becomes a straight-line asymptote, and why the lines simply add in decibels."
+  - "Where the slope changes: every real pole bends it by −20 dB/decade, every real zero by +20."
+  - "The phase rule of thumb: ±45° per decade, starting one decade before each corner."
+links:
+  - label: "Bode Plots by Hand: Real Constants (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=CSAp9ooQRT0"
+    kind: "video"
+  - label: "Bode Plots by Hand: Poles and Zeros at the Origin (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=E6R2XUEyRy0"
+    kind: "video"
+  - label: "Bode Plots by Hand: Complex Poles or Zeros (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=4d4WJdU61Js"
+    kind: "video"
+---
+
+Gain is plotted in decibels, so multiplying factors of $G(s)$ turns into adding their curves. A Bode plot by hand is a sum of a few straight lines you can draw with a ruler.
+
+**The method.**
+
+1. Rewrite $G(s)$ in Bode form, with every factor as $(1 + s/\omega_c)$, so the constant in front is the true low-frequency gain.
+2. Mark every corner frequency on the log axis.
+3. Start at the low-frequency gain in dB and walk right, changing slope at each corner: $-20$ dB/decade for a pole, $+20$ for a zero.
+4. For the phase, give each factor a ramp from one decade below its corner to one decade above, and add them.
+
+**Worked example.** Take
+
+$$
+G(s) = \frac{10(s + 10)}{(s + 1)(s + 100)} = \frac{1 \cdot (1 + s/10)}{(1 + s)(1 + s/100)}.
+$$
+
+The constant is $10 \cdot 10 / (1 \cdot 100) = 1$, so the plot starts at 0 dB. It falls at $-20$ dB/decade from the pole at 1 rad/s, levels off at $-20$ dB when the zero at 10 rad/s cancels that slope, and falls again past the pole at 100 rad/s. At each well-separated corner the true curve is about 3 dB off the asymptotes: below them at a pole, above them at a zero.
+
+At $\omega = 10$ the exact phase is $-\arctan 10 + \arctan 1 - \arctan 0.1 = -84.3^\circ + 45^\circ - 5.7^\circ = -45^\circ$, and the straight-line sum gives the same value.

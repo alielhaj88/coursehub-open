@@ -1,0 +1,81 @@
+---
+id: "root-locus-sketching-rules"
+title: "The sketching rules"
+type: "reading"
+source:
+  name: "Control Tutorials for MATLAB and Simulink"
+  url: "https://ctms.engin.umich.edu/CTMS/index.php?aux=Home"
+lede: "You do not need a computer to see where the closed-loop poles go. Six rules, applied in order, give a sketch that is right in every way that matters for design."
+links:
+  - label: "Sketching Root Locus Part 1 (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=eTVddYCeiKI"
+    kind: "video"
+  - label: "Sketching Root Locus Part 2 (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=jb_FiP5tKig"
+    kind: "video"
+  - label: "Control Tutorials for MATLAB and Simulink"
+    url: "https://ctms.engin.umich.edu/CTMS/index.php?aux=Home"
+    kind: "docs"
+---
+
+## Setting up
+
+Write the characteristic equation as $1 + K\,L(s) = 0$ with $K \ge 0$ and
+
+$$
+L(s) = \frac{(s - z_1)\cdots(s - z_m)}{(s - p_1)\cdots(s - p_n)},
+$$
+
+with $n$ open-loop poles and $m$ zeros, $n \ge m$. Every rule below comes from the angle condition $\angle L(s) = 180^\circ$ (mod $360^\circ$).
+
+## The rules
+
+**1. Start and end.** There are $n$ branches. They start at the open-loop poles when $K = 0$ and end at the $m$ zeros as $K \to \infty$. The other $n - m$ branches go to infinity.
+
+**2. The real axis.** A point on the real axis is on the locus if the total number of real poles and zeros to its right is odd. Complex pairs contribute angles that cancel, so they never count.
+
+**3. Asymptotes.** The $n - m$ branches that go to infinity approach straight lines at angles
+
+$$
+\theta_k = \frac{(2k + 1)\,180^\circ}{n - m}, \qquad k = 0, 1, \dots, n - m - 1,
+$$
+
+radiating from the centroid
+
+$$
+\sigma_a = \frac{\sum p_i - \sum z_i}{n - m}.
+$$
+
+**4. Breakaway and break-in points.** Where two branches meet on the real axis and leave it, $K$ has a local extremum along the axis. Write $K = -1/L(s)$ and solve
+
+$$
+\frac{dK}{ds} = 0,
+$$
+
+keeping only the roots that lie on real-axis segments of the locus.
+
+**5. Imaginary-axis crossings.** Where the locus crosses into the right half-plane, the loop goes unstable. Find the crossing gain with the Routh array: it is the $K$ that zeroes a row. The auxiliary polynomial from the row above gives the crossing frequency.
+
+**6. Angles of departure.** A branch leaving a complex pole $p$ leaves at the angle that satisfies the angle condition right next to it:
+
+$$
+\theta_\text{dep} = 180^\circ + \sum \angle(p - z_i) - \sum_{p_j \ne p} \angle(p - p_j).
+$$
+
+Arrival angles at complex zeros follow the same idea with the signs reversed.
+
+## A worked example
+
+Take $L(s) = \dfrac{1}{s(s + 1)(s + 3)}$: three poles, no zeros.
+
+- **Branches:** three, starting at $0$, $-1$ and $-3$, all going to infinity.
+- **Real axis:** the segment between $0$ and $-1$ (one pole to its right) and everything left of $-3$ (three poles to the right). The segment from $-1$ to $-3$ has two poles to its right, so it is not on the locus.
+- **Asymptotes:** $n - m = 3$, so the angles are $60^\circ$, $180^\circ$ and $300^\circ$ (that is, $-60^\circ$), meeting at $\sigma_a = (0 - 1 - 3)/3 = -4/3$.
+- **Breakaway:** $K = -s(s + 1)(s + 3) = -(s^3 + 4s^2 + 3s)$, so $dK/ds = 0$ gives $3s^2 + 8s + 3 = 0$, with roots $s \approx -0.45$ and $s \approx -2.22$. Only $-0.45$ lies on the locus, between $0$ and $-1$. The branches from $0$ and $-1$ meet there and leave the axis.
+- **Imaginary-axis crossing:** the characteristic polynomial is $s^3 + 4s^2 + 3s + K$. Its Routh $s^1$ entry is $(12 - K)/4$, which vanishes at $K = 12$. The auxiliary equation $4s^2 + 12 = 0$ gives $s = \pm j\sqrt{3} \approx \pm 1.73j$.
+
+So the loop is stable for $0 < K < 12$. Two branches break away at $-0.45$, curve upward and downward following the $\pm 60^\circ$ asymptotes, and cross the imaginary axis at $\pm 1.73j$ when $K = 12$. The third branch runs left from $-3$ along the real axis.
+
+## Using the sketch
+
+The sketch is not the goal. It tells you, before any computation, whether a target pole location is reachable by gain alone, which branch dominates, and where stability is lost. When the target is off the locus, the rules also tell you how to bend it: an added zero pulls branches towards it and to the left, an added pole pushes them right.

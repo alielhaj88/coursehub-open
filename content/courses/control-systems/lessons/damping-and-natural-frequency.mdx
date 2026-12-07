@@ -1,0 +1,88 @@
+---
+id: "damping-and-natural-frequency"
+title: "Damping ratio and natural frequency"
+type: "reading"
+source:
+  name: "Control Tutorials for MATLAB and Simulink"
+  url: "https://ctms.engin.umich.edu/CTMS/index.php?aux=Home"
+lede: "Two numbers describe every second-order system: how fast it wants to oscillate, and how strongly that oscillation is damped. Both can be read straight off the pole positions."
+links:
+  - label: "The Step Response (MATLAB Tech Talks)"
+    url: "https://www.youtube.com/watch?v=USH75nuHV6w"
+    kind: "video"
+  - label: "Control Tutorials for MATLAB and Simulink"
+    url: "https://ctms.engin.umich.edu/CTMS/index.php?aux=Home"
+    kind: "docs"
+---
+
+## The standard form
+
+Any stable second-order system with no zeros can be written as
+
+$$
+G(s) = \frac{K\,\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}.
+$$
+
+- $\omega_n$, the **natural frequency**, is how fast the system would oscillate with no damping at all.
+- $\zeta$, the **damping ratio**, compares the actual damping with the amount that would just stop oscillation.
+
+For the mass–spring–damper $m\ddot x + c\dot x + kx = F$, matching coefficients gives $\omega_n = \sqrt{k/m}$ and $\zeta = c / (2\sqrt{km})$.
+
+## Four regimes
+
+The poles are
+
+$$
+s = -\zeta\omega_n \pm \omega_n\sqrt{\zeta^2 - 1}.
+$$
+
+| Damping | Poles | Step response |
+| --- | --- | --- |
+| $\zeta = 0$, undamped | $\pm j\omega_n$ | Oscillates forever |
+| $0 < \zeta < 1$, underdamped | $-\zeta\omega_n \pm j\omega_n\sqrt{1-\zeta^2}$ | Overshoots, rings, settles |
+| $\zeta = 1$, critically damped | Double pole at $-\omega_n$ | Fastest response with no overshoot |
+| $\zeta > 1$, overdamped | Two distinct real poles | Slow, no overshoot |
+
+## The geometry
+
+For an underdamped pair, plot the poles in the s-plane and three facts appear:
+
+- The distance from the origin to each pole is $\omega_n$.
+- The angle $\theta$ between the pole and the negative real axis satisfies $\cos\theta = \zeta$. Lines of constant damping are rays from the origin.
+- The real part is $-\zeta\omega_n$, the decay rate of the envelope, and the imaginary part is the damped frequency $\omega_d = \omega_n\sqrt{1 - \zeta^2}$.
+
+So moving poles straight left speeds up settling, moving them along a ray from the origin keeps overshoot fixed while changing speed, and rotating them towards the imaginary axis adds overshoot.
+
+## Overshoot depends only on damping
+
+The peak overshoot of the step response is
+
+$$
+M_p = e^{-\pi\zeta/\sqrt{1 - \zeta^2}}.
+$$
+
+| $\zeta$ | 0.2 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 1.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Overshoot | 52.7% | 25.4% | 16.3% | 9.5% | 4.6% | 1.5% | 0% |
+
+Inverting the formula turns an overshoot limit into a minimum damping ratio:
+
+$$
+\zeta = \frac{-\ln M_p}{\sqrt{\pi^2 + \ln^2 M_p}}.
+$$
+
+For $M_p = 0.10$ this gives $\zeta \approx 0.59$.
+
+## From specifications to a region
+
+Specifications become regions of the s-plane where the dominant poles must sit:
+
+- Overshoot at most $M_p$: inside the wedge $\zeta \ge \zeta_\text{min}$ around the negative real axis.
+- 2% settling time at most $t_s$: to the left of the vertical line $\text{Re}\,s = -4/t_s$.
+- Rise time at most $t_r$: outside the circle $\omega_n \ge 1.8/t_r$.
+
+Example: overshoot at most 10% and settling within 2 s require $\zeta \ge 0.59$ and $\zeta\omega_n \ge 2$. A pair at $-2.5 \pm 2.5j$ ($\zeta = 0.707$, $\omega_n = 3.54$) satisfies both.
+
+## A caution
+
+These formulas are exact only for the pure second-order form. Extra poles far to the left barely matter, but a zero near the dominant poles adds overshoot, and a third pole nearby slows things down. Treat the formulas as a design starting point, then check the real response in simulation.

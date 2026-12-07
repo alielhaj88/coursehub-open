@@ -1,0 +1,39 @@
+---
+id: "root-locus-intuition"
+title: "Root locus intuition"
+type: "video"
+source:
+  name: "Brian Douglas"
+  url: "https://www.youtube.com/@BrianBDouglas"
+youtubeId: "CRvVDoQJjYI"
+focus:
+  - "What the root locus is: the path the closed-loop poles trace as a gain K goes from zero to infinity."
+  - "Why the paths start at the open-loop poles and end at the open-loop zeros, or run off to infinity."
+  - "How the plot turns a design question into choosing the point on the locus you want."
+links:
+  - label: "Gain a better understanding of Root Locus Plots using MATLAB (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=pG3_b7wuweQ"
+    kind: "video"
+---
+
+With a gain $K$ in front of the loop transfer function $L(s)$, the closed-loop poles are the roots of
+
+$$
+1 + K L(s) = 0.
+$$
+
+As $K$ grows from 0, those roots move continuously through the s-plane. Their paths are the **root locus**. A point $s$ lies on the locus exactly when two conditions hold:
+
+$$
+\angle L(s) = 180^\circ \;(\text{an odd multiple}), \qquad K = \frac{1}{\lvert L(s)\rvert}.
+$$
+
+The angle condition decides *where* the locus is. The magnitude condition then tells you *which gain* puts a pole there.
+
+**Example.** For $L(s) = \dfrac{1}{s(s + 2)}$ the characteristic equation is $s^2 + 2s + K = 0$, with roots $s = -1 \pm \sqrt{1 - K}$.
+
+- For $0 < K < 1$ both poles are real, moving towards each other from $0$ and $-2$.
+- At $K = 1$ they meet at $s = -1$.
+- For $K > 1$ they split into a complex pair on the vertical line $\text{Re}\,s = -1$, rising and falling as $K$ grows.
+
+Read it as a design chart. More gain means faster oscillation but never faster decay, because the real part stays at $-1$. If the specification needs the poles somewhere this locus never goes, gain alone cannot do it, and you need to reshape the locus by adding poles and zeros.

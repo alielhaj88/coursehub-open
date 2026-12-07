@@ -1,0 +1,39 @@
+---
+id: "bode-magnitude"
+title: "Bode magnitude plots"
+type: "video"
+source:
+  name: "Brian Douglas"
+  url: "https://www.youtube.com/@BrianBDouglas"
+youtubeId: "_eh1conN6YM"
+focus:
+  - "Why the frequency axis is logarithmic and the gain is plotted in decibels."
+  - "How a Bode plot shows magnitude and phase against frequency as two separate curves."
+  - "How multiplying transfer functions turns into adding their magnitude curves in decibels."
+links:
+  - label: "What Are Bode Plots? (MATLAB Tech Talks)"
+    url: "https://www.youtube.com/watch?v=gNT1g0VO3yA"
+    kind: "video"
+  - label: "Bode Plots by Hand: Real Constants (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=CSAp9ooQRT0"
+    kind: "video"
+---
+
+The magnitude plot shows $\lvert G(j\omega)\rvert$ in decibels against $\omega$ on a logarithmic axis:
+
+$$
+\lvert G(j\omega)\rvert_\text{dB} = 20\log_{10}\lvert G(j\omega)\rvert.
+$$
+
+| Gain | 100 | 10 | 2 | 1 | 0.707 | 0.1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| dB | 40 | 20 | 6 | 0 | −3 | −20 |
+
+Logarithms turn products into sums. If $G = G_1 G_2 G_3$, then $\lvert G\rvert_\text{dB} = \lvert G_1\rvert_\text{dB} + \lvert G_2\rvert_\text{dB} + \lvert G_3\rvert_\text{dB}$, so a complicated plot is the sum of a few simple ones.
+
+The features to read off a magnitude plot:
+
+- **DC gain**: the level at the far left, $\lvert G(0)\rvert$ for a system without integrators.
+- **Corner frequencies**: where the slope changes. Each real pole bends the curve down by 20 dB per decade, each real zero bends it up by 20.
+- **Bandwidth**: where the gain has fallen 3 dB below its low-frequency value.
+- **Roll-off**: the final slope, $-20(n - m)$ dB per decade for $n$ poles and $m$ zeros.

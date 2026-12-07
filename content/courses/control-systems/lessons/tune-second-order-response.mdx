@@ -1,0 +1,35 @@
+---
+id: "tune-second-order-response"
+title: "Tune a second-order response"
+type: "exercise"
+source:
+  name: "CourseHub"
+goal: "Choose a proportional gain for a motor position loop that meets an overshoot limit, predict the peak and settling times, and discover which specification a proportional gain cannot improve."
+steps:
+  - "Write the closed-loop transfer function T(s) = K / (s² + 4s + K)."
+  - "Match it to the standard second-order form and express ωₙ and ζ in terms of K."
+  - "Turn the 10% overshoot limit into a minimum damping ratio, ζ ≥ 0.59."
+  - "Find the largest K that meets it, and compute ωₙ, the peak time and the 2% settling time for that K."
+  - "Explain why no value of K can bring the 2% settling time much below 2 s, and say what you would add to the controller to fix that."
+hints:
+  - "ωₙ = √K and 2ζωₙ = 4, so ζ = 2/√K. Overshoot falls as K falls."
+  - "ζ = 0.591 gives √K = 2/0.591 ≈ 3.38, so K ≈ 11.4, and then the peak time is π/ω_d ≈ π/2.73 ≈ 1.15 s."
+  - "While the poles are complex, their real part is always −ζωₙ = −2, whatever K is. Only a controller zero, as in lead or PD control, can pull them further left."
+links:
+  - label: "The Step Response (MATLAB Tech Talks)"
+    url: "https://www.youtube.com/watch?v=USH75nuHV6w"
+    kind: "video"
+---
+
+A motor position loop uses a proportional controller $C(s) = K$ with unity feedback around the plant
+
+$$
+P(s) = \frac{1}{s(s + 4)}.
+$$
+
+| Requirement | Value |
+| --- | --- |
+| Step overshoot | at most 10% |
+| 2% settling time | as short as possible |
+
+Useful formulas: $M_p = e^{-\pi\zeta/\sqrt{1-\zeta^2}}$, $t_p = \pi/\omega_d$ with $\omega_d = \omega_n\sqrt{1-\zeta^2}$, and $t_s \approx 4/(\zeta\omega_n)$.

@@ -1,0 +1,38 @@
+---
+id: "why-feedback"
+title: "Why feedback?"
+type: "video"
+source:
+  name: "Brian Douglas"
+  url: "https://www.youtube.com/@BrianBDouglas"
+youtubeId: "O-OqgFE9SD4"
+focus:
+  - "The difference between open-loop control, which acts on a plan, and closed-loop control, which acts on a measurement."
+  - "Why feedback copes with disturbances and model errors that an open-loop controller never sees."
+  - "How the reference, error, controller, plant and sensor connect to form the standard loop."
+links:
+  - label: "Feedback Control Systems, Understanding Control Systems Part 2 (MATLAB)"
+    url: "https://www.youtube.com/watch?v=5NVjIIi9fkY"
+    kind: "video"
+  - label: "Feedback Systems, Chapter 2: Feedback Principles"
+    url: "https://fbswiki.org/wiki/index.php/Feedback_Principles"
+    kind: "book"
+---
+
+> **About this demo course.** It is a sample for trying CourseHub, not a professional or accredited course. The videos, articles and books it links to belong to their authors, who have not reviewed or endorsed this course. It may contain errors or be out of date, so use it for learning only and never for design, safety or other professional decisions. See `DISCLAIMER.md` in the CourseHub repository.
+
+An open-loop controller computes its command from the reference alone. It works only as well as its model of the plant, and it cannot see disturbances. A closed-loop controller measures the output, compares it with the reference, and acts on the difference:
+
+$$
+e = r - y, \qquad u = C(e)
+$$
+
+The simplest case already shows why this is powerful. Take a plant that is just a gain $P$ and a proportional controller $K$. Then $y = PK\,e$ and $e = r - y$, so
+
+$$
+\frac{y}{r} = \frac{PK}{1 + PK}.
+$$
+
+When the loop gain $PK$ is large, $y/r$ is close to 1 no matter what $P$ is exactly. With $P = 2$ and $K = 50$, $PK = 100$ and $y/r = 100/101 \approx 0.990$. If the plant degrades by 10% to $P = 1.8$, then $y/r = 90/91 \approx 0.989$. A 10% change in the plant became a change of about 0.1% in the closed loop.
+
+That is the bargain of feedback: high loop gain buys accuracy and robustness to plant changes and disturbances. The price is a sensor, sensor noise fed back into the loop, and, once the plant has dynamics, the risk of instability. Most of this course is about getting the benefits without paying the last price.

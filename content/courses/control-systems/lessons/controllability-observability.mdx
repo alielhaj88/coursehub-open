@@ -1,0 +1,48 @@
+---
+id: "controllability-observability"
+title: "Controllability and observability"
+type: "video"
+source:
+  name: "MATLAB Tech Talks, State Space"
+  url: "https://www.youtube.com/playlist?list=PLn8PRpmsu08podBgFw66-IavqU2SqPg_w"
+youtubeId: "BYvTEfNAi38"
+focus:
+  - "Controllability: can the inputs drive the state anywhere you want?"
+  - "Observability: can you work out the whole state from the outputs you measure?"
+  - "Why both questions come before designing full-state feedback or a state estimator."
+links:
+  - label: "Controllability, Control Bootcamp (Steve Brunton)"
+    url: "https://www.youtube.com/watch?v=u5Sv7YKAkt4"
+    kind: "video"
+  - label: "Observability, Control Bootcamp (Steve Brunton)"
+    url: "https://www.youtube.com/watch?v=iRZmJBcg1ZA"
+    kind: "video"
+  - label: "Feedback Systems, Chapter 7: State Feedback"
+    url: "https://fbswiki.org/wiki/index.php/State_Feedback"
+    kind: "book"
+  - label: "Feedback Systems, Chapter 8: Output Feedback"
+    url: "https://fbswiki.org/wiki/index.php/Output_Feedback"
+    kind: "book"
+---
+
+For an $n$-state system, both properties reduce to a rank test.
+
+**Controllability.** The pair $(A, B)$ is controllable when
+
+$$
+\mathcal{C} = \begin{bmatrix} B & AB & A^2B & \cdots & A^{n-1}B \end{bmatrix}
+$$
+
+has rank $n$. Then the input can steer the state from anywhere to anywhere, and, the payoff for design, state feedback can put the closed-loop eigenvalues wherever you like.
+
+**Observability.** The pair $(A, C)$ is observable when
+
+$$
+\mathcal{O} = \begin{bmatrix} C \\ CA \\ \vdots \\ CA^{n-1} \end{bmatrix}
+$$
+
+has rank $n$. Then the full state can be reconstructed from the measured outputs over time, which is what an observer or Kalman filter does.
+
+**A small failure.** With $A = \begin{bmatrix} -1 & 0 \\ 0 & -2 \end{bmatrix}$ and $B = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$, $AB = \begin{bmatrix} -1 \\ 0 \end{bmatrix}$, so $\mathcal{C}$ has rank 1. The input never touches the second state. Here that is harmless because the mode at $-2$ is stable on its own, but an uncontrollable unstable mode can never be fixed by any controller.
+
+For the inverted pendulum on a cart, the cart force alone controls all four states. Measuring the cart position alone is enough to observe all four, but measuring only the pendulum angle is not: the angle carries no information about where the cart is.

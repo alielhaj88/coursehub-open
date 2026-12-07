@@ -1,0 +1,67 @@
+/* App shell pieces ported from design/screens/states.html: offline banner, paused-database panel, toast. */
+
+/* sidebar: long course titles truncate before the pct */
+.nav-course > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- (c) offline banner ---------- */
+.banner {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 14px; margin-bottom: 24px;
+  border-radius: var(--r-md); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2);
+}
+.banner .ic { color: var(--ink-2); }
+.banner b { color: var(--ink); font-weight: 500; }
+.banner .q { margin-left: auto; color: var(--ink-3); font-size: var(--t-12); white-space: nowrap; }
+
+/* ---------- (d) database paused ---------- */
+.panel.err { padding: 26px 26px 24px; margin-bottom: 24px; }
+.err .err-ic { display: inline-grid; color: var(--danger); margin-bottom: 12px; }
+.err .err-ic .ic { width: 18px; height: 18px; }
+.err h2 { font-size: var(--t-16); font-weight: 600; letter-spacing: -0.012em; }
+.err p { margin-top: 6px; color: var(--ink-2); max-width: 440px; }
+.err .btns { display: flex; gap: 8px; margin-top: 20px; }
+.err .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--t-12); }
+.err .foot span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- (g) toast ---------- */
+/* Centred under the content column: right of the sidebar, left of the rail. */
+:root:has(.app > .nav) { --toast-l: 224px; }
+:root:has(.app.has-rail > .rail) { --toast-r: 320px; }
+.toasts {
+  position: fixed; z-index: 60; left: 0; right: 0; bottom: 24px; pointer-events: none;
+  display: grid; justify-items: center; gap: 8px; padding: 0 calc(var(--toast-r, 0px) + 16px) 0 calc(var(--toast-l, 0px) + 16px);
+}
+.toast {
+  pointer-events: auto; max-width: 100%;
+  display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 8px 0 14px; white-space: nowrap;
+  border-radius: var(--r-lg);
+  animation: toast-in var(--d-base) var(--ease-out) both;
+}
+.toast.no-action { padding-right: 16px; }
+.toast[data-leaving] { animation: toast-out var(--d-fast) ease-in both; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(4px); } }
+.toast .ok { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--ink-inverse); flex: none; }
+.toast .ok .ic { width: 12px; height: 12px; stroke-width: 2; }
+.toast b { font-weight: 500; }
+.toast .sub { color: var(--ink-2); }
+.toast .sep { width: 1px; height: 20px; background: var(--line-2); flex: none; }
+.toast .btn { gap: 8px; }
+.toast kbd.sym { font: 500 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-ui); padding: 2px 4px; }
+
+@media (max-width: 760px) {
+  .banner { align-items: flex-start; flex-wrap: wrap; margin-bottom: 16px; }
+  .banner .ic { margin-top: 3px; }
+  .banner > span:not(.q) { flex: 1 1 calc(100% - 30px); min-width: 0; }
+  .banner .q { margin-left: 26px; }
+  .panel.err { padding: 20px; margin-bottom: 16px; }
+  .err .btns { flex-direction: column; }
+  .err .btns .btn { width: 100%; }
+  .err .foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+  /* above the tab bar */
+  .toasts { padding: 0 16px; bottom: calc(70px + max(30px, env(safe-area-inset-bottom))); justify-items: stretch; }
+  .toast { white-space: normal; height: auto; min-height: 52px; padding: 8px 8px 8px 14px; }
+  .toast.no-action { padding-right: 14px; }
+  .toast .txt { flex: 1; min-width: 0; line-height: 1.35; }
+  .toast .sub { display: block; }
+  .toast .sep, .toast kbd { display: none; }
+}

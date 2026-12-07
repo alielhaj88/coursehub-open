@@ -1,0 +1,33 @@
+---
+id: "poles-and-zeros"
+title: "Poles and zeros"
+type: "video"
+source:
+  name: "Brian Douglas"
+  url: "https://www.youtube.com/@BrianBDouglas"
+youtubeId: "uqjKG32AkC4"
+focus:
+  - "What stability means intuitively, and how it is decided by where a system's poles sit in the s-plane."
+  - "Why poles in the left half-plane give responses that die away, and a pole in the right half-plane gives one that grows."
+  - "How closing a feedback loop moves the poles, so a controller can make an unstable system stable."
+links:
+  - label: "What Are Transfer Functions? (MATLAB Tech Talks)"
+    url: "https://www.youtube.com/watch?v=2Xl7--Df3g8"
+    kind: "video"
+  - label: "Control Systems Lectures: Transfer Functions (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=RJleGwXorUk"
+    kind: "video"
+---
+
+Every pole $p$ of $G(s)$ contributes a mode $e^{pt}$ to the response. Where the pole sits in the s-plane tells you what that mode looks like:
+
+| Pole location | Mode |
+| --- | --- |
+| Negative real, $p = -a$ | Decays as $e^{-at}$, time constant $1/a$ |
+| Complex pair, $-\sigma \pm j\omega_d$ | Oscillates at $\omega_d$ inside an envelope $e^{-\sigma t}$ |
+| On the imaginary axis | Oscillates forever, or holds a constant at $s = 0$ |
+| Right half-plane | Grows without bound: unstable |
+
+Poles farther left are faster. The poles closest to the imaginary axis decay slowest, so they dominate the response, which is why designers talk about **dominant poles**.
+
+Zeros do not create modes. A zero at $s = z$ blocks the exponential $e^{zt}$ from passing through, and it changes how much of each pole's mode shows up in the output. Zeros in the left half-plane near the dominant poles add overshoot. A zero in the right half-plane makes the step response start off in the wrong direction (an undershoot) and limits how fast any controller can make the system.

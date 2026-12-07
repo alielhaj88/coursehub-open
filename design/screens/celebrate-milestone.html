@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control 4 punched · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<style>
+  /* ---------- backdrop: the lesson that was just finished ---------- */
+  .les-head { margin-bottom: 24px; }
+  .les-head h1 { font-size: var(--t-28); line-height: 1.15; font-weight: 600; letter-spacing: -0.028em; text-wrap: balance; max-width: 640px; }
+  .les-head .meta { margin-top: 14px; }
+  .brief .panel-head .chip .ic { color: var(--ink-2); }
+  .brief-body { padding: 20px; display: grid; gap: 18px; max-width: 760px; }
+  .brief-body p { color: var(--ink-2); font-size: var(--t-14); line-height: 1.6; }
+  .brief-body p b { color: var(--ink); font-weight: 500; }
+  .bode { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; background: var(--bg); }
+  .bode svg { width: 100%; height: auto; }
+  .bode .g { stroke: var(--line); }
+  .bode .ax { stroke: var(--line-3); }
+  .bode .cv { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+  .bode .as { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+  .bode text { font: 500 10px var(--font-mono); fill: var(--ink-3); }
+  .les-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; max-width: 760px; }
+  .sec-list li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; min-height: 36px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+  .sec-list li .ic { color: var(--ink-3); }
+  .sec-list li[aria-current] { color: var(--ink); }
+  .sec-list li .num { font-size: var(--t-11); color: var(--ink-3); }
+  .rail-h { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .rail-h h3 { font-size: var(--t-13); font-weight: 600; }
+  .rail-h span { font-size: var(--t-12); color: var(--ink-2); }
+
+  /* ---------- the moment ---------- */
+  .scrim { z-index: 15; }
+  .cel-wrap { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; }
+  .cel { width: 440px; overflow: hidden; }
+  .cel-map { background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px 14px 4px; }
+  .cel-map .map { display: block; }
+  .cel-body { padding: 22px 24px 24px; }
+  .cel h2 { font-size: var(--t-22); line-height: 1.2; font-weight: 600; letter-spacing: -0.022em; }
+  .cel .sub { margin-top: 4px; color: var(--ink-2); font-size: var(--t-14); }
+  .cel-facts { margin-top: 18px; border-top: 1px solid var(--line); }
+  .cel-facts dd { display: inline-flex; align-items: center; gap: 7px; }
+  .cel-facts dd .ic { color: var(--ink-3); }
+  .cel-facts .ctl-chip { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--course); color: var(--course); font: 600 11px/1 var(--font-control); }
+  .cel-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+  .grabber { display: none; }
+
+  .replay { position: fixed; bottom: 16px; right: 16px; z-index: 60; }
+  .replay .ic { color: var(--ink-3); }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+
+  /* map annotations added by the script (final state = resting values) */
+  .map .ripple { fill: none; stroke: var(--course); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .map .old-halo, .map .runner { opacity: 0; }
+  .map .control, .map .dot, .map .tick, .map .halo, .map .here, .map .here-ring, .map .label { transform-box: fill-box; transform-origin: center; }
+
+  /* ---------- sequence (only while .play is on <body>) ---------- */
+  @keyframes fadeIn { from { opacity: 0; } }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(10px) scale(0.965); } }
+  @keyframes sheetIn { from { transform: translateY(100%); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
+  @keyframes draw { from { stroke-dashoffset: var(--from, 1); } to { stroke-dashoffset: 0; } }
+  @keyframes travel { to { transform: translate(var(--tx), var(--ty)); } }
+  @keyframes gone { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes tickPop { from { opacity: 0; transform: scale(0.3); } }
+  @keyframes tickOn { from { stroke: var(--course-faint); } to { stroke: var(--course); } }
+  @keyframes punch {
+    0% { transform: scale(1); stroke-width: 2.5; }
+    28% { transform: scale(1.26); }
+    56% { transform: scale(0.95); }
+    78% { transform: scale(1.02); }
+    100% { transform: scale(1); stroke-width: 1.5; }
+  }
+  @keyframes dotPop { 0% { opacity: 0; transform: scale(0.2); } 45% { opacity: 1; transform: scale(1.4); } 72% { transform: scale(0.9); } 100% { transform: scale(1); } }
+  @keyframes ripple { 0% { opacity: 0; transform: scale(1); } 2% { opacity: 0.75; } 100% { opacity: 0; transform: scale(2.9); } }
+  @keyframes haloOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
+  @keyframes arrive { from { opacity: 0; transform: scale(0.55); } }
+
+  .play .scrim { animation: fadeIn 320ms var(--ease-out) both; }
+  .play .cel { animation: cardIn 440ms var(--ease-out) both; }
+  .play .cel .draw { stroke-dasharray: 1; animation: draw 720ms var(--ease-in-out) 460ms both; }
+  .play .cel .runner { opacity: 1; animation: travel 720ms var(--ease-in-out) 460ms both, gone 140ms var(--ease-out) 1170ms both; }
+  .play .cel .t-reveal { animation: tickPop 260ms var(--ease-spring) 640ms both; }
+  .play .cel .t-on { animation: tickOn 160ms linear 840ms both; }
+  .play .cel .old-halo { animation: haloOut 420ms var(--ease-out) 1180ms both; }
+  .play .cel .punched { animation: punch 620ms var(--ease-out) 1180ms both; }
+  .play .cel .punch-dot { animation: dotPop 520ms var(--ease-out) 1230ms both; }
+  .play .cel .ripple { animation: ripple 900ms var(--ease-out) 1180ms both; }
+  .play .cel .ripple + .ripple { animation-delay: 1330ms; }
+  .play .cel .late { animation: arrive 520ms var(--ease-spring) 1720ms both; }
+  .play .cel .seq { animation: rise 520ms var(--ease-out) var(--dl) both; }
+
+  /* ---------- iPhone: bottom sheet ---------- */
+  @media (max-width: 760px) {
+    .les-head h1 { font-size: var(--t-22); }
+    .les-head { margin-bottom: 18px; }
+    .brief-body { padding: 16px; }
+    .les-foot { flex-direction: column; align-items: stretch; gap: 10px; }
+    .les-foot .btn { width: 100%; }
+    .rail { padding-top: 8px; }
+    .m-head .btn-icon { width: 40px; }
+
+    .cel-wrap { place-items: end stretch; padding: 0; }
+    .cel { width: 100%; border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: 30px; }
+    .grabber { display: block; position: absolute; top: 7px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--line-3); z-index: 1; }
+    .cel-map { padding: 16px 10px 2px; }
+    .cel-body { padding: 18px 20px 6px; }
+    .cel h2 { font-size: var(--t-22); }
+    .cel-facts div { min-height: 40px; }
+    .cel-actions { flex-direction: column-reverse; margin-top: 18px; }
+    .cel-actions .btn { width: 100%; height: 46px; font-size: var(--t-14); }
+    .replay { top: 10px; bottom: auto; right: 56px; }
+    .play .cel { animation: sheetIn 560ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+  }
+  @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
+  @media (max-width: 760px) { .replay { display: none !important; } }
+</style>
+</head>
+<body>
+<div class="app has-rail" id="app"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script>
+const { icon, byId, user, courseMap, nav } = CH;
+const c = byId["control-systems"];
+// State right after lesson 25 (the last lesson of section 4) was marked complete.
+const after = { ...c, done: 25, sec: c.sec.map((s, i) => i < 4 ? { ...s, doneCount: s.count, state: "done" } : i === 4 ? { ...s, doneCount: 0, state: "current" } : { ...s, doneCount: 0, state: "ahead" }) };
+const s4 = c.sec[3], s5 = c.sec[4];
+const les = c.flat[24]; // lesson 25
+
+document.getElementById("app").innerHTML = `
+${nav("control-systems")}
+<header class="m-head"><a class="btn btn-ghost btn-icon" href="course.html" aria-label="Back">${icon("left")}</a><h1>Lesson <span class="num">25</span></h1><button class="btn btn-ghost btn-icon" aria-label="More">${icon("more")}</button></header>
+<main class="main" aria-hidden="true">
+  <div class="crumbs hide-m"><a href="course.html">${c.title}</a>${icon("right", "ic-sm")}<span>Section ${s4.index + 1}: ${s4.title}</span></div>
+  <header class="les-head"><h1>${les.title}</h1>
+    <div class="meta"><span>${icon("exercise")}Exercise</span><span>${icon("user")}${les.source}</span><span>Lesson&nbsp;<span class="num">25 of ${c.total}</span></span></div></header>
+  <section class="panel brief">
+    <header class="panel-head"><h3>Exercise</h3><span class="chip">${icon("check", "ic-sm")}Completed</span></header>
+    <div class="brief-body">
+      <p>Sketch the asymptotic Bode magnitude and phase of the lead compensator <b class="num">C(s) = 10(s + 1)/(s + 10)</b>. Mark the corner frequencies, the maximum phase lead and where it occurs, then compare against the exact curve.</p>
+      <figure class="bode"><svg viewBox="0 0 640 170" aria-hidden="true">
+        ${[0, 1, 2, 3].map(i => `<path class="g" d="M${60 + i * 160} 10V150"/>`).join("")}
+        <path class="ax" d="M60 150H620M60 10V150"/>
+        <path class="as" d="M60 120H220L380 40H620"/>
+        <path class="cv" d="M60 119C150 118 190 110 230 95S330 50 390 42 560 40 620 40"/>
+        <text x="60" y="166">0.1</text><text x="214" y="166">1</text><text x="370" y="166">10</text><text x="526" y="166">100</text><text x="8" y="44">20 dB</text><text x="8" y="124">0 dB</text>
+      </svg></figure>
+      <p>Peak lead: <b class="num">54.9°</b> at <b class="num">ω = 3.16 rad/s</b>, the geometric mean of the two corners.</p>
+    </div>
+  </section>
+  <div class="les-foot"><a class="btn" href="#">${icon("left")}Previous</a><span class="btn" aria-disabled="true">${icon("check")}Marked complete</span></div>
+</main>
+<aside class="rail" aria-hidden="true">
+  <div class="rail-h"><h3>${s4.title}</h3><span class="num">7/7</span></div>
+  <ol class="sec-list">${s4.lessons.map((l, j) => `<li ${s4.first + j === 25 ? 'aria-current="page"' : ""}>${icon("check", "ic-sm")}<span>${l.title}</span><span class="num">${s4.first + j}</span></li>`).join("")}</ol>
+</aside>
+
+<div class="scrim"></div>
+<div class="cel-wrap" role="dialog" aria-modal="true" aria-labelledby="cel-t">
+  <div class="popover cel">
+    <span class="grabber"></span>
+    <div class="cel-map">${courseMap(after, { w: 412, h: 236, pad: 30 })}</div>
+    <div class="cel-body">
+      <h2 id="cel-t" class="seq" style="--dl:1250ms">Control 4 punched</h2>
+      <p class="sub seq" style="--dl:1310ms">${s4.title} complete · <span class="num">7 of 7</span></p>
+      <dl class="facts cel-facts seq" style="--dl:1400ms">
+        <div><dt>Next up</dt><dd><span class="ctl-chip">5</span>Section 5 · ${s5.title}</dd></div>
+        <div><dt>First lesson</dt><dd>${icon("video", "ic-sm")}${s5.lessons[0].title}</dd></div>
+        <div><dt>Course</dt><dd><span class="num">25 of ${c.total}</span>lessons</dd></div>
+      </dl>
+      <div class="cel-actions seq" style="--dl:1480ms">
+        <a class="btn btn-lg" href="course.html">Back to course</a>
+        <a class="btn btn-primary btn-lg" href="lesson-video.html">Continue to ${s5.title}${icon("arrowRight")}</a>
+      </div>
+    </div>
+  </div>
+</div>
+<button class="btn btn-ghost btn-sm replay" id="replay">${icon("refresh", "ic-sm")}Replay</button>`;
+
+/* ---------- annotate the map for the punch sequence ---------- */
+const svg = document.querySelector(".cel-map svg");
+const NS = "http://www.w3.org/2000/svg";
+const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const legs = [], ticks = []; let li = -1, prevLeg = false;
+for (const el of [...svg.children]) {
+  const isLeg = el.matches("path.leg");
+  if (isLeg) { if (!prevLeg) { li++; legs[li] = []; ticks[li] = []; } legs[li].push(el); }
+  else if (li >= 0 && el.matches(".tick, .here, .here-ring, .label") && !el.matches("polygon")) ticks[li].push(el);
+  prevLeg = isLeg;
+}
+const leg = legs[3][0];
+const [x1, y1, x2, y2] = leg.getAttribute("d").match(/-?[\d.]+/g).map(Number);
+// faint remainder beneath, then the solid leg draws over it from 5/7 to the control
+const under = leg.cloneNode(); under.setAttribute("class", "leg ahead"); leg.before(under);
+leg.setAttribute("pathLength", "1"); leg.classList.add("draw"); leg.style.setProperty("--from", (1 - 5 / 7).toFixed(4));
+const t4 = ticks[3]; t4[5].classList.add("t-reveal"); t4[6].classList.add("t-on");
+// the "you are here" marker rides the line into the control
+const f = 6 / 8, px = x1 + (x2 - x1) * f, py = y1 + (y2 - y1) * f;
+const runner = mk("g", { class: "runner" });
+runner.append(mk("circle", { class: "here-ring", cx: px, cy: py, r: 5.5 }), mk("circle", { class: "here", cx: px, cy: py, r: 2.25 }));
+runner.style.setProperty("--tx", (x2 - px) + "px"); runner.style.setProperty("--ty", (y2 - py) + "px");
+leg.after(runner);
+// control 4: punch, dot, ripple, old halo
+const ctl = svg.querySelectorAll("circle.control")[3];
+const cx = +ctl.getAttribute("cx"), cy = +ctl.getAttribute("cy"), R = +ctl.getAttribute("r");
+ctl.classList.add("punched");
+[...svg.querySelectorAll("circle.dot")].find(d => +d.getAttribute("cx") === cx && +d.getAttribute("cy") === cy).classList.add("punch-dot");
+ctl.before(mk("circle", { class: "halo old-halo", cx, cy, r: R + 7 }));
+ctl.before(mk("circle", { class: "ripple", cx, cy, r: R }), mk("circle", { class: "ripple", cx, cy, r: R }));
+svg.append(runner); // keep runner above the control it travels into
+// section 5 becomes current after the punch
+svg.querySelector("circle.halo:not(.old-halo)").classList.add("late");
+ticks[4].filter(e => e.matches(".here, .here-ring, .label")).forEach(e => e.classList.add("late"));
+
+/* ---------- confetti: premium-feel canvas physics ---------- */
+function makeConfetti(canvas) {
+  const ctx = canvas.getContext("2d"); let parts = [], raf = 0, last = 0, dpr = 1;
+  const size = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+    if (canvas.width === W && canvas.height === H) return;
+    canvas.width = W; canvas.height = H; if (parts.length) frame(0); // resizing clears a canvas: repaint the held frame
+  };
+  size(); addEventListener("resize", size);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const hex = h => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map(x => x + x).join(""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const rgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+  function palette() {
+    const co = hex(css("--course")), ink = hex(css("--ink")), ink2 = hex(css("--ink-2")), ok = hex(css("--success")), W = [255, 255, 255], K = [0, 0, 0];
+    const bag = [];
+    [[co, 26], [mix(co, W, 0.28), 14], [mix(co, W, 0.55), 9], [mix(co, K, 0.22), 12], [ink, 14], [ink2, 9], [mix(ink, ink2, 0.5), 6], [ok, 7]]
+      .forEach(([col, n]) => { for (let i = 0; i < n; i++) bag.push([rgb(col), rgb(mix(col, K, 0.3))]); });
+    return bag;
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function burst(o) {
+    const bag = palette();
+    for (let i = 0; i < o.count; i++) {
+      const g = ((Math.random() + Math.random() + Math.random()) / 3) * 2 - 1;
+      const a = (o.angle + g * o.spread) * Math.PI / 180;
+      const sp = o.power * (0.28 + 0.72 * Math.pow(Math.random(), 0.65));
+      const strip = Math.random() < 0.3, tiny = Math.random() < 0.2;
+      let w = strip ? rnd(1.6, 2.8) : rnd(5, 9.5), h = strip ? rnd(9, 16) : rnd(3.5, 7.5);
+      if (tiny) { w *= 0.6; h *= 0.6; }
+      const [col, back] = bag[(Math.random() * bag.length) | 0];
+      parts.push({ x: o.x + rnd(-4, 4), y: o.y + rnd(-4, 4), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w, h, strip, col, back,
+        rot: rnd(0, 6.28), vr: rnd(-9, 9), tilt: rnd(0, 6.28), vt: rnd(7, 15) * (Math.random() < 0.5 ? -1 : 1),
+        wob: rnd(0, 6.28), vw: rnd(3, 6.5), wa: strip ? rnd(45, 80) : rnd(20, 45),
+        drag: (strip ? 0.0068 : 0.0046) * rnd(0.85, 1.2), term: strip ? rnd(130, 190) : rnd(170, 260),
+        age: -rnd(0, 0.07), life: rnd(o.life[0], o.life[1]), G: o.gravity || 1100 });
+    }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  }
+  function tick(now) {
+    const dt = Math.min(0.033, (now - last) / 1000); last = now;
+    frame(dt);
+    if (parts.length) raf = requestAnimationFrame(tick); else stop();
+  }
+  // advance the simulation by dt seconds and draw one frame
+  function frame(dt, drawIt = true) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    parts = parts.filter(p => p.age < p.life);
+    for (const p of parts) {
+      p.age += dt; if (p.age < 0) continue;
+      const v = Math.hypot(p.vx, p.vy), k = Math.min(0.5, p.drag * v * dt);
+      p.vx -= p.vx * k; p.vy -= p.vy * k; p.vy += p.G * dt;
+      if (p.vy > p.term) p.vy += (p.term - p.vy) * Math.min(1, 5 * dt);
+      p.wob += p.vw * dt;
+      const falling = Math.max(0, Math.min(1, p.vy / p.term));
+      p.x += (p.vx + Math.sin(p.wob) * p.wa * falling) * dt; p.y += p.vy * dt;
+      p.vr *= Math.exp(-0.5 * dt); p.rot += (p.vr + (p.strip ? Math.cos(p.wob) * 2.2 * falling : 0)) * dt; p.tilt += p.vt * dt;
+      const a = Math.min(1, p.age / 0.05, (p.life - p.age) / 0.38); if (a <= 0 || !drawIt) continue;
+      const sy = Math.cos(p.tilt);
+      ctx.globalAlpha = a; ctx.fillStyle = sy >= 0 ? p.col : p.back;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.abs(sy) < 0.06 ? 0.06 : sy);
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+  }
+  // review aid: jump the simulation to t seconds after the burst, then hold
+  function seek(t) { cancelAnimationFrame(raf); raf = 0; const n = Math.round(t * 60); for (let i = 0; i < n; i++) frame(1 / 60, i === n - 1); }
+  function stop() { cancelAnimationFrame(raf); raf = 0; parts = []; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  return { burst, stop, seek };
+}
+
+/* ---------- sequence ---------- */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const confetti = makeConfetti(document.getElementById("confetti"));
+let timers = [];
+const BURST = 1200;
+function fire() {
+  const p = center(ctl), m = innerWidth <= 760;
+  confetti.burst({ x: p.x, y: p.y, count: 120, power: m ? 1050 : 1250, angle: -90, spread: m ? 52 : 70, life: [1.5, 2.1] });
+}
+function center(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+function play() {
+  timers.forEach(clearTimeout); timers = []; confetti.stop();
+  document.body.classList.remove("play"); void document.body.offsetWidth;
+  if (reduce) return; // instant, fully settled final state
+  document.body.classList.add("play");
+  timers.push(setTimeout(fire, BURST));
+  // settle: drop the sequence classes so the resting styles are the final frame
+  timers.push(setTimeout(() => { document.body.classList.remove("play"); confetti.stop(); }, 3700));
+}
+document.getElementById("replay").addEventListener("click", play);
+// review aid: ?at=1400 freezes the sequence at that millisecond
+const AT = +new URLSearchParams(location.search).get("at");
+function start() {
+  play();
+  if (!AT || reduce) return;
+  timers.forEach(clearTimeout); timers = [];
+  document.getAnimations().forEach(a => { a.pause(); a.currentTime = AT; });
+  if (AT > BURST) { fire(); confetti.seek((AT - BURST) / 1000); }
+}
+if (document.readyState === "complete") start(); else addEventListener("load", start);
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+---
+id: "steady-state-error"
+title: "Steady-state error"
+type: "reading"
+source:
+  name: "Åström & Murray, Feedback Systems"
+  url: "https://fbswiki.org/wiki/index.php/Feedback_Systems:_An_Introduction_for_Scientists_and_Engineers"
+lede: "Stability says the response settles. Steady-state error says where it settles. Whether a loop tracks a step, a ramp or neither comes down to how many integrators it contains."
+links:
+  - label: "Final Value Theorem and Steady State Error (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=PXxveGoNRUw"
+    kind: "video"
+  - label: "Feedback Systems, Chapter 11: PID Control"
+    url: "https://fbswiki.org/wiki/index.php/PID_Control"
+    kind: "book"
+---
+
+## The error transfer function
+
+In a unity-feedback loop with loop transfer function $L(s) = P(s)C(s)$, the error $e = r - y$ satisfies
+
+$$
+E(s) = \frac{1}{1 + L(s)}\,R(s) = S(s)\,R(s).
+$$
+
+## The final value theorem
+
+If $sE(s)$ has all its poles in the left half-plane, the error settles, and its final value is
+
+$$
+e_{ss} = \lim_{t\to\infty} e(t) = \lim_{s\to 0} s\,E(s).
+$$
+
+The condition matters: applied to an unstable loop the theorem returns a number that means nothing. Check stability first.
+
+## System type
+
+Write the loop transfer function with its integrators pulled out:
+
+$$
+L(s) = \frac{K\,(1 + b_1 s + \dots)}{s^N\,(1 + a_1 s + \dots)}.
+$$
+
+The number of integrators $N$ is the **type** of the loop. Applying the final value theorem to steps, ramps and parabolas gives three error constants:
+
+| Constant | Definition |
+| --- | --- |
+| Position constant | $K_p = \lim_{s\to 0} L(s)$ |
+| Velocity constant | $K_v = \lim_{s\to 0} s\,L(s)$ |
+| Acceleration constant | $K_a = \lim_{s\to 0} s^2 L(s)$ |
+
+and the steady-state errors for unit inputs:
+
+| Type | Unit step | Unit ramp | Unit parabola |
+| --- | --- | --- | --- |
+| 0 | $1/(1 + K_p)$ | $\infty$ | $\infty$ |
+| 1 | $0$ | $1/K_v$ | $\infty$ |
+| 2 | $0$ | $0$ | $1/K_a$ |
+
+Each integrator in the loop removes the error for one more class of reference.
+
+## Worked examples
+
+**Type 0.** With $L(s) = \dfrac{10}{(s + 1)(s + 5)}$, $K_p = L(0) = 10/5 = 2$, so a unit step leaves an error of $1/(1 + 2) = 1/3$. The output settles at $2/3$, not 1. Raising the gain shrinks the error but never removes it, and too much gain eventually costs stability or damping.
+
+**Type 1.** With $L(s) = \dfrac{K}{s(s + 2)}$, the integrator removes step error completely. For a unit ramp, $K_v = \lim_{s\to 0} s \cdot \dfrac{K}{s(s+2)} = K/2$, so the output follows the ramp with a constant lag of $2/K$.
+
+## Why integral action works
+
+The pattern explains why controllers so often include an integrator. An integrator's output can only stop changing when its input, the error, is exactly zero. So if the loop settles at all, it settles with zero error to a constant reference. This is a special case of the **internal model principle**: to reject a class of signals perfectly, the loop must contain a model of them. A constant needs one integrator, a ramp needs two, and a sinusoid needs a pair of poles at its frequency.
+
+## Disturbances
+
+The same reasoning applies to disturbances, with one twist: what counts is where the integrator sits. A constant load disturbance entering at the plant input is rejected only if the integrator is in the controller, upstream of where the disturbance enters. An integrator inside the plant, such as a motor's position integrating its speed, removes reference-tracking error but not the error from a constant load torque. That is the real reason most practical controllers carry their own integral term, the I in PID.

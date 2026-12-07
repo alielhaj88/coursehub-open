@@ -1,0 +1,48 @@
+---
+id: "check-bode-plots"
+title: "Check: reading Bode plots"
+type: "check"
+source:
+  name: "CourseHub"
+questions:
+  - prompt: "At some frequency |G(jω)| = 0.1. What is that in decibels?"
+    options:
+      - "−20 dB"
+      - "−10 dB"
+      - "−1 dB"
+      - "0.1 dB"
+    answer: 0
+    explanation: "20 log₁₀(0.1) = 20 · (−1) = −20 dB. A factor of 10 in gain is always 20 dB."
+  - prompt: "A magnitude plot is flat at 20 dB, then bends down at 1 rad/s and again at 10 rad/s, ending at −40 dB/decade. Which transfer function does it describe?"
+    options:
+      - "G(s) = 10 / ((s + 1)(s + 10))"
+      - "G(s) = 100 / ((s + 1)(s + 10))"
+      - "G(s) = 10(s + 1) / (s + 10)"
+      - "G(s) = 100 / (s(s + 10))"
+    answer: 1
+    explanation: "Each real pole adds −20 dB/decade after its corner, so the two bends at ω = 1 and ω = 10 are two poles. The low-frequency gain is 100 / (1 · 10) = 10, which is 20 dB. Option A is only 0 dB at low frequency, and a pole at s = 0 (option D) would make the plot fall from the far left with no flat region."
+  - prompt: "What is the phase of G(s) = 1/(s + 10) at ω = 10 rad/s?"
+    options:
+      - "−45°"
+      - "−90°"
+      - "0°"
+      - "−30°"
+    answer: 0
+    explanation: "At its corner frequency a real pole contributes exactly −45°: G(j10) = 1/(10 + 10j), whose angle is −arctan(10/10) = −45°."
+  - prompt: "A magnitude plot falls at −20 dB/decade all the way from the lowest frequencies, and the phase there is −90°. What does that tell you?"
+    options:
+      - "There is a pole at the origin, an integrator"
+      - "There is a zero at the origin, a differentiator"
+      - "There is a time delay"
+      - "There is a lightly damped complex pole pair"
+    answer: 0
+    explanation: "1/(jω) has magnitude 1/ω, a straight −20 dB/decade line at every frequency, and a constant phase of −90°. A zero at the origin would rise at +20 dB/decade with +90°."
+  - prompt: "Using straight-line approximations, over what range does a real pole at ω_c change the phase?"
+    options:
+      - "From 0.1 ω_c to 10 ω_c, falling 45° per decade"
+      - "From ω_c to 10 ω_c, falling 90° per decade"
+      - "Only at ω_c, as a sudden step of −90°"
+      - "From 0.01 ω_c to 100 ω_c, falling 22.5° per decade"
+    answer: 0
+    explanation: "The phase starts to fall one decade below the corner and finishes one decade above it: 90° over two decades, 45° per decade, passing −45° at ω_c. The true curve is within about 6° of this approximation."
+---

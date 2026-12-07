@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Edge states · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<style>
+  /* ---------- board ---------- */
+  body { background: color-mix(in oklab, var(--bg) 55%, var(--surface-2)); }
+  .board { max-width: 1360px; margin: 0 auto; padding: 40px 40px 96px; }
+  .b-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+  .b-head .brand { margin: 0 0 18px; padding: 0; height: auto; }
+  .b-head h1 { font-size: var(--t-22); font-weight: 600; letter-spacing: -0.022em; }
+  .b-head p { margin-top: 6px; color: var(--ink-2); max-width: 560px; }
+  .b-head .theme { color: var(--ink-3); font-size: var(--t-12); display: inline-flex; align-items: center; gap: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 32px; align-items: start; }
+  .wide { grid-column: 1 / -1; }
+
+  figure { min-width: 0; }
+  .frame {
+    position: relative; height: var(--h); overflow: hidden; isolation: isolate; background: var(--bg);
+    border-radius: var(--r-lg); box-shadow: 0 0 0 1px var(--line-2), var(--shadow-card);
+  }
+  figcaption { display: flex; gap: 8px; align-items: baseline; margin-top: 12px; padding: 0 2px; font-size: var(--t-12); color: var(--ink-3); }
+  figcaption b { font-weight: 500; color: var(--ink-2); }
+
+  /* app shell inside a frame */
+  .frame .app { min-height: 0; height: 100%; }
+  .frame .nav { position: relative; height: 100%; }
+  .frame .main { overflow: hidden; }
+  .frame .tabbar { position: absolute; }
+
+  /* ---------- (a) first run ---------- */
+  .first .main { display: flex; flex-direction: column; }
+  .empty { flex: 1; display: grid; place-items: center; padding: 8px 0 24px; }
+  .empty-in { display: grid; justify-items: center; text-align: center; max-width: 460px; }
+  .empty .map { width: 400px; max-width: 100%; margin-bottom: 26px; }
+  .sample .leg, .sample .leg.final { stroke: var(--course-faint); stroke-dasharray: 3 4; }
+  .sample .control, .sample .finish, .sample .start { stroke: var(--course-faint); fill: var(--bg); }
+  .sample .start { stroke-dasharray: 3 3; }
+  .sample .contour { opacity: .7; }
+  .sample .tick { stroke: var(--course-faint); opacity: .7; }
+  .empty h2 { font-size: var(--t-18); font-weight: 600; letter-spacing: -0.016em; }
+  .empty p { margin-top: 6px; color: var(--ink-2); text-wrap: balance; }
+  .empty .more { margin-top: 18px; display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 500; border-radius: var(--r-xs); }
+  .empty .more:hover { color: var(--ink); }
+  .empty .more .ic { color: var(--ink-3); }
+
+  /* ---------- (b) loading skeleton ---------- */
+  :root { --sk: color-mix(in oklab, var(--ink) 7%, transparent); --sk-hi: color-mix(in oklab, var(--ink) 12%, transparent); }
+  :root[data-theme="light"] { --sk: color-mix(in oklab, var(--ink) 6.5%, transparent); --sk-hi: color-mix(in oklab, var(--ink) 2.5%, transparent); }
+  .sk {
+    display: block; height: 12px; border-radius: var(--r-xs); flex: none;
+    background: linear-gradient(100deg, var(--sk) 0 44%, var(--sk-hi) 50%, var(--sk) 56% 100%) 0 0 / 200vw 100% fixed repeat-x;
+    animation: shimmer calc(var(--d-draw) * 2) var(--ease-in-out) infinite;
+  }
+  @keyframes shimmer { from { background-position: -100vw 0; } to { background-position: 100vw 0; } }
+  .loading [aria-busy] { pointer-events: none; }
+  .sk-up { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; padding: 30px 28px 28px; }
+  .sk-up .act { display: grid; justify-items: end; gap: 14px; }
+  .sk-course { margin-top: 20px; }
+  .sk-course .panel-head { gap: 16px; }
+  .sk-body { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 24px; padding: 16px 20px 16px 16px; }
+  .sk-map { height: 252px; border-radius: var(--r-md); }
+  .sk-rows > div { display: flex; align-items: center; gap: 14px; height: 32px; border-bottom: 1px solid var(--line); padding: 0 8px; }
+  .sk-rows > div:first-child { border-bottom-color: var(--line-2); }
+  .sk-rows .grow { flex: 1; }
+  .sk-heat { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin-top: 30px; }
+  .sk-heat i { aspect-ratio: 1; height: auto; border-radius: 2px; }
+  .sk-facts > div { display: flex; justify-content: space-between; align-items: center; height: 34px; border-bottom: 1px solid var(--line); }
+  .nav .sk-nav { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 10px; }
+
+  /* ---------- (c) offline banner ---------- */
+  .snip { padding: 24px 28px; }
+  .banner {
+    display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 14px; margin-bottom: 24px;
+    border-radius: var(--r-md); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2);
+  }
+  .banner .ic { color: var(--ink-2); }
+  .banner b { color: var(--ink); font-weight: 500; }
+  .banner .q { margin-left: auto; color: var(--ink-3); font-size: var(--t-12); white-space: nowrap; }
+  .snip .page-head { margin-bottom: 20px; }
+  .up { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; padding: 26px 26px 24px; }
+  .up h2 { font-size: var(--t-28); line-height: 1.15; font-weight: 600; letter-spacing: -0.028em; }
+  .up .ctx { margin-top: 8px; color: var(--ink-2); font-size: var(--t-14); }
+  .up .ctx b { color: var(--ink); font-weight: 500; }
+  .up .meta { margin-top: 16px; }
+  .up-actions { display: grid; justify-items: end; gap: 10px; }
+  .hint { color: var(--ink-2); font-size: var(--t-12); }
+  .hint .num { color: var(--ink); }
+
+  /* ---------- (d) database paused ---------- */
+  .err { padding: 26px 26px 24px; }
+  .err-ic { display: inline-grid; color: var(--danger); margin-bottom: 12px; }
+  .err-ic .ic { width: 18px; height: 18px; }
+  .err h2 { font-size: var(--t-16); font-weight: 600; letter-spacing: -0.012em; }
+  .err p { margin-top: 6px; color: var(--ink-2); max-width: 440px; }
+  .err .btns { display: flex; gap: 8px; margin-top: 20px; }
+  .err .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--t-12); }
+  .err .foot span { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* ---------- (e) palette, no results ---------- */
+  .ghost { padding: 24px 28px; }
+  .frame .scrim { position: absolute; }
+  .pal-at { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: 68px 28px 0; }
+  .pal { width: 100%; max-width: 560px; overflow: hidden; }
+  .pal-head { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 16px 0 18px; border-bottom: 1px solid var(--line); font-size: var(--t-16); letter-spacing: -0.011em; }
+  .pal-head > .ic { width: 18px; height: 18px; color: var(--ink-3); }
+  .pal-head .typed { display: inline-flex; align-items: center; flex: 1; }
+  .caret { display: inline-block; vertical-align: -4px; width: 2px; height: 20px; margin-left: 2px; border-radius: 1px; background: var(--course); }
+  .pal-cancel { display: none; }
+  .pal kbd { height: 18px; min-width: 18px; }
+  kbd.sym { font: 500 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-ui); padding: 2px 4px; }
+  .none { display: grid; justify-items: center; text-align: center; padding: 30px 24px 18px; }
+  .none > .ic { width: 20px; height: 20px; color: var(--ink-3); margin-bottom: 12px; }
+  .none h3 { font-size: var(--t-14); font-weight: 500; }
+  .none p { margin-top: 4px; color: var(--ink-2); max-width: 360px; }
+  .pal-list { padding: 0 8px 8px; }
+  .grp-l { padding: 10px 10px 6px; font-size: var(--t-12); font-weight: 500; color: var(--ink-3); }
+  .opt { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border-radius: var(--r-md); background: color-mix(in oklab, var(--ink) 7%, transparent); }
+  :root[data-theme="light"] .opt { background: color-mix(in oklab, var(--ink) 5%, transparent); }
+  .opt-main { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .opt-t { font-size: var(--t-14); }
+  .opt-c { overflow: hidden; text-overflow: ellipsis; color: var(--ink-3); font-size: var(--t-12); }
+  .opt-r { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--t-12); }
+  .pal-foot { display: flex; align-items: center; justify-content: space-between; height: 42px; padding: 0 16px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--t-12); }
+  .pal-foot .hints { display: flex; gap: 16px; }
+  .pal-foot .hints > span { display: inline-flex; align-items: center; gap: 6px; }
+  .pal-foot .hints kbd + kbd { margin-left: -2px; }
+
+  /* ---------- (f) video unavailable ---------- */
+  .lesson { padding: 22px 28px; }
+  .lesson h2 { font-size: var(--t-22); font-weight: 600; letter-spacing: -0.022em; }
+  .lesson .meta { margin-top: 8px; }
+  .crumbs .ic { width: 12px; height: 12px; }
+  .player {
+    position: relative; margin-top: 20px; aspect-ratio: 16 / 9; border-radius: var(--r-lg); overflow: hidden;
+    background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line);
+    display: grid; place-items: center; text-align: center;
+  }
+  .player-in { display: grid; justify-items: center; padding: 24px; }
+  .player-in > .ic { width: 22px; height: 22px; color: var(--ink-3); margin-bottom: 14px; }
+  .player h3 { font-size: var(--t-14); font-weight: 500; }
+  .player p { margin-top: 4px; color: var(--ink-2); font-size: var(--t-12); max-width: 300px; }
+  .player .btn { margin-top: 16px; }
+  .player .btn .ic { color: var(--ink-3); }
+  .player .src { position: absolute; left: 14px; bottom: 12px; color: var(--ink-3); font-size: var(--t-11); }
+
+  /* ---------- (g) toast ---------- */
+  .tail { position: absolute; inset: 0; display: grid; grid-template-columns: 224px minmax(0, 1fr); }
+  .tail .nav { height: 100%; justify-content: flex-end; overflow: hidden; border-right: 1px solid var(--line); }
+  .tail .nav > .brand, .tail .nav > .nav-search { display: none; }
+  .tail .nav-spacer { flex: none; height: 12px; }
+  .tail .main { padding: 0 40px; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 92px; }
+  .notes { border-top: 0; border-radius: 0 0 var(--r-lg) var(--r-lg); padding: 4px 20px 18px; color: var(--ink-2); -webkit-mask: linear-gradient(transparent, #000 56px); mask: linear-gradient(transparent, #000 56px); padding-top: 40px; }
+  .notes p + p { margin-top: 10px; }
+  .notes .num { color: var(--ink); }
+  .l-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .l-foot .prev { color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+  .l-foot .r { display: flex; align-items: center; gap: 8px; }
+  .l-foot .done-b .ic { color: var(--ink-2); }
+  .toast {
+    position: absolute; left: calc(224px + (100% - 224px) / 2); bottom: 24px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 8px 0 14px; white-space: nowrap;
+    border-radius: var(--r-lg);
+  }
+  .toast .ok { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--ink-inverse); }
+  .toast .ok .ic { width: 12px; height: 12px; stroke-width: 2; }
+  .toast b { font-weight: 500; }
+  .toast .sub { color: var(--ink-2); }
+  .toast .sep { width: 1px; height: 20px; background: var(--line-2); }
+  .toast .btn { gap: 8px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk { animation: none; background: var(--sk); }
+  }
+
+  @media (max-width: 1180px) {
+    .grid { grid-template-columns: 1fr; }
+    .sk-body { grid-template-columns: 1fr; }
+    .sk-map { height: 200px; }
+  }
+
+  /* ---------- iPhone: frames stack, each shows the phone layout ---------- */
+  @media (max-width: 760px) {
+    body { font-size: var(--t-14); }
+    .board { padding: 20px 16px 56px; }
+    .b-head { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 24px; padding-bottom: 20px; }
+    .b-head .brand { margin-bottom: 14px; }
+    .grid { gap: 32px; }
+    .frame { height: var(--hm, var(--h)); }
+    .frame .app { padding-bottom: 0; }
+    .frame .main { padding: 4px 16px 0; }
+    .frame .m-head { position: relative; }
+    .frame .page-head { display: none; }
+    .empty { align-content: start; padding-top: 28px; }
+    .empty .map { width: 100%; margin-bottom: 22px; }
+    .sk-up { grid-template-columns: 1fr; padding: 20px; }
+    .sk-up .act { justify-items: stretch; }
+    .sk-up .act .sk:first-child { width: 100% !important; }
+    .sk-body { padding: 12px; }
+    .rail-sk { display: none; }
+    .snip, .ghost, .lesson { padding: 16px; }
+    .banner { align-items: flex-start; flex-wrap: wrap; margin-bottom: 16px; }
+    .banner .ic { margin-top: 3px; }
+    .banner > span:not(.q) { flex: 1 1 calc(100% - 30px); min-width: 0; }
+    .banner .q { margin-left: 26px; }
+    .sk-course .panel-head > .sk { display: none; }
+    .up { grid-template-columns: 1fr; padding: 20px; }
+    .up h2 { font-size: var(--t-22); }
+    .up-actions { justify-items: stretch; }
+    .up-actions .btn { width: 100%; }
+    .err { padding: 20px; }
+    .err .btns { flex-direction: column; }
+    .err .btns .btn { width: 100%; }
+    .err .foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .pal-at { padding: 0; position: static; display: block; }
+    .frame .pal-scrim, .ghost-m-hide { display: none; }
+    .pal { max-width: none; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
+    .pal-head { height: auto; padding: 10px 16px 12px; }
+    .pal-head > .ic, .pal-head kbd { display: none; }
+    .pal-head .typed { height: 40px; padding: 0 12px; gap: 8px; border-radius: var(--r-lg); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+    .pal-head .typed .ic { width: 18px; height: 18px; color: var(--ink-3); }
+    .pal-cancel { display: inline-flex; color: var(--ink-2); font-weight: 500; font-size: var(--t-16); }
+    .none { padding: 48px 24px 20px; }
+    .pal-list { padding: 0 16px; }
+    .opt { height: auto; min-height: 56px; padding: 8px 12px; }
+    .opt-main { flex-direction: column; gap: 1px; white-space: normal; }
+    .opt-t { font-size: var(--t-16); }
+    .opt-c { font-size: var(--t-13); }
+    .opt-r kbd, .opt-r .o { display: none; }
+    .pal-foot { display: none; }
+    .player .btn { height: 40px; }
+    .player p { font-size: var(--t-13); }
+    .tail { display: block; }
+    .tail .nav { display: none; }
+    .tail .main { position: absolute; inset: 0; padding: 0 16px 172px; }
+    .l-foot { flex-wrap: wrap; }
+    .l-foot .prev { display: none; }
+    .l-foot .r { width: 100%; }
+    .l-foot .r .btn { flex: 1; }
+    .toast { left: 16px; right: 16px; transform: none; bottom: 100px; white-space: normal; height: auto; min-height: 52px; padding: 8px 8px 8px 14px; }
+    .toast .txt { flex: 1; min-width: 0; line-height: 1.35; }
+    .toast .sub { display: block; }
+    .toast .sep, .toast kbd { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="board" id="board"></div>
+<script>
+const { icon, byId, courses, user, courseMap, nav, tabbar, brand, typeIcon, typeLabel } = CH;
+const c = byId["control-systems"], n = c.next, cur = c.currentSection, theme = document.documentElement.dataset.theme;
+
+/* sidebar without the course list (first run) or with skeleton rows (loading) */
+const navWith = (inner) => nav("today").replace(/<div class="nav-group">In progress<\/div>[\s\S]*?<div class="nav-spacer">/, inner + '<div class="nav-spacer">');
+const sk = (w, h = 12, extra = "") => `<i class="sk" style="width:${typeof w === "number" ? w + "px" : w};height:${h}px;${extra}"></i>`;
+const db = `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="3.75" rx="5" ry="1.75"/><path d="M3 3.75v8.5c0 1 2.2 1.75 5 1.75s5-.8 5-1.75v-8.5M3 8c0 1 2.2 1.75 5 1.75S13 9 13 8"/></svg>`;
+const videoOff = `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.75h2.25a1.5 1.5 0 0 1 1.5 1.5v2.1M10.75 10.6v.15a1.5 1.5 0 0 1-1.5 1.5h-6a1.5 1.5 0 0 1-1.5-1.5v-5.5a1.5 1.5 0 0 1 1.3-1.49M10.75 7l3.5-2v6l-2.1-1.2M2 2l12 12"/></svg>`;
+
+/* a sample course for the first-run map: never studied, nothing current */
+const sample = (() => {
+  const sizes = [5, 4, 6, 4, 5];
+  const sections = sizes.map((k, i) => ({ title: "Section " + (i + 1), lessons: Array.from({ length: k }, () => ({ title: "", type: "video" })) }));
+  let first = 1;
+  const sec = sections.map((s, i) => { const o = { ...s, index: i, first, count: s.lessons.length, doneCount: 0, state: "ahead" }; first += s.lessons.length; return o; });
+  return { id: "first-run-sample", title: "Sample course", sections, sec, done: 0, total: first - 1 };
+})();
+
+/* ---------- frames ---------- */
+const fFirst = `
+<div class="app first">
+  ${navWith("")}
+  <main class="main">
+    <header class="m-head"><span class="avatar">${user.initials}</span><h1>Today</h1><a class="btn btn-ghost btn-icon" href="palette.html" aria-label="Search">${icon("search")}</a></header>
+    <header class="page-head"><h1>${user.today}</h1><p>Nothing to study yet.</p></header>
+    <section class="empty" aria-label="No courses yet"><div class="empty-in">
+      <div class="sample">${courseMap(sample, { w: 400, h: 200, numerals: true, showHere: false, pad: 30 })}</div>
+      <h2>Your first course will appear here</h2>
+      <p>Courses are designed with Claude in Claude Code and land here automatically.</p>
+      <a class="more" href="#">How courses work${icon("arrowRight", "ic-sm")}</a>
+    </div></section>
+  </main>
+  ${tabbar("today")}
+</div>`;
+
+const fLoading = `
+<div class="app has-rail loading" aria-busy="true" aria-label="Loading Today">
+  ${navWith(`<div class="nav-group">In progress</div><div class="sk-nav">${sk(108)}${sk(22, 10)}</div><div class="sk-nav">${sk(92)}${sk(22, 10)}</div><div class="sk-nav">${sk(100)}${sk(22, 10)}</div>`)}
+  <main class="main">
+    <header class="m-head"><span class="avatar">${user.initials}</span><h1>Today</h1><a class="btn btn-ghost btn-icon" href="palette.html" aria-label="Search">${icon("search")}</a></header>
+    <header class="page-head" style="align-items:center">${sk(220, 22)}${sk(250, 11)}</header>
+    <section class="panel sk-up">
+      <div>${sk("64%", 28)}${sk("78%", 13, "margin-top:14px")}<div style="display:flex;gap:18px;margin-top:22px">${sk(62)}${sk(104)}${sk(88)}</div></div>
+      <div class="act">${sk(164, 40, "border-radius:var(--r-md)")}${sk(146, 10)}</div>
+    </section>
+    <section class="panel sk-course">
+      <header class="panel-head"><div style="display:flex;gap:14px;align-items:center">${sk(116, 14)}${sk(80, 11)}</div>${sk(210, 11)}</header>
+      <div class="sk-body">
+        <i class="sk sk-map"></i>
+        <div class="sk-rows hide-m">
+          <div>${sk(10, 10)}${sk(52, 10)}<span class="grow"></span>${sk(46, 10)}</div>
+          ${[62, 48, 70, 54, 40, 34, 44].map((w, i) => `<div>${sk(10, 12)}${sk(w * 2.4)}<span class="grow"></span>${sk(26)}${sk(58)}</div>`).join("")}
+        </div>
+      </div>
+    </section>
+  </main>
+  <aside class="rail rail-sk">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:18px"><div>${sk(76, 52, "border-radius:var(--r-md)")}${sk(70, 11, "margin-top:12px")}</div><div style="display:grid;justify-items:end;gap:6px">${sk(22, 14)}${sk(64, 10)}</div></div>
+    ${sk("100%", 58, "border-radius:var(--r-md)")}
+    <div style="display:flex;justify-content:space-between;margin-top:32px">${sk(56, 12)}${sk(76, 11)}</div>
+    <div class="sk-heat" style="margin-top:14px">${Array.from({ length: 140 }, () => '<i class="sk"></i>').join("")}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:32px;margin-bottom:10px">${sk(96, 12)}${sk(72, 11)}</div>
+    <div class="sk-facts"><div>${sk(150)}${sk(18)}</div><div>${sk(118)}${sk(18)}</div><div>${sk(132)}${sk(18)}</div></div>
+  </aside>
+  ${tabbar("today")}
+</div>`;
+
+const upPanel = `
+<section class="panel up" aria-label="Up next">
+  <div>
+    <h2>${n.title}</h2>
+    <p class="ctx">Up next in <b>${c.title}</b>, Section ${cur.index + 1}: ${cur.title}</p>
+    <div class="meta"><span>${icon(typeIcon[n.type])}${typeLabel[n.type]}</span><span>${icon("user")}${n.source}</span></div>
+  </div>
+  <div class="up-actions">
+    <a class="btn btn-primary btn-lg" href="lesson-video.html">${icon("play")}Resume lesson</a>
+    <span class="hint"><span class="num">${cur.count - cur.doneCount}</span> lessons to punch control <span class="num">${cur.index + 1}</span></span>
+  </div>
+</section>`;
+
+const fOffline = `
+<div class="snip">
+  <div class="banner" role="status">${icon("wifiOff")}<span><b>Offline</b> · progress is saved on this device and syncs when you’re back</span><span class="q"><span class="num">2</span> to sync</span></div>
+  <header class="page-head"><h1>${user.today}</h1></header>
+  ${upPanel}
+</div>`;
+
+const fPaused = `
+<div class="snip">
+  <header class="page-head"><h1>${user.today}</h1></header>
+  <section class="panel err" role="alert">
+    <div class="err-ic">${db}</div>
+    <h2>Can’t reach your data</h2>
+    <p>The free database pauses after a week of inactivity. Wake it from the Supabase dashboard, then retry.</p>
+    <div class="btns">
+      <button class="btn btn-primary">Open dashboard${icon("external", "ic-sm")}</button>
+      <button class="btn">${icon("refresh")}Retry</button>
+    </div>
+    <div class="foot"><span>${icon("check", "ic-sm")}Progress on this device is safe</span><span>Last synced <span class="num">Nov 26</span></span></div>
+  </section>
+</div>`;
+
+const fNoResults = `
+<div class="ghost ghost-m-hide" aria-hidden="true">
+  <header class="page-head"><h1>${user.today}</h1></header>
+  ${upPanel}
+</div>
+<div class="scrim pal-scrim"></div>
+<div class="pal-at">
+  <div class="popover pal" role="dialog" aria-label="Search CourseHub">
+    <div class="pal-head">${icon("search")}<span class="typed">${icon("search", "show-m")}<span>nyquist<i class="caret"></i></span></span><kbd>esc</kbd><span class="pal-cancel">Cancel</span></div>
+    <div class="none">${icon("search")}<h3>No matches for “nyquist”</h3><p>Nyquist plots aren’t in any of your courses yet. The closest section is below.</p></div>
+    <div class="pal-list">
+      <div class="grp-l">Closest match</div>
+      <div class="opt" aria-selected="true">${icon("library")}<span class="opt-main"><span class="opt-t">Frequency Response</span><span class="opt-c">Control Systems · Section ${cur.index + 1}</span></span><span class="opt-r"><span class="o">Open</span><kbd class="sym">↵</kbd></span></div>
+    </div>
+    <footer class="pal-foot"><div class="hints"><span><kbd class="sym">↑</kbd><kbd class="sym">↓</kbd>to navigate</span><span><kbd class="sym">↵</kbd>to open</span><span><kbd>esc</kbd>to close</span></div><span>No results</span></footer>
+  </div>
+</div>`;
+
+const fVideo = `
+<div class="lesson">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="course.html">${c.title}</a>${icon("right")}<span>${cur.title}</span></nav>
+  <h2>${n.title}</h2>
+  <div class="meta"><span>${icon("video")}Video</span><span>${icon("user")}${n.source}</span><span>Lesson&nbsp;<span class="num">${n.n} of ${c.total}</span></span></div>
+  <div class="player" role="group" aria-label="Video unavailable">
+    <div class="player-in">
+      ${videoOff}
+      <h3>This video can’t be played here</h3>
+      <p>The creator turned off playback outside YouTube. Watch it there, then mark it complete.</p>
+      <a class="btn" href="#">Open on YouTube${icon("external", "ic-sm")}</a>
+    </div>
+  </div>
+</div>`;
+
+const fToast = `
+<div class="tail">
+  ${nav("control-systems")}
+  <main class="main">
+    <section class="panel notes" aria-label="Notes">
+      <p>Asymptotes first: each pole bends the magnitude down <span class="num">20 dB</span>/decade, each zero bends it up.</p>
+      <p>Phase: a pole contributes <span class="num">−90°</span> spread over two decades around its corner.</p>
+    </section>
+    <div class="l-foot">
+      <a class="prev" href="#">${icon("left")}Check: reading Bode plots</a>
+      <div class="r"><button class="btn done-b">${icon("check")}Completed</button><a class="btn btn-primary" href="#">Next lesson${icon("arrowRight")}</a></div>
+    </div>
+  </main>
+  ${tabbar("today")}
+</div>
+<div class="popover toast" role="status">
+  <span class="ok">${icon("check")}</span>
+  <span class="txt"><b>Lesson ${n.n} complete</b> <span class="sub"><span class="hide-m">· </span><span class="num">1</span> to punch control <span class="num">${cur.index + 1}</span></span></span>
+  <span class="sep"></span>
+  <button class="btn btn-ghost btn-sm">Undo<kbd class="sym">⌘Z</kbd></button>
+</div>`;
+
+const frame = (cls, h, hm, body, title, desc) => `<figure class="${cls}"><div class="frame" style="--h:${h}px;--hm:${hm}px">${body}</div><figcaption><b>${title}</b><span>${desc}</span></figcaption></figure>`;
+
+document.getElementById("board").innerHTML = `
+<header class="b-head">
+  <div><div class="brand">${brand}CourseHub</div><h1>Edge states</h1><p>How the app behaves when there is nothing, not yet, or no connection. Each frame is shown at the size it occurs.</p></div>
+  <span class="theme">${icon(theme === "dark" ? "moon" : "sun", "ic-sm")}${theme === "dark" ? "Dark" : "Light"} theme</span>
+</header>
+<div class="grid">
+  ${frame("wide", 540, 600, fFirst, "First run", "Today before any course exists")}
+  ${frame("wide", 600, 640, fLoading, "Loading", "Home skeleton; shimmer is static with reduced motion")}
+  ${frame("", 384, 400, fOffline, "Offline", "Sync paused, everything still works")}
+  ${frame("", 384, 410, fPaused, "Database paused", "Supabase free tier, after a week idle")}
+  ${frame("", 474, 360, fNoResults, "No search results", "Command palette")}
+  ${frame("", 474, 340, fVideo, "Video unavailable", "Embedding disabled by the creator")}
+  ${frame("wide", 320, 420, fToast, "Lesson complete", "Toast with undo, bottom of a lesson")}
+</div>`;
+</script>
+</body>
+</html>

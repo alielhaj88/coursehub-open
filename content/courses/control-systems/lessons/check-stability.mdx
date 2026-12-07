@@ -1,0 +1,48 @@
+---
+id: "check-stability"
+title: "Check: stability"
+type: "check"
+source:
+  name: "CourseHub"
+questions:
+  - prompt: "A closed loop has characteristic polynomial s³ + 2s² + s + 5. What can you say about it?"
+    options:
+      - "It is stable"
+      - "It is unstable, with two right-half-plane poles"
+      - "It is marginally stable"
+      - "You cannot tell without solving for the roots"
+    answer: 1
+    explanation: "For a cubic, stability needs a₂a₁ > a₃a₀, here 2 · 1 > 1 · 5, which fails. The Routh first column is 1, 2, −1.5, 5: two sign changes, so two right-half-plane poles."
+  - prompt: "Unity feedback around K/(s + 1)³ gives s³ + 3s² + 3s + 1 + K. For which gains is the loop stable?"
+    options:
+      - "−1 < K < 8"
+      - "Every K > 0"
+      - "0 < K < 3"
+      - "K < 9"
+    answer: 0
+    explanation: "The Routh first column is 1, 3, (8 − K)/3, 1 + K. All positive needs K < 8 and K > −1. At K = 8 the loop oscillates at √3 rad/s."
+  - prompt: "A second-order system with no zeros has damping ratio ζ = 0.5. What overshoot does its step response show?"
+    options:
+      - "About 5%"
+      - "About 16%"
+      - "About 25%"
+      - "About 50%"
+    answer: 1
+    explanation: "Mp = exp(−πζ / √(1 − ζ²)) = exp(−π · 0.5 / 0.866) = exp(−1.81) ≈ 0.163, or about 16%."
+  - prompt: "A unity-feedback loop has L(s) = 10 / ((s + 1)(s + 5)). What is the steady-state error for a unit step reference?"
+    options:
+      - "0"
+      - "1/3"
+      - "1/11"
+      - "1/2"
+    answer: 1
+    explanation: "The loop is type 0 with Kp = L(0) = 10/5 = 2, so e_ss = 1/(1 + Kp) = 1/3. An error of 1/11 would need Kp = 10."
+  - prompt: "The dominant closed-loop poles are at −2 ± 4j. Roughly how long does the step response take to settle within 2%?"
+    options:
+      - "0.5 s"
+      - "1 s"
+      - "2 s"
+      - "4 s"
+    answer: 2
+    explanation: "The 2% settling time is about 4/(ζωₙ), and ζωₙ is the magnitude of the real part, 2. So ts ≈ 4/2 = 2 s. The imaginary part sets the ringing frequency, not the settling time."
+---

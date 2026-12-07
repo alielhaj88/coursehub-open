@@ -1,0 +1,48 @@
+---
+id: "check-pid"
+title: "Check: PID"
+type: "check"
+source:
+  name: "CourseHub"
+questions:
+  - prompt: "A type-0 plant under proportional control settles with a steady-state error to a step. Which term removes that error?"
+    options:
+      - "The integral term"
+      - "The derivative term"
+      - "A larger proportional gain"
+      - "A derivative filter"
+    answer: 0
+    explanation: "An integrator's output only stops changing when its input, the error, is exactly zero. A larger Kp shrinks the error to 1/(1 + Kp·P(0)) but never removes it. The derivative term does nothing in steady state."
+  - prompt: "Why is the derivative term almost always filtered in practice?"
+    options:
+      - "A pure derivative amplifies high-frequency measurement noise without limit"
+      - "It causes steady-state error"
+      - "It slows the response down"
+      - "It causes integrator windup"
+    answer: 0
+    explanation: "The gain of Kd·s grows in proportion to frequency, so sensor noise is amplified more the faster it is. A first-order filter, Kd·s/(T_f·s + 1), caps the high-frequency gain at Kd/T_f."
+  - prompt: "What is integrator windup?"
+    options:
+      - "The actuator saturates while the error persists, so the integral grows far too large and causes a big overshoot once the error reverses"
+      - "The derivative gain is so high that the loop oscillates"
+      - "The integral gain slowly drifts as the controller runs"
+      - "Sampling too slowly makes the integral inaccurate"
+    answer: 0
+    explanation: "While the actuator is saturated, more integral cannot produce more output, but the integral keeps accumulating. After the output crosses the setpoint, that stored integral takes a long time to unwind. Anti-windup schemes clamp or bleed it off."
+  - prompt: "An ultimate-gain test gives Ku = 12 and Tu = 3.6 s. What are the classic Ziegler–Nichols PID settings?"
+    options:
+      - "Kp = 7.2, Ti = 1.8 s, Td = 0.45 s"
+      - "Kp = 6, Ti = 3.6 s, Td = 0.9 s"
+      - "Kp = 5.4, Ti = 3.0 s, no derivative"
+      - "Kp = 12, Ti = 1.8 s, Td = 0.45 s"
+    answer: 0
+    explanation: "The PID rule is Kp = 0.6 Ku = 7.2, Ti = Tu/2 = 1.8 s and Td = Tu/8 = 0.45 s. Option C is the PI rule (0.45 Ku, Tu/1.2)."
+  - prompt: "As a transfer function, an ideal PID controller has:"
+    options:
+      - "One pole at the origin and two zeros"
+      - "Two poles and one zero"
+      - "One pole at the origin and one zero"
+      - "Two zeros and no poles"
+    answer: 0
+    explanation: "Kp + Ki/s + Kd·s = (Kd·s² + Kp·s + Ki)/s. The integrator puts a pole at s = 0, and the quadratic numerator gives two zeros whose positions the gains set. A PI controller has one pole at the origin and one zero."
+---

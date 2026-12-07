@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>frame</title>
+<style>html,body{margin:0;background:#2a2a2e}iframe{border:0;display:block}</style></head>
+<body><script>
+// Usage: frame.html?src=screens/home.html&w=393&h=852&theme=dark  (renders a true-width viewport for screenshots)
+const q = new URLSearchParams(location.search);
+const f = document.createElement("iframe");
+f.width = q.get("w") || 393; f.height = q.get("h") || 852;
+f.src = q.get("src") + "?theme=" + (q.get("theme") || "dark");
+document.body.appendChild(f);
+</script></body></html>

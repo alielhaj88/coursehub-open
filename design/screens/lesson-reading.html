@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sinusoidal steady state · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../lesson.css">
+<script src="../ch.js"></script>
+<script src="../lesson.js"></script>
+<style>
+  /* Read mode: one measure, generous leading */
+  .prose { max-width: 70ch; font-size: 17px; line-height: 1.7; color: var(--ink); }
+  .prose > * { max-width: 68ch; }
+  .prose .l-title { font-size: var(--t-28); letter-spacing: -0.03em; line-height: 1.12; }
+  .prose .l-meta { font-size: var(--t-13); line-height: 1.5; margin-top: 14px; }
+  .prose .lede { margin-top: 28px; font-size: 19px; line-height: 1.6; color: var(--ink-2); letter-spacing: -0.006em; text-wrap: pretty; }
+  .prose h2 { margin-top: 48px; font-size: var(--t-22); line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; scroll-margin-top: 72px; }
+  .prose h3 { margin-top: 36px; font-size: 17px; line-height: 1.4; font-weight: 600; letter-spacing: -0.012em; scroll-margin-top: 72px; }
+  .prose p { margin-top: 16px; text-wrap: pretty; }
+  .prose h2 + p, .prose h3 + p { margin-top: 10px; }
+  .prose .num { font-size: 0.94em; }
+  .prose a.ref { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 3px; }
+  .prose a.ref:hover { text-decoration-color: var(--ink-2); }
+  .prose .eq { margin: 28px 0; }
+  .prose .eq .m { font-size: 22px; }
+  .prose .eq.stack { flex-direction: column; gap: 10px; }
+
+  .fig { margin: 32px 0 8px; }
+  .fig-plot { padding: 20px 20px 14px; border-radius: var(--r-lg); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line); }
+  .fig svg { width: 100%; height: auto; overflow: visible; }
+  .fig .ax { stroke: var(--line-3); stroke-width: 1; }
+  .fig .gl { stroke: var(--line); stroke-width: 1; }
+  .fig .u { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .fig .y { fill: none; stroke: var(--ink); stroke-width: 1.75; stroke-linejoin: round; }
+  .fig .tr { fill: var(--ink); fill-opacity: 0.035; }
+  .fig .an { stroke: var(--ink-2); stroke-width: 1.25; fill: none; }
+  .fig .guide { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 3; }
+  .fig .lab { font: 500 11px var(--font-ui); fill: var(--ink-2); }
+  .fig .lab-m { font: italic 15px "STIX Two Text", "Times New Roman", serif; fill: var(--ink); }
+  .fig .lab-s { font: 500 11px var(--font-ui); fill: var(--ink-3); }
+  .fig-key { display: flex; gap: 18px; margin: 12px 2px 0; color: var(--ink-2); font-size: var(--t-12); }
+  .fig-key > span { display: inline-flex; align-items: center; gap: 8px; }
+  .fig-key i.sw { width: 18px; height: 0; border-top: 1.75px solid var(--ink); }
+  .fig-key i.sw.d { border-top: 1.5px dashed var(--ink-3); }
+  .fig figcaption { margin-top: 12px; font-size: var(--t-13); line-height: 1.55; color: var(--ink-2); max-width: 68ch; }
+  .fig figcaption b { color: var(--ink); font-weight: 500; }
+
+  .callout { display: grid; grid-template-columns: 20px 1fr; gap: 12px; margin: 32px 0; padding: 18px 22px 20px 18px; border-radius: var(--r-lg); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .callout > .ic { margin-top: 4px; color: var(--ink-2); }
+  .callout b { display: block; font-size: var(--t-14); font-weight: 600; letter-spacing: -0.01em; }
+  .callout p { margin-top: 6px !important; font-size: 16px; line-height: 1.65; }
+
+  .src { display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; margin-top: 48px; padding: 14px 16px; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line-2); transition: background var(--d-fast) var(--ease-out), box-shadow var(--d-fast); }
+  .src:hover { background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-3); }
+  .src-ic { width: 40px; height: 40px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .src b { display: block; font-size: var(--t-14); font-weight: 500; line-height: 1.4; }
+  .src > span:nth-child(2) > span { display: block; color: var(--ink-2); font-size: var(--t-13); line-height: 1.5; }
+  .src .go { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--t-13); white-space: nowrap; }
+  .src .go .ic { color: var(--ink-3); }
+  .src-h { margin-top: 48px; font-size: var(--t-13); font-weight: 600; color: var(--ink); }
+  .src-h + .src { margin-top: 10px; }
+
+  .note .m { font-size: 1.05em; }
+
+  @media (max-width: 760px) {
+    .prose { font-size: 16px; line-height: 1.68; }
+    .prose .l-title { font-size: 26px; }
+    .prose .lede { font-size: 17px; margin-top: 20px; }
+    .prose h2 { margin-top: 40px; font-size: 20px; }
+    .prose .eq .m { font-size: 18px; }
+    .prose .eq { justify-content: flex-start; }
+    .fig-plot { padding: 12px 10px 10px; margin: 0 -4px; }
+    .callout { padding: 16px; gap: 10px; }
+    .callout p { font-size: 15px; }
+    .src { grid-template-columns: 40px 1fr; }
+    .src .go { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const { icon, typeIcon, typeLabel } = CH;
+const { N } = LX;
+const L = LX.course.flat[19];
+
+/* ---- figure: input sine vs output sine, transient then steady state ---- */
+function figure() {
+  const W = 680, H = 222, x0 = 34, x1 = 590, cy = 128, A = 78, P = 150, M = 0.62, ph = 50 * Math.PI / 180, tau = 42;
+  const u = x => cy - A * Math.sin(2 * Math.PI * (x - x0) / P);
+  const c = M * A * Math.sin(ph);
+  const y = x => cy - (M * A * Math.sin(2 * Math.PI * (x - x0) / P - ph) + c * Math.exp(-(x - x0) / tau));
+  const path = f => { let d = ""; for (let x = x0; x <= x1; x += 2) d += (x === x0 ? "M" : "L") + x + " " + f(x).toFixed(2); return d; };
+  const tEnd = x0 + P * 1.05, xm0 = x1 + 70;
+  const pk = k => x0 + P * (k + 0.25), lag = P * ph / (2 * Math.PI);
+  const xi = pk(2), xo = xi + lag;                  // phase annotation, period 3
+  const ai = pk(3), ao = ai + lag;                  // amplitude annotation, period 4
+  const arrowV = (x, ya, yb) => `<path class="an" d="M${x} ${ya}V${yb}M${x - 3} ${ya + 4}L${x} ${ya}L${x + 3} ${ya + 4}M${x - 3} ${yb - 4}L${x} ${yb}L${x + 3} ${yb - 4}"/>`;
+  let s = `<rect class="tr" x="${x0}" y="${cy - A - 26}" width="${tEnd - x0}" height="${2 * A + 40}" rx="4"/>`;
+  s += `<text class="lab-s" x="${x0 + 8}" y="${cy - A - 12}">Transient</text><text class="lab-s" x="${tEnd + 8}" y="${cy - A - 12}">Steady state</text>`;
+  s += `<path class="gl" d="M${x0} ${cy - A}H${x1}M${x0} ${cy + A}H${x1}"/><path class="ax" d="M${x0} ${cy}H${xm0}"/>`;
+  s += `<path class="u" d="${path(u)}"/><path class="y" d="${path(y)}"/>`;
+  // phase lag between matching peaks
+  const yt = cy - A - 4;
+  s += `<path class="guide" d="M${xi} ${u(xi)}V${yt + 8}M${xo} ${cy - M * A}V${yt + 8}"/>`;
+  s += `<path class="an" d="M${xi} ${yt + 4}H${xo}M${xi + 4} ${yt + 1}L${xi} ${yt + 4}L${xi + 4} ${yt + 7}M${xo - 4} ${yt + 1}L${xo} ${yt + 4}L${xo - 4} ${yt + 7}"/>`;
+  s += `<text class="lab-m" x="${(xi + xo) / 2}" y="${yt - 6}" text-anchor="middle">φ / ω</text>`;
+  // amplitudes, read at the right edge
+  const xa = x1 + 26, xm = x1 + 58;
+  s += `<path class="guide" d="M${x0} ${cy - M * A}H${xm + 4}"/><path class="guide" d="M${x1} ${cy - A}H${xa + 4}"/>`;
+  s += arrowV(xa, cy - A, cy) + `<text class="lab-m" x="${xa - 6}" y="${cy - A / 2 + 5}" text-anchor="end">A</text>`;
+  s += arrowV(xm, cy - M * A, cy) + `<text class="lab-m" x="${xm + 6}" y="${cy - M * A / 2 + 5}">M·A</text>`;
+  s += `<text class="lab-m" x="${xm0 + 6}" y="${cy + 5}">t</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Input sine and output sine. After a short transient the output has the same frequency, a smaller amplitude M times A, and lags the input by phi over omega.">${s}</svg>`;
+}
+
+const content = `<article class="prose">
+  <h1 class="l-title">${L.title}</h1>
+  <div class="meta l-meta"><span>${icon(typeIcon.reading)}${typeLabel.reading}</span><span>${icon("user")}${L.source}</span><span>Chapter 6, Linear Systems</span></div>
+
+  <p class="lede">Push a sine wave into a stable linear system and, once the start-up wobble dies away, a sine wave comes out. Same frequency. Only two things change: how big it is, and how late it arrives.</p>
+
+  <h2 id="what">What happens to a sine wave</h2>
+  <p>Take a stable system with transfer function <span class="m"><i>G</i>(<i>s</i>)</span> and drive it with <span class="m"><i>u</i>(<i>t</i>) = <i>A</i> sin <i>ωt</i></span>. The output has two parts. The first is a transient that depends on the initial conditions and decays at the rate of the system's slowest pole. The second persists for as long as the input does. That second part is the <em>sinusoidal steady state</em>.</p>
+
+  <figure class="fig">
+    <div class="fig-plot">${figure()}
+      <div class="fig-key"><span><i class="sw d"></i>Input <span class="m"><i>u</i>(<i>t</i>)</span></span><span><i class="sw"></i>Output <span class="m"><i>y</i>(<i>t</i>)</span></span></div>
+    </div>
+    <figcaption><b>Figure 1.</b> After the transient, the output tracks the input at the same frequency, scaled by <span class="m"><i>M</i></span> and shifted later in time by <span class="m"><i>φ</i>/<i>ω</i></span>.</figcaption>
+  </figure>
+
+  <h2 id="response">The frequency response</h2>
+  <p>Both changes are read straight off the transfer function, evaluated on the imaginary axis at <span class="m"><i>s</i> = <i>iω</i></span>. The result is a complex number. Its magnitude is the gain and its angle is the phase.</p>
+
+  <div class="eq stack" role="math" aria-label="y steady state of t equals M A sine of omega t plus phi, with M equal to the magnitude of G of i omega and phi equal to the argument of G of i omega">
+    <span class="m"><i>y</i><sub>ss</sub>(<i>t</i>)<span class="op">=</span><i>M</i><i>A</i> sin(<i>ωt</i> + <i>φ</i>)</span>
+    <span class="m" style="font-size:18px;color:var(--ink-2)"><i>M</i> = |<i>G</i>(<i>iω</i>)|,&ensp;<i>φ</i> = arg <i>G</i>(<i>iω</i>)</span>
+  </div>
+
+  <div class="callout" role="note">
+    ${icon("flag")}
+    <div><b>Key result</b>
+    <p>For a stable linear system, the steady-state response to <span class="m">sin <i>ωt</i></span> is a sinusoid at the same <span class="m"><i>ω</i></span>, with gain <span class="m">|<i>G</i>(<i>iω</i>)|</span> and phase <span class="m">arg <i>G</i>(<i>iω</i>)</span>. Sweep <span class="m"><i>ω</i></span> and you have the whole frequency response.</p></div>
+  </div>
+
+  <h3 id="gain-phase">Gain and phase, read separately</h3>
+  <p>Gain above one amplifies, below one attenuates. Phase is almost always negative for physical systems, which is why we speak of phase <em>lag</em>. Keep the two apart: a system can pass a frequency at full strength and still be dangerously late, and in a feedback loop lateness is what causes oscillation.</p>
+
+  <h3 id="example">Worked example: a first-order lag</h3>
+  <p>For <span class="m"><i>G</i>(<i>s</i>) = 1 / (<i>τs</i> + 1)</span>, the gain is <span class="m"><i>M</i> = 1 / √(1 + <i>ω</i>²<i>τ</i>²)</span> and the phase is <span class="m"><i>φ</i> = −arctan <i>ωτ</i></span>. At low frequency the output follows the input almost perfectly. At <span class="m"><i>ω</i> = 1/<i>τ</i></span> the gain has fallen to ${N("0.707")} and the output lags by ${N("45°")}. Far above it, the system barely responds at all.</p>
+  <p>This is the single picture to carry into the Bode plot lessons: every curve you draw is just <span class="m"><i>M</i></span> and <span class="m"><i>φ</i></span>, plotted against <span class="m"><i>ω</i></span>.</p>
+
+  <h2 class="src-h">Source</h2>
+  <a class="src" href="https://fbsbook.org" target="_blank" rel="noopener">
+    <span class="src-ic">${icon("reading")}</span>
+    <span><b>Feedback Systems, §6.3 Input/Output Response</b><span>Åström &amp; Murray · Second edition, Chapter 6</span></span>
+    <span class="go">fbsbook.org${icon("external", "ic-sm")}</span>
+  </a>
+</article>`;
+
+LX.render({
+  n: 20, content, notesOpen: true,
+  notes: [
+    { body: `<p>Phase lag is not a time delay. <span class="m"><i>φ</i></span> changes with <span class="m"><i>ω</i></span>, so a pure delay <span class="m"><i>T</i></span> shows up as <span class="m"><i>φ</i> = −<i>ωT</i></span>, and it keeps growing.</p>`, meta: `<a href="#gain-phase">${icon("reading", "ic-sm")}Gain and phase</a><span>Nov 27</span>` },
+    { body: `<p>Redo the RC example with <span class="m"><i>τ</i> = 1</span> ms before the Bode videos. Corner at ${N("1000")} rad/s, gain ${N("0.707")} and ${N("−45°")} there.</p>`, meta: `<a href="#example">${icon("reading", "ic-sm")}Worked example</a><span>Nov 27</span>` },
+  ],
+});
+</script>
+</body>
+</html>

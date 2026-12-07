@@ -1,0 +1,77 @@
+"use client";
+import { useState } from "react";
+import "@/styles/screens/home.css";
+import { AppFrame } from "@/components/shell/AppFrame";
+import { MobileHead, SearchAction } from "@/components/shell/MobileHead";
+import { Sk } from "@/components/shell/Skeleton";
+import { useCourses } from "@/components/providers";
+import { useActivityDates, useHydrated } from "@/lib/store/hooks";
+import { streaks } from "@/lib/domain/streak";
+import { fmtLongDay } from "@/lib/domain/format";
+import { pickFocus } from "./focus";
+import { useTodayCourses } from "./useTodayCourses";
+import { UpNext } from "./UpNext";
+import { CoursePanel } from "./CoursePanel";
+import { OtherCourses } from "./OtherCourses";
+import { TodayRail } from "./TodayRail";
+import { TodayEmpty } from "./TodayEmpty";
+import { TodaySkeletonHead, TodaySkeletonMain, TodaySkeletonRail } from "./TodaySkeleton";
+
+const mobileHead = <MobileHead title="Today" actions={<SearchAction />} />;
+
+/** Today (design/screens/home.html). Skeleton until the store has hydrated; first run without courses. */
+export function Today() {
+  const courses = useCourses();
+  const hydrated = useHydrated();
+
+  if (!courses.length) {
+    return (
+      <AppFrame
+        active="today" className="first" mobileHead={mobileHead}
+        head={<header className="page-head">{hydrated ? <h1>{fmtLongDay(new Date())}</h1> : <Sk w={220} h={22} />}<p>Nothing to study yet.</p></header>}
+      >
+        <TodayEmpty />
+      </AppFrame>
+    );
+  }
+  if (!hydrated) {
+    return (
+      <AppFrame active="today" className="loading" mobileHead={mobileHead} head={<TodaySkeletonHead />} rail={<TodaySkeletonRail />} railLabel="Streak and activity">
+        <TodaySkeletonMain />
+      </AppFrame>
+    );
+  }
+  return <TodayReady />;
+}
+
+function TodayReady() {
+  const courses = useCourses();
+  const [today] = useState(() => new Date());
+  const { items, last } = useTodayCourses(courses);
+  const dates = useActivityDates();
+  const streak = streaks(dates, today);
+
+  const unfinished = items.filter(x => !x.view.complete);
+  // the focus course is the most recently active unfinished course; when every course is finished,
+  // the most recently active one stays on show
+  const focus = pickFocus(unfinished, last) ?? pickFocus(items, last)!;
+  const firstRun = last.size === 0;
+  const others = items.filter(x => x !== focus);
+
+  return (
+    <AppFrame
+      active="today" mobileHead={mobileHead} railLabel="Streak and activity"
+      rail={<TodayRail streak={streak} dates={dates} today={today} items={items} focus={focus.view} anyLeft={unfinished.length > 0} />}
+      head={
+        <header className="page-head">
+          <h1>{fmtLongDay(today)}</h1>
+          <p>{streak.studiedToday ? "Today’s lesson is done. See you tomorrow." : "One lesson today keeps the streak alive."}</p>
+        </header>
+      }
+    >
+      <UpNext view={unfinished.length ? focus.view : null} firstRun={firstRun} />
+      <CoursePanel view={focus.view} reward={focus.reward} />
+      <OtherCourses items={others} />
+    </AppFrame>
+  );
+}

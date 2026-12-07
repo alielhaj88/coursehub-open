@@ -1,0 +1,84 @@
+---
+id: "systems-as-differential-equations"
+title: "Systems as differential equations"
+type: "reading"
+source:
+  name: "Åström & Murray, Feedback Systems, Chapter 3: System Modeling"
+  url: "https://fbswiki.org/wiki/index.php/System_Modeling"
+lede: "Every controller in this course starts from a model: a set of differential equations that says how the state of a system changes, given what you do to it."
+links:
+  - label: "Feedback Systems, Chapter 3: System Modeling"
+    url: "https://fbswiki.org/wiki/index.php/System_Modeling"
+    kind: "book"
+  - label: "Modeling Physical Systems, An Overview (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=580A8gNFOdk"
+    kind: "video"
+---
+
+## Inputs, states and outputs
+
+A dynamic system has a memory. What it does next depends not only on what you do to it now, but on where it already is. Control engineers split the variables into three groups:
+
+- **Inputs** $u$: what the controller can set, such as a motor voltage or a valve position.
+- **States** $x$: the smallest set of variables that, together with the future input, fixes the future behaviour. Positions and velocities, currents and capacitor voltages, temperatures.
+- **Outputs** $y$: what the sensors measure.
+
+The general model is a set of first-order differential equations,
+
+$$
+\dot x = f(x, u), \qquad y = h(x, u).
+$$
+
+## A mechanical example
+
+A mass $m$ on a spring $k$ with a viscous damper $c$, pushed by a force $F$, obeys Newton's second law. The spring pulls back with $kq$, the damper resists with $c\dot q$:
+
+$$
+m\ddot q + c\dot q + kq = F.
+$$
+
+This is one second-order equation. To put it into state form, pick the position and velocity as states, $x_1 = q$ and $x_2 = \dot q$:
+
+$$
+\dot x_1 = x_2, \qquad \dot x_2 = \frac{1}{m}\left(F - c x_2 - k x_1\right).
+$$
+
+Two states, because there are two places to store energy: kinetic energy in the mass and potential energy in the spring. That rule of thumb, *one state per independent energy store*, gets you the order of most physical models.
+
+## An electrical example
+
+A resistor $R$ in series with a capacitor $C$, driven by a voltage $v_\text{in}$, gives one state, the capacitor voltage $v$:
+
+$$
+RC\,\dot v + v = v_\text{in}.
+$$
+
+The product $\tau = RC$ is the **time constant**. For a step of height $V$ starting from rest the solution is
+
+$$
+v(t) = V\left(1 - e^{-t/\tau}\right),
+$$
+
+which reaches 63% of its final value after one time constant and about 98% after four. You will meet this first-order shape again in motors, thermal systems and filters.
+
+## Linear and time invariant
+
+When $f$ and $h$ are linear and do not change with time, the model collapses into matrices:
+
+$$
+\dot x = Ax + Bu, \qquad y = Cx + Du.
+$$
+
+For the mass–spring–damper,
+
+$$
+A = \begin{bmatrix} 0 & 1 \\ -k/m & -c/m \end{bmatrix}, \quad
+B = \begin{bmatrix} 0 \\ 1/m \end{bmatrix}, \quad
+C = \begin{bmatrix} 1 & 0 \end{bmatrix}, \quad D = 0.
+$$
+
+Linear time-invariant (LTI) models obey **superposition**: the response to a sum of inputs is the sum of the responses. Almost every tool in classical control, from transfer functions to Bode plots, rests on that one property. Real systems are rarely linear, but they are often close to linear near an operating point, which is the subject of the linearization lesson.
+
+## What a good model is
+
+A model is a tool, not the truth. A good control model is as simple as possible while still predicting the behaviour that matters at the speeds your controller will act on. Fast dynamics you do not care about can often be dropped, and slow ones treated as constant. Feedback is forgiving: it only needs a model good enough to design with, and the loop corrects the rest.

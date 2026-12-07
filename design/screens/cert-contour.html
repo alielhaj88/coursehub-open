@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Certificate · Linear Algebra for Engineers · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Mrs+Saint+Delafield&display=swap">
+<style>
+  /* ---------- page ---------- */
+  .main { padding-top: 22px; }
+  .c-back { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; margin-left: -4px; border-radius: var(--r-sm); color: var(--ink-2); font-weight: 500; transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
+  .c-back:hover { background: var(--surface-2); color: var(--ink); }
+  .c-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 12px 0 20px; }
+  .c-top h1 { font-size: var(--t-22); font-weight: 600; letter-spacing: -0.022em; line-height: 1.2; }
+  .c-top p { margin-top: 4px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+  .c-top p .chip-success .ic { width: 13px; height: 13px; }
+  .c-actions { display: flex; gap: 8px; flex: none; }
+  .c-actions .btn .ic { color: var(--ink-3); }
+  .c-actions .btn-primary .ic { color: currentColor; }
+
+  .stage { position: relative; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--stage); padding: 36px 40px; overflow: hidden; }
+  .fit { position: relative; margin: 0 auto; }
+  .fit > .art { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .viewer .fit { width: min(100%, calc((100vh - 252px) * 1400 / 990)); min-width: 280px; }
+  .viewer .art { box-shadow: 0 0 0 1px var(--line-2), 0 30px 60px -24px rgba(0,0,0,.55), 0 8px 18px -8px rgba(0,0,0,.35); }
+  :root[data-theme="light"] .viewer .art { box-shadow: 0 0 0 1px var(--line-2), 0 30px 60px -28px rgba(10,10,12,.22), 0 6px 14px -6px rgba(10,10,12,.08); }
+
+  .m-actions, .m-facts { display: none; }
+
+  .formats { margin-top: 40px; }
+  .fmt-row { display: grid; grid-template-columns: 0.8fr 1.9108fr 0.5625fr; gap: 24px; margin-top: 18px; align-items: start; }
+  .fmt { min-width: 0; }
+  .fmt-frame { position: relative; width: 100%; border-radius: var(--r-md); overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); background: var(--g-paper); }
+  .fmt-frame > .art { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .fmt figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; min-height: 28px; }
+  .fmt figcaption b { font-weight: 500; }
+  .fmt figcaption .num { color: var(--ink-3); font-size: var(--t-12); }
+  .fmt figcaption .btn { color: var(--ink-3); }
+  .fmt figcaption .btn:hover { color: var(--ink); }
+  .fmt-l { display: grid; gap: 1px; min-width: 0; }
+
+
+  /* ---------- engraving material: ink on ivory (light), silver on graphite (dark) ---------- */
+  :root { --stage: var(--surface-1); --g-paper: #141519; --g-ink: #E4E6EC; --g-ink-2: rgba(228,230,236,.66); --g-ink-3: rgba(228,230,236,.44); --g-eng: #BCC1CD; --g-grain: .05; }
+  :root[data-theme="light"] { --stage: var(--surface-2); --g-paper: #F4EFE3; --g-ink: #191D38; --g-ink-2: rgba(25,29,56,.7); --g-ink-3: rgba(25,29,56,.5); --g-eng: #23284C; --g-grain: .07; }
+  .g { position: relative; background: var(--g-paper); color: var(--g-ink); overflow: hidden; font-family: var(--font-ui); line-height: 1.25;
+       --surface-1: var(--g-paper); --contour: transparent; --ink-3: var(--g-ink-3); }
+  .g-art { position: absolute; inset: 0; }
+  .g .eng, #g-ros .eng { fill: none; stroke: var(--g-eng); }
+  .g .ra, #g-ros .ra { stroke-width: .6; stroke-opacity: .72; }
+  .g .rb, #g-ros .rb { stroke-width: .42; stroke-opacity: .55; }
+  .g .rc, #g-ros .rc { stroke-width: .5; stroke-opacity: .8; }
+  .g .rm, #g-ros .rm { stroke-width: .45; stroke-opacity: .3; }
+  .g .hl, #g-ros .hl { stroke-width: .8; stroke-opacity: .8; }
+  .g .hl2, #g-ros .hl2 { stroke-width: 1.4; stroke-opacity: .85; }
+  .g .bd, #g-ros .bd { stroke-width: .55; stroke-opacity: .66; }
+  .g .bd2, #g-ros .bd2 { stroke-width: .45; stroke-opacity: .6; }
+  .g .rl, #g-ros .rl { stroke-width: .6; stroke-opacity: .3; }
+  .g .bead, #g-ros .bead { fill: var(--g-eng); fill-opacity: .7; }
+  .g .micro, #g-ros .micro { font-family: var(--font-mono); fill: var(--g-eng); fill-opacity: .8; letter-spacing: .08em; }
+  .g-art .grain { opacity: var(--g-grain); }
+  .g-medal { position: absolute; border-radius: 50%; overflow: hidden; }
+  .g-medal .map { overflow: hidden; }
+  .g .map .leg, .g .map .tick { stroke-width: 2; }
+  .g .map .control, .g .map .finish, .g .map .start { stroke-width: 1.9; }
+  .g .map .numeral { font-size: 17px; }
+
+  .g-text { position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .g-iss { display: flex; align-items: center; gap: calc(var(--k) * 10px); font-size: calc(var(--k) * 16px); }
+  .g-iss b { font-weight: 600; letter-spacing: -0.015em; }
+  .g-iss span { color: var(--g-ink-2); padding-left: calc(var(--k) * 10px); border-left: 1px solid var(--g-ink-3); }
+  .g-mark { color: var(--course); flex: none; }
+  .g-title { font: italic 400 calc(var(--k) * 44px)/1.1 "Bodoni Moda", serif; font-variation-settings: "opsz" 48; letter-spacing: -0.005em; }
+  .g-rule { color: var(--g-eng); margin: calc(var(--k) * 14px) 0 calc(var(--k) * 4px); }
+  .g-cert { color: var(--g-ink-2); font-size: calc(var(--k) * 17px); margin-top: calc(var(--k) * 28px); }
+  .g-name { font: 400 calc(var(--k) * 138px)/1 "Bodoni Moda", serif; font-variation-settings: "opsz" 96; letter-spacing: -0.012em; margin-top: calc(var(--k) * 10px); white-space: nowrap; }
+  .g-has { color: var(--g-ink-2); font-size: calc(var(--k) * 17px); margin-top: calc(var(--k) * 26px); }
+  .g-course { font: 500 calc(var(--k) * 50px)/1.08 "Bodoni Moda", serif; font-variation-settings: "opsz" 60; margin-top: calc(var(--k) * 8px); text-wrap: balance; }
+  .g-data { font-family: var(--font-mono); font-size: calc(var(--k) * 13.5px); letter-spacing: .06em; color: var(--g-ink-2); margin-top: calc(var(--k) * 18px); text-transform: uppercase; }
+  .g-secs { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--k) * 4px) calc(var(--k) * 18px); margin-top: calc(var(--k) * 26px); max-width: calc(var(--k) * 560px); font-size: calc(var(--k) * 13.5px); color: var(--g-ink-2); }
+  .g-secs li { display: inline-flex; gap: calc(var(--k) * 7px); align-items: baseline; }
+  .g-secs .ctl { color: var(--g-ink-3); font-size: calc(var(--k) * 15px); }
+  .g-sign { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--k) * 44px); width: 100%; margin-top: auto; }
+  .g-sign > div { display: flex; flex-direction: column; align-items: center; }
+  .g-sign i { display: block; width: 100%; height: 1px; background: var(--g-ink-3); }
+  .g-sig { font: 400 calc(var(--k) * 62px)/1 "Mrs Saint Delafield", cursive; color: var(--g-ink); height: calc(var(--k) * 58px); transform: rotate(-4deg) translateY(calc(var(--k) * 8px)); white-space: nowrap; }
+  .g-sig2 { display: flex; align-items: center; gap: calc(var(--k) * 9px); height: calc(var(--k) * 58px); font-size: calc(var(--k) * 22px); font-weight: 600; letter-spacing: -0.02em; }
+  .g-cap { font-size: calc(var(--k) * 13px); color: var(--g-ink-2); margin-top: calc(var(--k) * 9px); }
+  .g-serial { position: absolute; font-family: var(--font-mono); font-size: calc(var(--k) * 14px); letter-spacing: .14em; color: var(--g-ink-2); }
+  .g-serial b { font-weight: 500; color: var(--g-ink); }
+
+  .g-feed .g-secs, .g-feed .g-cert, .g-story .g-secs, .g-link .g-secs, .g-link .g-iss, .g-link .g-cert, .g-story .g-cert { display: none; }
+  .g-feed .g-iss, .g-story .g-iss { display: none; }
+  .g-link .g-sign { gap: calc(var(--k) * 30px); }
+  .g-story .g-course { max-width: calc(var(--k) * 560px); }
+  @media (max-width: 1180px) { .c-top { flex-direction: column; align-items: flex-start; } }
+  @media (max-width: 760px) {
+    .main { padding-top: 4px; }
+    .c-back, .c-top .c-actions { display: none; }
+    .c-top { margin: 6px 0 16px; }
+    .c-top h1 { font-size: var(--t-22); }
+    .c-top p { flex-wrap: wrap; font-size: var(--t-13); }
+    .stage { margin: 0 -16px; border-radius: 0; border-left: 0; border-right: 0; padding: 20px 16px; }
+    .viewer .fit { width: 100%; min-width: 0; }
+    .m-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .m-actions .btn-primary { grid-column: 1 / -1; }
+    .m-facts { display: block; margin-top: 28px; }
+    .m-facts h3 { font-size: var(--t-14); font-weight: 600; margin-bottom: 4px; }
+    .m-facts dl.facts div { min-height: 44px; }
+    .m-facts dd.num { font-size: var(--t-13); }
+    .formats { margin-top: 32px; }
+    .fmt-row { display: flex; overflow-x: auto; gap: 14px; margin: 14px -16px 0; padding: 0 16px 6px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+    .fmt-row::-webkit-scrollbar { display: none; }
+    .fmt { flex: none; width: calc(300px * var(--ar)); scroll-snap-align: start; }
+    .fmt figcaption .btn { width: 40px; height: 40px; }
+  }
+  .fit-phone { display: none; }
+  @media (max-width: 760px) { .fit-desk { display: none; } .fit-phone { display: block; width: 100%; } }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const { icon, byId, user, courseMap, nav, tabbar, rng } = CH;
+const c = byId["linear-algebra"];
+const D = { name: user.name, course: c.title, completed: c.completed, started: "Jun 2026", id: c.credential, serial: "002", lessons: c.total, sections: c.sec.length, secs: c.sec.map(s => ({ n: s.index + 1, title: s.title })) };
+const DARK = document.documentElement.dataset.theme !== "light";
+const TAU = Math.PI * 2, f1 = v => Math.round(v * 10) / 10;
+const MARK = (s) => CH.mark(s, "g-mark");
+
+/* Every parameter of the engraving is drawn from the course's own seed, and the
+   rosette is counted from the course: 6 lobes for 6 sections, 32 strands for 32 lessons. */
+const R = rng("linear-algebra");
+const ph = Array.from({ length: 12 }, () => R() * TAU);
+const nSec = D.sections, nLes = D.lessons;
+
+function polar(fn, N) { let d = ""; for (let i = 0; i <= N; i++) { const t = i / N * TAU, r = fn(t); d += (i ? "L" : "M") + f1(r * Math.cos(t)) + " " + f1(r * Math.sin(t)); } return d + "Z"; }
+function rosette() {
+  let a = "", b = "", cc = "", m = "", s = "";
+  const MA = 22;   // outer lobed mesh
+  for (let i = 0; i < MA; i++) a += polar(t => { const base = 228 + 12 * Math.cos(nSec * t + ph[0]), amp = 19 + 8 * Math.cos(nSec * t + ph[0] + Math.PI); return base + amp * Math.sin(nSec * 3 * t + i * TAU / MA + ph[1]); }, 560);
+  for (let i = 0; i < nLes; i++) b += polar(t => 173 + 17 * Math.sin(nLes * t + i * TAU / nLes + 2.4 * Math.sin(nSec * t + ph[2])), 820);
+  for (let i = 0; i < 6; i++) cc += polar(t => 152 + 3.3 * Math.sin(64 * t + i * TAU / 10 + ph[3]), 760);
+  for (let j = 0; j < 30; j++) { const rr = 8 + j * 4.3; m += polar(t => rr + 1.15 * Math.sin(10 * t + j * .62 + ph[4]) + .6 * Math.sin(3 * t + ph[5]), 220); }
+  for (let k = 0; k < 144; k++) { const t = k / 144 * TAU; s += `<circle class="bead" cx="${f1(274 * Math.cos(t))}" cy="${f1(274 * Math.sin(t))}" r="1.35"/>`; }
+  const circ = r => `<circle class="eng hl" r="${r}"/>`;
+  const micro = `${D.course} · ${D.name} · ${D.lessons} lessons · ${D.sections} sections · ${D.completed} · ${D.id} · `.toUpperCase();
+  return `<symbol id="g-ros" overflow="visible">
+    <path class="eng rm" d="${m}"/><path class="eng rc" d="${cc}"/><path class="eng rb" d="${b}"/><path class="eng ra" d="${a}"/>
+    ${circ(138)}<circle class="eng hl2" r="146.5"/>${circ(148.5)}${circ(155.5)}${circ(193)}${circ(264)}${circ(268.5)}${s}<circle class="eng hl" r="280"/>
+    <path id="g-mring" d="M-141.6 0a141.6 141.6 0 1 0 283.2 0a141.6 141.6 0 1 0 -283.2 0" fill="none"/>
+    <text class="micro" font-size="5.6"><textPath href="#g-mring" textLength="${f1(TAU * 141.6 - 4)}" lengthAdjust="spacingAndGlyphs">${micro + micro}</textPath></text>
+  </symbol>`;
+}
+
+/* rounded-rect walker: point + outward normal at arc length s */
+function walker(x0, y0, w, h, r) {
+  const sw = w - 2 * r, sh = h - 2 * r, q = Math.PI * r / 2, L = 2 * sw + 2 * sh + 4 * q;
+  const segs = [["l", x0 + r, y0, 1, 0, 0, -1, sw], ["a", x0 + w - r, y0 + r, -Math.PI / 2, q], ["l", x0 + w, y0 + r, 0, 1, 1, 0, sh], ["a", x0 + w - r, y0 + h - r, 0, q],
+    ["l", x0 + w - r, y0 + h, -1, 0, 0, 1, sw], ["a", x0 + r, y0 + h - r, Math.PI / 2, q], ["l", x0, y0 + h - r, 0, -1, -1, 0, sh], ["a", x0 + r, y0 + r, Math.PI, q]];
+  return { L, at(s) { s = ((s % L) + L) % L; for (const g of segs) { const len = g[0] === "l" ? g[7] : g[4]; if (s <= len) { if (g[0] === "l") return { x: g[1] + g[3] * s, y: g[2] + g[4] * s, nx: g[5], ny: g[6] }; const a = g[3] + s / r; return { x: g[1] + Math.cos(a) * r, y: g[2] + Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a) }; } s -= len; } return { x: x0, y: y0, nx: 0, ny: -1 }; } };
+}
+function band(W, H, inset, width, K, period, ampK, cls, step = 10) {
+  const mid = inset + width / 2, r = Math.max(10, width * 1.1), wk = walker(mid, mid, W - 2 * mid, H - 2 * mid, r);
+  const n = Math.round(wk.L / period), N = n * step; let d = "";
+  for (let k = 0; k < K; k++) {
+    for (let i = 0; i <= N; i++) { const s = i / N * wk.L, p = wk.at(s); const o = width * ampK * Math.sin(TAU * n * i / N + k * TAU / K + ph[6]) * (0.86 + 0.14 * Math.cos(TAU * 4 * i / N)); d += (i ? "L" : "M") + f1(p.x + p.nx * o) + " " + f1(p.y + p.ny * o); }
+    d += "Z";
+  }
+  return `<path class="eng ${cls}" d="${d}"/>`;
+}
+const rrect = (x, W, H, r, cls) => `<rect class="eng ${cls}" x="${x}" y="${x}" width="${W - 2 * x}" height="${H - 2 * x}" rx="${r}"/>`;
+
+/* terrain relief: fine lines carried over the course's own seeded hills */
+function relief(W, H, x0, y0, x1, y1, sp) {
+  const RR = rng("linear-algebra·relief"), hills = Array.from({ length: 8 }, () => ({ x: x0 + RR() * (x1 - x0), y: y0 + RR() * (y1 - y0), a: (.5 + RR() * .8) * (RR() > .35 ? 1 : -.7), s: (.06 + RR() * .1) * Math.max(W, H) }));
+  const h = (x, y) => hills.reduce((acc, k) => acc + k.a * Math.exp(-((x - k.x) ** 2 + (y - k.y) ** 2) / (2 * k.s * k.s)), 0);
+  let d = ""; const amp = sp * 7;
+  for (let y = y0 - amp; y < y1 + amp; y += sp) { for (let x = x0, i = 0; x <= x1 + 1; x += 8, i++) { const yy = y - h(x, y) * amp + Math.sin(x * .045 + y * .02) * .9; d += (i ? "L" : "M") + f1(x) + " " + f1(yy); } }
+  return `<path class="eng rl" d="${d}"/>`;
+}
+const rule = (w) => { let a = "", b = ""; for (let i = 0; i <= 120; i++) { const x = i / 120 * w, e = Math.sin(Math.PI * i / 120); a += (i ? "L" : "M") + f1(x) + " " + f1(7 + 3.2 * e * Math.sin(i * .9)); b += (i ? "L" : "M") + f1(x) + " " + f1(7 - 3.2 * e * Math.sin(i * .9)); }
+  return `<svg class="g-rule" width="${w}" height="14" viewBox="0 0 ${w} 14" aria-hidden="true"><path d="${a}${b}" fill="none" stroke="currentColor" stroke-width=".6" opacity=".8"/><circle cx="${w / 2}" cy="7" r="5.5" fill="var(--g-paper)" stroke="var(--course)" stroke-width="1.2"/><circle cx="${w / 2}" cy="7" r="1.9" fill="var(--course)"/></svg>`; };
+
+const FMT = {
+  a4:    { W: 1400, H: 990,  ins: 26, bw: 40, ros: { x: 392, y: 495, s: 1 },    k: 1,    text: [700, 100, 620, 790] },
+  feed:  { W: 1080, H: 1350, ins: 22, bw: 36, ros: { x: 540, y: 430, s: 1.04 }, k: .98,  text: [100, 755, 880, 512], top: true },
+  link:  { W: 1200, H: 628,  ins: 14, bw: 26, ros: { x: 300, y: 314, s: .84 },  k: .7,   text: [588, 60, 560, 508] },
+  story: { W: 1080, H: 1920, ins: 24, bw: 40, ros: { x: 540, y: 590, s: 1.4 }, k: 1.42, text: [60, 1020, 960, 790], top: true },
+};
+function sheet(fmt) {
+  const F = FMT[fmt], { W, H, ins, bw } = F, inner = ins + bw, o = F.ros, md = 276 * o.s;
+  const art = `<svg class="g-art" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+    <defs><clipPath id="g-in-${fmt}"><rect x="${inner + 8}" y="${inner + 8}" width="${W - 2 * inner - 16}" height="${H - 2 * inner - 16}" rx="6"/></clipPath>
+      <radialGradient id="g-fade-${fmt}" cx="${o.x / W}" cy="${o.y / H}" r=".75"><stop offset=".25" stop-color="#fff"/><stop offset=".62" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></radialGradient>
+      <mask id="g-m-${fmt}"><rect width="${W}" height="${H}" fill="url(#g-fade-${fmt})"/><circle cx="${o.x}" cy="${o.y}" r="${282 * o.s}" fill="#000"/></mask></defs>
+    <rect class="grain" width="${W}" height="${H}" filter="url(#g-grain)"/>
+    <g clip-path="url(#g-in-${fmt})" mask="url(#g-m-${fmt})">${relief(W, H, inner, inner, W - inner, H - inner, fmt === "link" ? 6 : 7)}</g>
+    ${rrect(ins, W, H, bw * 1.6, "hl2")}${rrect(ins + 4, W, H, bw * 1.5, "hl")}
+    ${band(W, H, ins + 6, bw - 14, 12, bw * .9, .42, "bd", 10)}
+    ${rrect(inner - 8, W, H, bw * .6, "hl")}${band(W, H, inner - 6, 8, 4, 9, .45, "bd2", 8)}${rrect(inner + 2.5, W, H, bw * .5, "hl")}
+    <g transform="translate(${o.x} ${o.y}) scale(${o.s})"><g class="seal"><use href="#g-ros"/></g></g>
+  </svg>`;
+  const t = F.text, k = F.k;
+  return `<div class="g g-${fmt}" style="width:${W}px;height:${H}px;--k:${k}">${art}
+    <div class="g-medal" style="left:${o.x - md / 2}px;top:${o.y - md / 2}px;width:${md}px;height:${md}px">${courseMap(c, { w: 360, h: 360, pad: 34, complete: true, terrain: false })}</div>
+    <div class="g-text" style="left:${t[0]}px;top:${t[1]}px;width:${t[2]}px;height:${t[3]}px">
+      <div class="g-iss">${MARK(20 * k)}<b>CourseHub</b><span>Personal course record</span></div>
+      <h2 class="g-title" style="margin-top:${fmt === "a4" ? 34 * k : 0}px">Certificate of Completion</h2>
+      ${rule(Math.round(230 * k))}
+      <p class="g-cert">This certifies that</p>
+      <p class="g-name">${D.name}</p>
+      <p class="g-has">completed all ${D.lessons} lessons of</p>
+      <p class="g-course">${D.course}</p>
+      <p class="g-data">${D.sections} sections · ${D.started} to ${D.completed}</p>
+      <ol class="g-secs">${D.secs.map(s => `<li><span class="ctl">${s.n}</span>${s.title}</li>`).join("")}</ol>
+      <div class="g-sign">
+        <div><span class="g-sig">${D.name}</span><i></i><span class="g-cap">Recipient</span></div>
+        <div><span class="g-sig2">${MARK(22 * k)}CourseHub</span><i></i><span class="g-cap">Issued ${D.completed}</span></div>
+      </div>
+    </div>
+    <div class="g-serial" style="right:${inner + 22}px;top:${inner + 18}px">No. <b>${D.serial}</b></div>
+    <div class="g-serial" style="left:${inner + 22}px;${F.top ? `top:${inner + 18}px` : `bottom:${inner + 16}px`}"><b>${D.id}</b></div>
+  </div>`;
+}
+const fmtFig = (fmt, name, ratio) => { const F = FMT[fmt]; return `<figure class="fmt" style="--ar:${F.W / F.H}">
+  <div class="fmt-frame" style="aspect-ratio:${F.W}/${F.H}" data-w="${F.W}"><div class="art">${sheet(fmt)}</div></div>
+  <figcaption><span class="fmt-l"><b>${name}</b><span class="num">${ratio} · ${F.W} × ${F.H}</span></span><button class="btn btn-ghost btn-icon btn-sm" aria-label="Download ${name} image">${icon("download")}</button></figcaption></figure>`; };
+
+const grainM = DARK ? "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.6 1.1" : "0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .2  0 0 0 -1.6 1.1";
+document.getElementById("app").innerHTML = `
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${rosette()}
+  <filter id="g-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="14" stitchTiles="stitch"/><feColorMatrix values="${grainM}"/></filter></defs></svg>
+${nav("trophies")}
+<header class="m-head"><a class="btn btn-ghost btn-icon" href="trophies.html" aria-label="Back to Trophies">${icon("left")}</a><h1>Certificate</h1><button class="btn btn-ghost btn-icon" aria-label="Share">${icon("share")}</button></header>
+<main class="main">
+  <a class="c-back" href="trophies.html">${icon("left")}Trophies</a>
+  <header class="c-top">
+    <div><h1>${D.course}</h1><p><span class="chip chip-success">${icon("check")}Completed</span><span>${D.completed}</span><span class="faint">·</span><span class="num">${D.id}</span></p></div>
+    <div class="c-actions">
+      <button class="btn" data-copy>${icon("external")}<span>Copy link</span></button>
+      <button class="btn">${icon("download")}Download image</button>
+      <button class="btn btn-primary">${icon("share")}Share</button>
+    </div>
+  </header>
+  <section class="stage viewer" aria-label="Certificate">
+    <div class="fit fit-desk" data-w="1400" data-h="990"><div class="art" id="cert">${sheet("a4")}</div></div>
+    <div class="fit fit-phone" data-w="1080" data-h="1920"><div class="art">${sheet("story")}</div></div>
+  </section>
+  <div class="m-actions">
+    <button class="btn btn-primary">${icon("share")}Share</button>
+    <button class="btn">${icon("download")}Download</button>
+    <button class="btn" data-copy>${icon("external")}<span>Copy link</span></button>
+  </div>
+  <section class="m-facts" aria-label="Details">
+    <dl class="facts">
+      <div><dt>Recipient</dt><dd>${D.name}</dd></div>
+      <div><dt>Lessons</dt><dd><span class="num">${D.lessons}</span> across <span class="num">${D.sections}</span> sections</dd></div>
+      <div><dt>Started</dt><dd class="num">${D.started}</dd></div>
+      <div><dt>Completed</dt><dd class="num">${D.completed}</dd></div>
+      <div><dt>Credential ID</dt><dd class="num">${D.id}</dd></div>
+    </dl>
+  </section>
+  <section class="formats" aria-label="Share formats">
+    <h3 class="section-head"><span style="color:var(--ink);font-size:var(--t-13);font-weight:600">Share formats</span><span>Recomposed for each size</span></h3>
+    <div class="fmt-row">${fmtFig("feed", "Feed post", "4:5")}${fmtFig("link", "Link preview", "1.91:1")}${fmtFig("story", "Story", "9:16")}</div>
+  </section>
+</main>
+${tabbar("trophies")}`;
+
+const ro = new ResizeObserver(es => es.forEach(e => {
+  const host = e.target, W = +host.dataset.w, s = host.clientWidth / W, art = host.firstElementChild;
+  art.style.transform = `scale(${s})`;
+  if (host.dataset.h) host.style.height = (+host.dataset.h * s) + "px";
+}));
+document.querySelectorAll("[data-w]").forEach(el => ro.observe(el));
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+  const prev = b.innerHTML; b.innerHTML = `${icon("check")}<span>Copied</span>`; setTimeout(() => (b.innerHTML = prev), 1600);
+}));
+
+/* the one authored moment: the seal is struck, turning a few degrees into register */
+(function strike() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const seal = document.querySelector("#cert .seal"), medal = document.querySelector("#cert .g-medal");
+  seal.animate([{ transform: "rotate(-9deg) scale(.97)", opacity: 0 }, { transform: "rotate(0) scale(1)", opacity: 1 }], { duration: 1500, delay: 150, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
+  medal.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "scale(1)" }], { duration: 900, delay: 700, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+---
+id: "bode-phase"
+title: "Bode phase plots"
+type: "video"
+source:
+  name: "Steve Brunton, Control Bootcamp"
+  url: "https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m"
+youtubeId: "e-8y4MTT7NQ"
+focus:
+  - "How the phase of a mass–spring–damper slides from 0° at low frequency to −180° at high frequency."
+  - "What happens around the natural frequency: a resonant peak in magnitude, and a phase of exactly −90° at ωₙ."
+  - "How lighter damping makes the magnitude peak taller and the phase drop steeper."
+links:
+  - label: "Bode Plots by Hand: Real Poles or Zeros (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=O2Cw_4zd-aU"
+    kind: "video"
+  - label: "Gain and Phase Margins Explained! (Brian Douglas)"
+    url: "https://www.youtube.com/watch?v=ThoA4amCAX4"
+    kind: "video"
+---
+
+Phases add, just as decibels do: $\angle(G_1 G_2) = \angle G_1 + \angle G_2$. So the phase plot is also a sum of simple pieces, one per factor:
+
+| Factor | Phase contribution |
+| --- | --- |
+| Positive constant | $0^\circ$ |
+| Negative constant | $\pm 180^\circ$ |
+| Integrator $1/s$ | $-90^\circ$ at every frequency |
+| Real pole at $\omega_c$ | $0^\circ$ to $-90^\circ$, passing $-45^\circ$ at $\omega_c$ |
+| Real zero at $\omega_c$ | $0^\circ$ to $+90^\circ$, passing $+45^\circ$ at $\omega_c$ |
+| Complex pole pair at $\omega_n$ | $0^\circ$ to $-180^\circ$, passing $-90^\circ$ at $\omega_n$ |
+| Time delay $e^{-sT}$ | $-\omega T$ radians, without limit |
+
+The straight-line approximation for a real pole holds the phase at $0^\circ$ until $0.1\,\omega_c$, falls $45^\circ$ per decade through $\omega_c$, and settles at $-90^\circ$ from $10\,\omega_c$. The lighter the damping of a complex pair, the more abruptly its phase swings through $-90^\circ$.
+
+Phase matters because of feedback. If the loop's phase reaches $-180^\circ$ at a frequency where its gain is still 1 or more, the fed-back signal arrives inverted, and the negative feedback turns positive. The distance from that condition, the phase margin, is the main robustness measure in classical design.

@@ -1,0 +1,150 @@
+/* Lesson tutor: a round button at the bottom right and the chat it opens (a popover; a sheet on iPhone). */
+
+.tutor-fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 19;
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-1); color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line-3), var(--shadow-pop);
+  /* its own layer: iPhone Safari can skip painting a fixed element added after load until the page scrolls */
+  transform: translateZ(0); will-change: transform;
+  animation: tutor-fab-in var(--d-base) var(--ease-out) both;
+  transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out), box-shadow var(--d-base) var(--ease-out), transform var(--d-base) var(--ease-out), right var(--d-base) var(--ease-out);
+}
+@keyframes tutor-fab-in { from { opacity: 0; transform: translateZ(0) scale(0.85); } }
+/* one soft purple ripple when it first appears, so people notice it */
+.tutor-fab::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  animation: tutor-fab-ping 1.4s var(--ease-out) 0.5s 1 both;
+}
+@keyframes tutor-fab-ping {
+  from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--course) 55%, transparent); }
+  to { box-shadow: 0 0 0 16px color-mix(in oklab, var(--course) 0%, transparent); }
+}
+/* hover, keyboard focus and open: the border turns brand purple and the bot lights up */
+.tutor-fab:hover, .tutor-fab:focus-visible, .tutor-fab[aria-expanded="true"] {
+  color: var(--course); background: color-mix(in oklab, var(--course) 10%, var(--surface-1));
+  box-shadow: inset 0 0 0 1.5px var(--course), 0 6px 18px -6px color-mix(in oklab, var(--course) 55%, transparent), var(--shadow-pop);
+}
+.tutor-fab:hover { transform: translateZ(0) translateY(-2px) scale(1.05); }
+.tutor-fab:active { transform: translateZ(0) scale(0.95); }
+.tutor-fab .ic { width: 20px; height: 20px; }
+
+.tutor {
+  position: fixed; right: 24px; bottom: 80px; z-index: 19;
+  width: 384px; height: min(600px, calc(100vh - 128px)); display: flex; flex-direction: column;
+  border-radius: var(--r-xl); background: var(--surface-1); overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line-2), var(--shadow-pop);
+  transform-origin: bottom right;
+  opacity: 0; transform: translateY(8px) scale(0.98); visibility: hidden; pointer-events: none;
+  transition: opacity var(--d-base) var(--ease-out), transform var(--d-base) var(--ease-out), visibility 0s linear var(--d-base), right var(--d-base) var(--ease-out);
+}
+.tutor[data-open] {
+  opacity: 1; transform: none; visibility: visible; pointer-events: auto;
+  transition: opacity var(--d-base) var(--ease-out), transform var(--d-base) var(--ease-out), visibility 0s, right var(--d-base) var(--ease-out);
+}
+
+/* wide screens: notes is a 320px column on the right, so the tutor moves left of it */
+@media (min-width: 1181px) {
+  .lx.notes-open .tutor-fab, .lx.notes-open .tutor { right: 344px; }
+}
+
+.tutor-head { flex: none; display: flex; align-items: center; gap: 2px; min-height: 56px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); }
+.tutor-title { flex: 1; min-width: 0; margin-right: 6px; }
+.tutor-title h2 { font-size: var(--t-14); font-weight: 600; letter-spacing: -0.01em; }
+.tutor-title p { margin-top: 1px; color: var(--ink-3); font-size: var(--t-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tutor-head .btn-icon { width: 32px; height: 32px; }
+.tutor-head .btn-icon .ic { color: var(--ink-3); }
+.tutor-head .btn-icon:hover .ic { color: var(--ink); }
+
+.tutor-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 20px; }
+
+.tutor-empty > p { color: var(--ink-2); font-size: var(--t-14); line-height: 1.55; text-wrap: pretty; }
+.tutor-sugg { display: grid; gap: 8px; margin-top: 16px; }
+.tutor-chip {
+  display: flex; align-items: center; min-height: 40px; padding: 9px 12px; border-radius: var(--r-lg); text-align: left;
+  color: var(--ink); font-size: var(--t-13); line-height: 1.4; box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: background var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
+}
+.tutor-chip:hover { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-3); }
+
+.tutor-msg + .tutor-msg, .tutor-msg + .tutor-wait, .tutor-msg + .tutor-err { margin-top: 16px; }
+.tutor-msg.user { display: flex; justify-content: flex-end; }
+.tutor-msg.user p {
+  max-width: 86%; padding: 8px 12px; border-radius: var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg);
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink); font-size: var(--t-14); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+.tutor-md { color: var(--ink); font-size: var(--t-14); line-height: 1.6; overflow-wrap: break-word; }
+.tutor-plain { white-space: pre-wrap; }
+.tutor-md > * + * { margin-top: 10px; }
+.tutor-md ul, .tutor-md ol { padding-left: 20px; }
+.tutor-md ul { list-style: disc; } .tutor-md ol { list-style: decimal; }
+.tutor-md li + li { margin-top: 4px; }
+.tutor-md li::marker { color: var(--ink-3); }
+.tutor-md li > ul, .tutor-md li > ol { margin-top: 4px; }
+.tutor-md strong { font-weight: 600; }
+.tutor-md em { color: var(--ink-2); }
+.tutor-md h1, .tutor-md h2, .tutor-md h3, .tutor-md h4 { font-size: var(--t-14); font-weight: 600; margin-top: 16px; }
+.tutor-md a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 3px; }
+.tutor-md a:hover { text-decoration-color: var(--ink-2); }
+.tutor-md code { font: 500 0.88em var(--font-mono); padding: 1px 4px; border-radius: var(--r-xs); background: var(--surface-2); }
+.tutor-md pre { padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-2); overflow-x: auto; font-size: var(--t-12); line-height: 1.55; }
+.tutor-md pre code { padding: 0; background: none; font-size: inherit; }
+.tutor-md blockquote { padding-left: 12px; border-left: 2px solid var(--line-3); color: var(--ink-2); }
+.tutor-md table { display: block; overflow-x: auto; border-collapse: collapse; font-size: var(--t-13); }
+.tutor-md th, .tutor-md td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.tutor-md th { font-weight: 600; }
+.tutor-md hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+.tutor-md .katex-display { margin: 12px 0; padding: 4px 0; overflow-x: auto; overflow-y: hidden; }
+
+.tutor-wait { display: flex; gap: 5px; padding: 8px 0; }
+.tutor-wait i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); animation: tutor-dot 1.2s var(--ease-out) infinite; }
+.tutor-wait i:nth-child(2) { animation-delay: 0.15s; }
+.tutor-wait i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes tutor-dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+.tutor-err { display: grid; justify-items: start; gap: 10px; padding: 12px 14px; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line-2); }
+.tutor-err p { color: var(--ink-2); font-size: var(--t-13); line-height: 1.5; }
+
+.tutor-compose { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 12px 12px 0; border-top: 1px solid var(--line); }
+.tutor-compose .textarea {
+  flex: 1; min-width: 0; min-height: 40px; height: 40px; max-height: 132px; padding: 9px 12px; resize: none;
+  font-size: var(--t-14); line-height: 1.5; background: var(--bg);
+}
+.tutor-send { flex: none; width: 40px; height: 40px; }
+.tutor-send .ic { width: 18px; height: 18px; }
+.tutor-foot { flex: none; padding: 8px 16px 12px; color: var(--ink-3); font-size: var(--t-11); text-align: center; }
+
+/* ---------- iPhone: a bottom sheet, like outline and notes ---------- */
+@media (max-width: 760px) {
+  .lx:has(.tutor-fab) { padding-bottom: 156px; }
+  .tutor-fab { right: 16px; bottom: 96px; width: 48px; height: 48px; }
+  .tutor-fab .ic { width: 22px; height: 22px; }
+  .lx.tutor-open .lx-scrim { opacity: 1; pointer-events: auto; }
+
+  .tutor {
+    left: 0; right: 0; bottom: var(--tutor-kb, 0px); z-index: 30; width: auto;
+    height: min(84dvh, calc(var(--tutor-vh, 100dvh) - 16px));
+    border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--shadow-pop); border-top: 1px solid var(--line-2);
+    opacity: 1; transform: translateY(104%); transform-origin: bottom center;
+    transition: transform var(--d-slow) var(--ease-out), visibility 0s linear var(--d-slow);
+  }
+  .tutor[data-open] { transform: none; transition: transform var(--d-slow) var(--ease-out), visibility 0s; }
+  .tutor::before { content: ""; display: block; flex: none; width: 36px; height: 5px; border-radius: 3px; background: var(--line-3); margin: 8px auto 0; }
+  .tutor-head { min-height: 52px; padding: 2px 8px 6px 16px; }
+  .tutor-head .btn-icon { width: 40px; height: 40px; }
+  .tutor-body { padding: 16px; }
+  .tutor-chip { min-height: 44px; font-size: var(--t-14); }
+  .tutor-compose { padding: 10px 12px 0; }
+  .tutor-compose .textarea { font-size: 16px; min-height: 44px; height: 44px; padding: 10px 12px; }
+  .tutor-send { width: 44px; height: 44px; }
+  .tutor-foot { padding: 8px 16px max(12px, calc(30px - var(--tutor-kb, 0px))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor, .tutor[data-open], .tutor-fab { transition: none; }
+  .tutor-fab, .tutor-fab::after { animation: none; }
+  .tutor-fab:hover { transform: translateZ(0); }
+  .tutor-wait i { animation: none; opacity: 0.6; }
+}

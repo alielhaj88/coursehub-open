@@ -1,0 +1,48 @@
+---
+id: "check-root-locus"
+title: "Check: root locus"
+type: "check"
+source:
+  name: "CourseHub"
+questions:
+  - prompt: "For L(s) = 1/(s(s + 2)), at what gain and where do the two closed-loop poles meet and leave the real axis?"
+    options:
+      - "K = 1, at s = −1"
+      - "K = 2, at s = −2"
+      - "K = 1, at s = 0"
+      - "They never leave the real axis"
+    answer: 0
+    explanation: "The characteristic equation is s² + 2s + K = 0, with roots −1 ± √(1 − K). They coincide at −1 when K = 1 and become complex for K > 1."
+  - prompt: "Which real-axis segments are on the root locus of L(s) = (s + 5)/(s(s + 2))?"
+    options:
+      - "From −2 to 0, and everything left of −5"
+      - "From −5 to −2 only"
+      - "From −2 to 0 only"
+      - "The whole negative real axis"
+    answer: 0
+    explanation: "A real-axis point is on the locus when an odd number of real poles and zeros lie to its right. Between −2 and 0 there is one (the pole at 0). Between −5 and −2 there are two. Left of −5 there are three."
+  - prompt: "What are the asymptotes of the root locus for L(s) = 1/(s(s + 1)(s + 3))?"
+    options:
+      - "Three, at ±60° and 180°, meeting at −4/3"
+      - "Two, at ±90°, meeting at −2"
+      - "Three, at ±60° and 180°, meeting at −1"
+      - "None, because there are no zeros"
+    answer: 0
+    explanation: "n − m = 3 gives angles of (2k + 1) · 180°/3 = 60°, 180° and 300°. The centroid is (0 − 1 − 3)/3 = −4/3."
+  - prompt: "For the same L(s) = 1/(s(s + 1)(s + 3)), at what gain does the locus cross the imaginary axis?"
+    options:
+      - "K = 12, at s = ±j√3"
+      - "K = 4, at s = ±2j"
+      - "K = 3, at s = ±j"
+      - "It never crosses"
+    answer: 0
+    explanation: "The characteristic polynomial is s³ + 4s² + 3s + K. The Routh s¹ entry is (12 − K)/4, zero at K = 12, and the auxiliary equation 4s² + 12 = 0 gives s = ±j√3."
+  - prompt: "For K > 0, a point s is on the root locus exactly when:"
+    options:
+      - "The angle of L(s) is an odd multiple of 180°"
+      - "|L(s)| = 1"
+      - "The angle of L(s) is 0°"
+      - "s is in the left half-plane"
+    answer: 0
+    explanation: "From 1 + K L(s) = 0, L(s) = −1/K, a negative real number, so its angle must be 180° (mod 360°). The magnitude condition |L(s)| = 1/K then gives the gain at that point."
+---

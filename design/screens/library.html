@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Library · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<style>
+  .main { max-width: 1296px; }
+  .page-head { align-items: center; }
+  .page-head .sub { margin-top: 4px; color: var(--ink-2); }
+  .tools { display: flex; align-items: center; gap: 10px; }
+  .seg button { display: inline-flex; align-items: center; gap: 6px; transition: color var(--d-fast) var(--ease-out), background var(--d-fast) var(--ease-out); }
+  .seg button:hover { color: var(--ink); }
+  .seg .num { font-size: var(--t-11); color: var(--ink-3); }
+  .seg button[aria-pressed="true"] .num { color: var(--ink-2); }
+  .sort { gap: 6px; padding: 0 8px 0 10px; }
+  .sort .faint { font-weight: 400; }
+  .sort .ic { color: var(--ink-3); }
+
+  /* grid: hero spans two columns and two rows, every other course is one tile */
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .tile { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; transition: border-color var(--d-base) var(--ease-out); }
+  .tile:hover { border-color: var(--line-2); }
+  .tile:focus-within { border-color: var(--line-2); }
+  .stretch::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--r-lg); }
+  .stretch:focus-visible { outline: 0; }
+  .stretch:focus-visible::after { outline: 2px solid var(--course); outline-offset: -2px; }
+  .lift { position: relative; z-index: 2; }
+
+  .tmap { position: relative; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--line); }
+  .tmap .map, .hmap .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tbody { display: grid; gap: 4px; padding: 14px 16px 0; }
+  .ttop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .tile h3 { font-size: var(--t-14); font-weight: 600; letter-spacing: -0.012em; min-width: 0; }
+  .ttop .num { font-size: var(--t-12); color: var(--ink-2); flex: none; }
+  .tile .desc { color: var(--ink-2); font-size: var(--t-12); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tfoot { display: grid; gap: 6px; margin-top: auto; padding: 14px 16px 16px; }
+  .ln { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink-2); font-size: var(--t-12); }
+  .ln .ic { color: var(--ink-3); }
+  .ln > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ln b { color: var(--ink); font-weight: 500; }
+  .ln.earned, .ln.earned .ic { color: var(--success); }
+  .ln .dim { color: var(--ink-3); }
+  .tfoot-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .tfoot-row > div { display: grid; gap: 6px; min-width: 0; }
+  .ttop .state { font-size: var(--t-12); color: var(--ink-3); flex: none; }
+
+  /* hero (the course on the current leg) */
+  .hero { grid-column: span 2; grid-row: span 2; }
+  .hmap { position: relative; flex: 1; min-height: 320px; border-bottom: 1px solid var(--line); }
+  .hbody { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px; padding: 20px 20px 18px; }
+  .hero h2 { font-size: var(--t-22); font-weight: 600; letter-spacing: -0.022em; line-height: 1.2; }
+  .hero .desc { margin-top: 4px; color: var(--ink-2); font-size: var(--t-13); -webkit-line-clamp: 1; }
+  .hfacts { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; border-top: 1px solid var(--line); }
+  .hfacts div { display: grid; gap: 3px; padding: 12px 20px 14px; min-width: 0; }
+  .hfacts div + div { border-left: 1px solid var(--line); }
+  .hfacts dt { color: var(--ink-3); font-size: var(--t-12); }
+  .hfacts dd { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--ink); font-weight: 500; }
+  .hfacts dd > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hfacts dd .ic { color: var(--ink-3); }
+  .hfacts dd .num { font-weight: 400; }
+  .hfacts .cur { color: var(--course); }
+
+  .end { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--t-12); }
+  .empty { grid-column: 1 / -1; padding: 48px 0; color: var(--ink-3); text-align: center; }
+
+  /* the authored moment: each course line is drawn once, start to finish */
+  .map.drawing .tick, .map.drawing .here, .map.drawing .here-ring, .map.drawing .label, .map.drawing .leg.final { opacity: 0; }
+  .map.drawn .tick, .map.drawn .here, .map.drawn .here-ring, .map.drawn .label, .map.drawn .leg.final { opacity: 1; transition: opacity var(--d-slow) var(--ease-out); }
+
+  @media (max-width: 1180px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero { grid-row: auto; }
+    .hmap { flex: none; aspect-ratio: 16 / 8; min-height: 0; }
+  }
+  @media (max-width: 760px) {
+    .page-head { display: none; }
+    .filters { margin: 4px 0 16px; }
+    .filters .seg { display: flex; width: 100%; }
+    .filters .seg button { flex: 1 1 auto; justify-content: center; height: 36px; padding: 0 8px; font-size: var(--t-13); }
+    .grid { grid-template-columns: 1fr; gap: 16px; }
+    .hero { grid-column: auto; }
+    .hmap { aspect-ratio: 16 / 11; }
+    .hbody { grid-template-columns: 1fr; gap: 16px; padding: 16px 16px 16px; }
+    .hero h2 { font-size: var(--t-18); }
+    .hero .desc { font-size: var(--t-13); -webkit-line-clamp: 2; }
+    .hbody .btn { width: 100%; }
+    .hfacts { grid-template-columns: 1fr; padding: 0 16px; }
+    .hfacts div { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; min-height: 44px; padding: 0; }
+    .hfacts div + div { border-left: 0; border-top: 1px solid var(--line); }
+    .hfacts dt { font-size: var(--t-13); }
+    .hfacts dd { justify-content: flex-end; text-align: right; }
+    .tbody { padding: 14px 16px 0; }
+    .tile h3 { font-size: var(--t-16); }
+    .tile .desc, .ln { font-size: var(--t-13); }
+    .tfoot .btn { height: 40px; }
+    .end { margin-top: 24px; text-align: left; }
+  }
+  @media (min-width: 761px) { .filters { display: none; } }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const { icon, courses, byId, user, courseMap, nav, tabbar, typeIcon, typeLabel } = CH;
+const sortIcon = `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3"/></svg>`;
+
+const state = c => c.done >= c.total ? "finished" : c.done > 0 ? "progress" : "new";
+const hero = byId["control-systems"];
+// recent activity: the course on the current leg first, then the other active ones, finished by date, untouched last
+const order = ["control-systems", "signals-and-systems", "embedded-rust", "linear-algebra", "digital-logic", "robotics-kinematics"].map(id => byId[id]);
+const filters = [
+  ["all", "All", () => true],
+  ["progress", "In progress", c => state(c) === "progress"],
+  ["new", "Not started", c => state(c) === "new"],
+  ["finished", "Finished", c => state(c) === "finished"],
+];
+const count = f => courses.filter(f[2]).length;
+const segHtml = active => `<div class="seg" role="group" aria-label="Filter courses">${filters.map(f => `<button type="button" data-f="${f[0]}" aria-pressed="${f[0] === active}">${f[1]}<span class="num">${count(f)}</span></button>`).join("")}</div>`;
+
+function heroTile(c) {
+  const cur = c.currentSection, n = c.next;
+  return `<article class="tile hero" aria-label="${c.title}">
+    <div class="hmap" data-map="${c.id}" data-opts='{"hereLabel":"L${n.n}","pad":44}'></div>
+    <div class="hbody">
+      <div><h2><a class="stretch" href="course.html">${c.title}</a></h2><p class="desc">${c.subtitle}</p></div>
+      <a class="btn btn-primary lift" href="lesson-video.html">${icon("play")}Resume lesson</a>
+    </div>
+    <dl class="hfacts">
+      <div><dt>Progress</dt><dd><span class="num">${c.done}/${c.total}</span><span style="font-weight:400;color:var(--ink-2)">lessons</span></dd></div>
+      <div><dt>On this leg</dt><dd><span class="ctl cur" style="font-size:15px">${cur.index + 1}</span><span>${cur.title}</span></dd></div>
+      <div><dt>Up next</dt><dd>${icon(typeIcon[n.type])}<span>${n.title}</span></dd></div>
+      <div><dt>Reward</dt><dd>${icon("gift")}<span>${c.reward}</span></dd></div>
+    </dl>
+  </article>`;
+}
+
+function tile(c) {
+  const st = state(c);
+  const prog = st === "new" ? `<span class="state">Not started</span>` : `<span class="num">${c.done}/${c.total}</span>`;
+  let foot;
+  if (st === "finished") {
+    foot = `<div class="tfoot">
+      <span class="ln earned">${icon("cert")}<span>Certificate earned ${c.completed}</span></span>
+      <span class="ln">${icon("gift")}<span><b>${c.reward}</b> <span class="dim">· Claimed</span></span></span>
+    </div>`;
+  } else if (st === "new") {
+    foot = `<div class="tfoot"><div class="tfoot-row">
+      <div><span class="ln">${icon("flag")}<span><span class="num">${c.sec.length}</span> sections · <span class="num">${c.total}</span> lessons</span></span>
+      <span class="ln">${icon("gift")}<span>${c.reward}</span></span></div>
+      <a class="btn btn-sm lift" href="course.html">Start course</a>
+    </div></div>`;
+  } else {
+    const cur = c.currentSection;
+    foot = `<div class="tfoot">
+      <span class="ln">${icon("flag")}<span>Section <span class="num">${cur.index + 1}</span> · <b>${cur.title}</b></span></span>
+      <span class="ln">${icon("gift")}<span>${c.reward}</span></span>
+    </div>`;
+  }
+  return `<article class="tile ${st === "new" ? "is-new" : ""}" aria-label="${c.title}">
+    <div class="tmap" data-map="${c.id}" data-opts='{"numerals":false,"radius":9,"pad":30${st === "new" ? ',"showHere":false' : ""}}'></div>
+    <div class="tbody"><div class="ttop"><h3><a class="stretch" href="course.html">${c.title}</a></h3>${prog}</div><p class="desc">${c.subtitle}</p></div>
+    ${foot}
+  </article>`;
+}
+
+document.getElementById("app").innerHTML = `
+${nav("library")}
+<header class="m-head"><span class="avatar">${user.initials}</span><h1>Library</h1><button class="btn btn-ghost btn-icon" type="button" aria-label="Sort: recent activity">${sortIcon}</button></header>
+<main class="main">
+  <header class="page-head">
+    <div><h1>Library</h1><p class="sub"><span class="num">${courses.length}</span> courses, <span class="num">${courses.reduce((a, c) => a + c.total, 0)}</span> lessons</p></div>
+    <div class="tools"><span id="seg-d">${segHtml("all")}</span><button class="btn btn-sm sort" type="button" aria-haspopup="listbox"><span class="faint">Sort</span>Recent activity${icon("down", "ic-sm")}</button></div>
+  </header>
+  <div class="filters" id="seg-m">${segHtml("all")}</div>
+  <section class="grid" id="grid" aria-label="Courses" aria-live="polite"></section>
+  <p class="end">New courses are designed with Claude and appear here.</p>
+</main>
+${tabbar("library")}`;
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Render each map at its real pixel size so strokes stay 1.5px at every width.
+function paint(el, animate, delay) {
+  const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const w = Math.round(r.width), h = Math.round(r.height);
+  if (el._w === w && el._h === h) return; el._w = w; el._h = h;
+  el.innerHTML = courseMap(byId[el.dataset.map], { w, h, ...JSON.parse(el.dataset.opts || "{}") });
+  if (animate && !reduce) draw(el.querySelector("svg"), delay);
+}
+function draw(svg, delay) {
+  const legs = [...svg.querySelectorAll(".leg:not(.final)")];
+  const lens = legs.map(l => l.getTotalLength()); const total = lens.reduce((a, b) => a + b, 0) || 1;
+  const dur = 1100; let t = delay;
+  svg.classList.add("drawing");
+  legs.forEach((l, i) => {
+    const L = lens[i], d = dur * L / total;
+    l.style.strokeDasharray = `${L} ${L}`;
+    l.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: d, delay: t, easing: "linear", fill: "backwards" });
+    t += d;
+  });
+  setTimeout(() => { svg.classList.add("drawn"); svg.classList.remove("drawing"); }, t);
+}
+const ro = new ResizeObserver(entries => entries.forEach(e => paint(e.target, false)));
+
+let first = true;
+function render(f) {
+  const fn = filters.find(x => x[0] === f)[2];
+  const list = order.filter(fn);
+  const grid = document.getElementById("grid");
+  ro.disconnect();
+  grid.innerHTML = list.length ? list.map(c => c === hero && f !== "finished" ? heroTile(c) : tile(c)).join("") : `<p class="empty">No courses here yet.</p>`;
+  grid.querySelectorAll("[data-map]").forEach((el, i) => { paint(el, first, 120 + i * 90); ro.observe(el); });
+  first = false;
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f));
+}
+document.querySelectorAll(".seg").forEach(s => s.addEventListener("click", e => { const b = e.target.closest("button"); if (b) render(b.dataset.f); }));
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => render("all"));
+</script>
+</body>
+</html>

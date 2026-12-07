@@ -1,0 +1,48 @@
+---
+id: "check-modeling"
+title: "Check: modeling basics"
+type: "check"
+source:
+  name: "CourseHub"
+questions:
+  - prompt: "A mass–spring–damper has m = 2 kg, c = 4 N·s/m and k = 50 N/m. What is its undamped natural frequency?"
+    options:
+      - "5 rad/s"
+      - "25 rad/s"
+      - "7.07 rad/s"
+      - "2.5 rad/s"
+    answer: 0
+    explanation: "ωₙ = √(k/m) = √(50/2) = √25 = 5 rad/s. 25 is ωₙ², not ωₙ. (Its damping ratio is ζ = c / (2√(km)) = 4 / (2 · 10) = 0.2.)"
+  - prompt: "In the force–voltage analogy, which electrical element plays the role of a mass?"
+    options:
+      - "A capacitor"
+      - "An inductor"
+      - "A resistor"
+      - "A voltage source"
+    answer: 1
+    explanation: "A mass stores kinetic energy ½mv² in its velocity; an inductor stores magnetic energy ½Li² in its current, and velocity maps to current. Both resist sudden changes in that flow variable."
+  - prompt: "How many first-order state equations does a series RLC circuit driven by a voltage source need?"
+    options:
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+    answer: 1
+    explanation: "There are two independent energy stores: the inductor (its current) and the capacitor (its voltage or charge). One state per independent energy store gives a second-order model, or two first-order equations."
+  - prompt: "A pendulum linearized about the upright position gives δθ̈ = (g/L)·δθ. What does this tell you?"
+    options:
+      - "It oscillates at √(g/L) rad/s"
+      - "The upright position is unstable: a small tilt grows exponentially"
+      - "It is marginally stable"
+      - "Linearization is not valid at the upright position"
+    answer: 1
+    explanation: "The characteristic equation s² − g/L = 0 has roots ±√(g/L). The positive real root gives a mode e^(√(g/L)·t) that grows, so any small tilt runs away. The hanging position has a minus sign instead and oscillates."
+  - prompt: "A static plant P and a proportional controller K have loop gain PK = 100. If the plant gain drops by 10%, roughly how much does the closed-loop gain PK/(1 + PK) change?"
+    options:
+      - "About 10%"
+      - "About 1%"
+      - "About 0.1%"
+      - "Not at all"
+    answer: 2
+    explanation: "The sensitivity of the closed loop to plant changes is 1/(1 + PK) = 1/101. A 10% plant change becomes about 10%/101 ≈ 0.1%. Numerically: 100/101 = 0.990 and 90/91 = 0.989."
+---

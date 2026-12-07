@@ -1,0 +1,92 @@
+{
+  "id": "control-systems",
+  "title": "Control Systems (Demo Course)",
+  "subtitle": "Classical and modern feedback control, from models to state space.",
+  "code": "CS",
+  "reward": {
+    "title": "CourseHub certificate",
+    "why": "A self-issued record of finishing the demo course. It is not an official or accredited credential."
+  },
+  "sections": [
+    {
+      "id": "modeling",
+      "title": "Modeling Dynamic Systems",
+      "lessons": [
+        "why-feedback",
+        "systems-as-differential-equations",
+        "mechanical-electrical-analogies",
+        "linearization",
+        "check-modeling",
+        "model-a-dc-motor"
+      ]
+    },
+    {
+      "id": "transfer-functions",
+      "title": "Transfer Functions",
+      "lessons": [
+        "laplace-transform-intuition",
+        "ode-to-transfer-function",
+        "poles-and-zeros",
+        "block-diagram-algebra",
+        "check-transfer-functions",
+        "mass-spring-damper-transfer-function"
+      ]
+    },
+    {
+      "id": "time-response",
+      "title": "Time Response & Stability",
+      "lessons": [
+        "step-response",
+        "damping-and-natural-frequency",
+        "routh-hurwitz",
+        "steady-state-error",
+        "check-stability",
+        "tune-second-order-response"
+      ]
+    },
+    {
+      "id": "frequency-response",
+      "title": "Frequency Response",
+      "lessons": [
+        "what-frequency-response-means",
+        "sinusoidal-steady-state",
+        "bode-magnitude",
+        "bode-phase",
+        "check-bode-plots",
+        "bode-plots-by-hand",
+        "lead-compensator-bode-sketch"
+      ]
+    },
+    {
+      "id": "root-locus",
+      "title": "Root Locus",
+      "lessons": [
+        "root-locus-intuition",
+        "root-locus-sketching-rules",
+        "root-locus-by-hand",
+        "check-root-locus",
+        "place-poles-for-overshoot"
+      ]
+    },
+    {
+      "id": "pid",
+      "title": "PID Design",
+      "lessons": [
+        "pid-explained",
+        "pid-tuning",
+        "check-pid",
+        "tune-pid-dc-motor"
+      ]
+    },
+    {
+      "id": "state-space",
+      "title": "State Space",
+      "lessons": [
+        "state-space-representation",
+        "controllability-observability",
+        "pole-placement-lqr",
+        "inverted-pendulum-project"
+      ]
+    }
+  ]
+}

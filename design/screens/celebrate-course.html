@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Course complete · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<style>
+  body { overflow-x: hidden; }
+  .take { min-height: 100vh; display: grid; grid-template-rows: 56px 1fr; }
+  .take-top { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 14px; }
+  .take-top .brand { margin: 0; }
+  .take-top .btn-icon { color: var(--ink-2); }
+
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 72px; align-items: center; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 48px 56px; }
+  .hero-map .map { display: block; }
+  .hero-text { margin-top: 8px; padding-left: 4px; }
+  .hero-text h1 { font-size: var(--t-48); line-height: 1.05; font-weight: 600; letter-spacing: -0.035em; }
+  .hero-text .ttl { margin-top: 10px; font-size: var(--t-22); font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+  .hero-text .meta { margin-top: 14px; font-size: var(--t-13); }
+
+  .side { display: grid; gap: 16px; }
+  /* reward */
+  .reward { padding: 18px 20px 20px; display: grid; grid-template-columns: 40px 1fr; gap: 4px 14px; }
+  .rw-ic { grid-row: span 2; width: 40px; height: 40px; border-radius: var(--r-md); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); display: grid; place-items: center; color: var(--ink); }
+  .rw-ic > * { grid-area: 1 / 1; }
+  .rw-ic .ic { width: 20px; height: 20px; }
+  .rw-ic .lock { opacity: 0; color: var(--ink-2); }
+  .rw-ic .shackle { transform-box: view-box; transform-origin: 10.5px 7px; }
+  .rw-k { font-size: var(--t-12); color: var(--ink-2); display: flex; justify-content: space-between; }
+  .rw-name { font-size: var(--t-18); font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; }
+  .rw-copy { grid-column: 2; display: grid; color: var(--ink-2); margin-top: 2px; }
+  .rw-copy > * { grid-area: 1 / 1; }
+  .rw-copy .locked { opacity: 0; }
+  .rw-act { grid-column: 2; margin-top: 12px; }
+  /* certificate */
+  .cert-stage { perspective: 1400px; }
+  .cert { position: relative; background: var(--surface-1); border: 1px solid var(--line-2); border-radius: var(--r-xl); box-shadow: var(--shadow-pop); padding: 18px 20px 0; transform-origin: 50% 100%; overflow: hidden; }
+  .cert-top { display: flex; align-items: center; justify-content: space-between; }
+  .cert-top .brand { margin: 0; padding: 0; height: auto; font-size: var(--t-13); }
+  .cert-top .brand-mark { width: 16px; height: 16px; }
+  .cert-top span { font-size: var(--t-12); color: var(--ink-3); }
+  .cert-art { margin: 10px -6px 4px; border-radius: var(--r-md); }
+  .cert-name { font-size: var(--t-28); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+  .cert-for { margin-top: 6px; color: var(--ink-2); text-wrap: pretty; }
+  .cert-for b { color: var(--ink); font-weight: 500; }
+  .cert-foot { display: grid; grid-template-columns: 1fr auto; margin: 16px -20px 0; padding: 12px 20px 14px; border-top: 1px solid var(--line); }
+  .cert-foot dt { font-size: var(--t-11); color: var(--ink-3); }
+  .cert-foot dd { font-size: var(--t-12); color: var(--ink); margin-top: 1px; }
+  .cert-foot div:last-child { text-align: right; }
+  .side-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+
+  .replay { position: fixed; bottom: 16px; right: 16px; z-index: 60; }
+  .replay .ic { color: var(--ink-3); }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+
+  /* map pieces the script annotates */
+  .hero-map .finish-fill { fill: var(--course-soft); stroke: none; }
+  .hero-map .ripple { fill: none; stroke: var(--course); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; }
+  .hero-map .control, .hero-map .dot, .hero-map .tick, .hero-map .start, .hero-map .numeral, .hero-map .finish-fill, .hero-map .ripple { transform-box: fill-box; transform-origin: center; }
+
+  /* ---------- sequence (only while .play is on <body>) ---------- */
+  @keyframes fadeIn { from { opacity: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.3); } }
+  @keyframes ctlIn { 0% { opacity: 0; transform: scale(0.5); } 55% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+  @keyframes dotPop { 0% { opacity: 0; transform: scale(0.2); } 50% { opacity: 1; transform: scale(1.35); } 100% { transform: scale(1); } }
+  @keyframes fill { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+  @keyframes ripple { 0% { opacity: 0; transform: scale(1); } 2% { opacity: 0.7; } 100% { opacity: 0; transform: scale(3.4); } }
+  @keyframes gone { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes lockOff { from { opacity: 1; transform: scale(1); filter: blur(0); } to { opacity: 0; transform: scale(0.8); filter: blur(3px); } }
+  @keyframes giftIn { from { opacity: 0; transform: scale(0.7); filter: blur(3px); } }
+  @keyframes shackle { 0% { transform: none; } 45% { transform: translateY(-2.6px); } 100% { transform: translateY(-2.6px) rotate(22deg); } }
+  @keyframes unblur { from { filter: blur(8px); opacity: 0.5; } to { filter: blur(0); opacity: 1; } }
+  @keyframes certIn {
+    0% { opacity: 0; transform: translateY(64px) rotateX(34deg) scale(0.94); }
+    45% { opacity: 1; }
+    72% { transform: translateY(-3px) rotateX(-2.5deg) scale(1); }
+    100% { transform: none; }
+  }
+
+  .play .hero-map .contours { animation: fadeIn 900ms var(--ease-out) both; }
+  .play .hero-map .start { animation: pop 420ms var(--ease-spring) 40ms both; }
+  .play .hero-map .draw { stroke-dasharray: 1; animation: draw var(--du) linear var(--dl) both; }
+  .play .hero-map .tick { animation: pop 240ms var(--ease-spring) var(--dl) both; }
+  .play .hero-map .control { animation: ctlIn 460ms var(--ease-out) var(--dl) both; }
+  .play .hero-map .dot { animation: dotPop 420ms var(--ease-out) var(--dl) both; }
+  .play .hero-map .numeral { animation: fadeIn 320ms var(--ease-out) var(--dl) both; }
+  .play .hero-map .finish { stroke-dasharray: 1; animation: draw 420ms var(--ease-in-out) var(--dl) both; }
+  .play .hero-map .finish-fill { animation: fill 560ms var(--ease-out) var(--dl) both; }
+  .play .hero-map .ripple { animation: ripple 1100ms var(--ease-out) var(--dl) both; }
+  .play .seq { animation: rise 640ms var(--ease-out) var(--dl) both; }
+  .play .rw-ic .lock { animation: lockOff 260ms var(--ease-out) 2860ms both; }
+  .play .rw-ic .shackle { animation: shackle 420ms var(--ease-spring) 2440ms both; }
+  .play .rw-ic .gift { animation: giftIn 380ms var(--ease-spring) 2940ms both; }
+  .play .rw-name { animation: unblur 700ms var(--ease-out) 2780ms both; }
+  .play .rw-copy .locked { animation: gone 220ms var(--ease-out) 2780ms both; }
+  .play .rw-copy .open { animation: rise 520ms var(--ease-out) 2900ms both; }
+  .play .rw-act { animation: rise 520ms var(--ease-out) 3060ms both; }
+  .play .cert { animation: certIn 1200ms cubic-bezier(0.22, 0.8, 0.26, 1) 3000ms both; }
+
+  @media (max-width: 1180px) { .stage { gap: 48px; padding: 0 32px 48px; } }
+
+  /* ---------- iPhone: one vertical sequence ---------- */
+  @media (max-width: 760px) {
+    .take { display: block; }
+    .take-top { height: 52px; position: sticky; top: 0; z-index: 5; padding: 0 6px 0 6px; background: color-mix(in oklab, var(--bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); }
+    .take-top .btn-icon { width: 40px; height: 40px; }
+    .stage { display: block; padding: 0 16px 40px; }
+    .hero-map { margin: 0 -6px; }
+    .hero-text { margin-top: 4px; padding: 0; }
+    .hero-text h1 { font-size: var(--t-36); }
+    .hero-text .ttl { font-size: var(--t-18); margin-top: 6px; }
+    .hero-text .meta { margin-top: 10px; gap: 4px 14px; }
+    .side { margin-top: 28px; gap: 14px; }
+    .reward { padding: 16px; }
+    .rw-act .btn { width: 100%; }
+    .rw-act { grid-column: 1 / -1; }
+    .cert { padding: 16px 16px 0; }
+    .cert-foot { margin: 14px -16px 0; padding: 12px 16px 14px; }
+    .cert-name { font-size: var(--t-22); }
+    .side-actions .btn { height: 46px; font-size: var(--t-14); }
+    .replay { top: 6px; bottom: auto; right: 50px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
+  @media (max-width: 760px) { .replay { display: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script>
+const { icon, byId, user, courseMap, brand } = CH;
+const c = byId["linear-algebra"];
+const lockSvg = `<svg class="ic lock" viewBox="0 0 16 16" aria-hidden="true"><path class="shackle" d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/><rect x="3" y="7" width="10" height="6.5" rx="1.5"/></svg>`;
+
+document.getElementById("app").innerHTML = `
+<div class="take">
+  <header class="take-top"><div class="brand">${brand}CourseHub</div><a class="btn btn-ghost btn-icon" href="home.html" aria-label="Close">${icon("x")}</a></header>
+  <main class="stage">
+    <section class="hero" aria-labelledby="done-t">
+      <div class="hero-map">${courseMap(c, { w: 640, h: 420, pad: 46, radius: 15 })}</div>
+      <div class="hero-text">
+        <h1 id="done-t" class="seq" style="--dl:1980ms">Course complete</h1>
+        <p class="ttl seq" style="--dl:2060ms">${c.title}</p>
+        <div class="meta seq" style="--dl:2140ms"><span>${icon("check")}<span class="num">${c.total}/${c.total}</span>&nbsp;lessons</span><span>${icon("flag")}<span class="num">${c.sections.length}</span>&nbsp;controls punched</span><span>${icon("today")}Finished ${c.completed}</span></div>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Reward and certificate">
+      <section class="panel reward seq" style="--dl:2240ms" aria-label="Reward">
+        <div class="rw-ic">${lockSvg}${icon("gift", "gift")}</div>
+        <div><div class="rw-k"><span>Your reward</span></div><div class="rw-name">${c.reward}</div></div>
+        <p class="rw-copy"><span class="locked">Unlocks at the finish.</span><span class="open">You set this reward on Aug 3. Go get it.</span></p>
+        <div class="rw-act"><button class="btn">${icon("check")}Mark as claimed</button></div>
+      </section>
+
+      <div class="cert-stage">
+        <article class="cert" aria-label="Certificate">
+          <div class="cert-top"><div class="brand">${brand}CourseHub</div><span>Certificate of completion</span></div>
+          <div class="cert-art">${courseMap(c, { w: 400, h: 132, pad: 22, radius: 9, numerals: false })}</div>
+          <h2 class="cert-name">${user.name}</h2>
+          <p class="cert-for">for completing <b>${c.title}</b>, <span class="num">${c.total}</span> lessons across <span class="num">${c.sections.length}</span> sections.</p>
+          <dl class="cert-foot"><div><dt>Completed</dt><dd>${c.completed}</dd></div><div><dt>Credential</dt><dd class="num">${c.credential}</dd></div></dl>
+        </article>
+      </div>
+
+      <div class="side-actions seq" style="--dl:3560ms">
+        <a class="btn btn-primary btn-lg" href="cert-engineered.html">${icon("cert")}View certificate</a>
+        <button class="btn btn-lg">${icon("share")}Share</button>
+      </div>
+    </aside>
+  </main>
+</div>
+<button class="btn btn-ghost btn-sm replay" id="replay">${icon("refresh", "ic-sm")}Replay</button>`;
+
+/* ---------- annotate the hero map: draw leg by leg into the finish ---------- */
+const svg = document.querySelector(".hero-map svg");
+const NS = "http://www.w3.org/2000/svg";
+const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const W = 640, H = 420, R = 15;
+svg.querySelector("g[clip-path]")?.classList.add("contours");
+const legs = [], ticks = []; let li = -1, prevLeg = false;
+for (const el of [...svg.children]) {
+  const isLeg = el.matches("path.leg");
+  if (isLeg) { if (!prevLeg) { li++; legs[li] = []; ticks[li] = []; } legs[li].push(el); }
+  else if (li >= 0 && el.matches("path.tick")) ticks[li].push(el);
+  prevLeg = isLeg;
+}
+// geometry along the whole course (gaps through controls count as distance)
+const segs = legs.map(l => { const [x1, y1, x2, y2] = l[0].getAttribute("d").match(/-?[\d.]+/g).map(Number); return { x1, y1, x2, y2, len: Math.hypot(x2 - x1, y2 - y1) }; });
+let S = 0;
+segs.forEach((g, i) => { if (i) { const p = segs[i - 1]; g.gapBefore = Math.hypot(g.x1 - p.x2, g.y1 - p.y2); S += g.gapBefore; } g.s0 = S; S += g.len; g.s1 = S; });
+const TOTAL = S + R + 4;
+// invert the --ease-in-out bezier so the whole run eases while each leg draws linearly
+const bez = (p1, p2) => u => 3 * (1 - u) * (1 - u) * u * p1 + 3 * (1 - u) * u * u * p2 + u * u * u;
+const bx = bez(0.65, 0.35), by = bez(0, 1);
+const xForY = y => { let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; by(m) < y ? lo = m : hi = m; } return bx((lo + hi) / 2); };
+const T0 = 120, TD = 1600, tAt = s => T0 + TD * xForY(Math.min(1, s / TOTAL));
+const ms = v => Math.round(v) + "ms";
+
+segs.forEach((g, i) => {
+  const path = legs[i][0], a = tAt(g.s0), b = tAt(g.s1);
+  if (path.classList.contains("final")) {
+    // the dashed final leg draws through a mask so its dashes stay intact
+    const id = "final-mask";
+    const m = mk("mask", { id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H });
+    const mp = mk("path", { d: path.getAttribute("d"), stroke: "#fff", "stroke-width": 8, fill: "none", pathLength: 1, class: "draw" });
+    mp.style.setProperty("--dl", ms(a)); mp.style.setProperty("--du", ms(Math.max(60, b - a)));
+    m.append(mp); svg.prepend(m); path.setAttribute("mask", `url(#${id})`);
+  } else {
+    path.setAttribute("pathLength", "1"); path.classList.add("draw");
+    path.style.setProperty("--dl", ms(a)); path.style.setProperty("--du", ms(Math.max(60, b - a)));
+  }
+  const n = ticks[i].length;
+  ticks[i].forEach((t, k) => t.style.setProperty("--dl", ms(tAt(g.s0 + g.len * (k + 1) / (n + 1)) - 40)));
+});
+const controls = [...svg.querySelectorAll("circle.control")], dots = [...svg.querySelectorAll("circle.dot")], nums = [...svg.querySelectorAll("text.numeral")];
+controls.forEach((ctl, i) => {
+  const next = segs[i + 1]; const t = tAt(segs[i].s1 + (next ? next.gapBefore / 2 : 0)) - 30;
+  ctl.style.setProperty("--dl", ms(t));
+  const cx = ctl.getAttribute("cx"), cy = ctl.getAttribute("cy");
+  dots.find(d => d.getAttribute("cx") === cx && d.getAttribute("cy") === cy)?.style.setProperty("--dl", ms(t + 90));
+  nums[i]?.style.setProperty("--dl", ms(t + 60));
+});
+// finish: rings draw, the centre fills, the dot lands, two ripples
+const fins = [...svg.querySelectorAll("circle.finish")];
+const fx = +fins[0].getAttribute("cx"), fy = +fins[0].getAttribute("cy");
+const TF = tAt(TOTAL);
+fins.forEach((f, k) => { f.setAttribute("pathLength", "1"); f.style.setProperty("--dl", ms(TF - 200 + k * 70)); });
+const fill = mk("circle", { class: "finish-fill", cx: fx, cy: fy, r: R - 3 }); fill.style.setProperty("--dl", ms(TF + 120));
+fins[0].before(fill);
+dots[dots.length - 1].style.setProperty("--dl", ms(TF + 180));
+[0, 180].forEach(d => { const r = mk("circle", { class: "ripple", cx: fx, cy: fy, r: R + 3 }); r.style.setProperty("--dl", ms(TF + 160 + d)); svg.append(r); });
+const finishEl = fins[1];
+// contours feather out instead of ending on the clip rectangle
+document.querySelectorAll(".hero-map svg, .cert-art svg").forEach((s, i) => {
+  const g = s.querySelector("g[clip-path]"); if (!g) return;
+  const [, , w, h] = s.getAttribute("viewBox").split(" ").map(Number);
+  const defs = s.querySelector("defs") || s.prepend(mk("defs", {})) || s.querySelector("defs");
+  const rg = mk("radialGradient", { id: "fade-g" + i, cx: "50%", cy: "50%", r: "50%" });
+  rg.append(mk("stop", { offset: "0.55", "stop-color": "#fff" }), mk("stop", { offset: "1", "stop-color": "#fff", "stop-opacity": "0" }));
+  const m = mk("mask", { id: "fade-m" + i, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: w, height: h });
+  m.append(mk("rect", { x: 0, y: 0, width: w, height: h, fill: `url(#fade-g${i})` }));
+  defs.append(rg, m);
+  const wrap = mk("g", { mask: `url(#fade-m${i})` }); g.before(wrap); wrap.append(g);
+});
+
+/* ---------- confetti: premium-feel canvas physics ---------- */
+function makeConfetti(canvas) {
+  const ctx = canvas.getContext("2d"); let parts = [], raf = 0, last = 0, dpr = 1;
+  const size = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+    if (canvas.width === w && canvas.height === h) return;
+    canvas.width = w; canvas.height = h; if (parts.length) frame(0); // resizing clears a canvas: repaint the held frame
+  };
+  size(); addEventListener("resize", size);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const hex = h => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map(x => x + x).join(""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const rgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+  function palette() {
+    const co = hex(css("--course")), ink = hex(css("--ink")), ink2 = hex(css("--ink-2")), ok = hex(css("--success")), Wh = [255, 255, 255], K = [0, 0, 0];
+    const bag = [];
+    [[co, 26], [mix(co, Wh, 0.28), 14], [mix(co, Wh, 0.55), 9], [mix(co, K, 0.22), 12], [ink, 14], [ink2, 9], [mix(ink, ink2, 0.5), 6], [ok, 7]]
+      .forEach(([col, n]) => { for (let i = 0; i < n; i++) bag.push([rgb(col), rgb(mix(col, K, 0.3))]); });
+    return bag;
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function burst(o) {
+    const bag = palette();
+    for (let i = 0; i < o.count; i++) {
+      const g = ((Math.random() + Math.random() + Math.random()) / 3) * 2 - 1;
+      const a = (o.angle + g * o.spread) * Math.PI / 180;
+      const sp = o.power * (0.28 + 0.72 * Math.pow(Math.random(), 0.65));
+      const strip = Math.random() < 0.3, tiny = Math.random() < 0.2;
+      let w = strip ? rnd(1.6, 2.8) : rnd(5, 10), h = strip ? rnd(9, 17) : rnd(3.5, 7.5);
+      if (tiny) { w *= 0.6; h *= 0.6; }
+      const [col, back] = bag[(Math.random() * bag.length) | 0];
+      parts.push({ x: o.x + rnd(-5, 5), y: o.y + rnd(-5, 5), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w, h, strip, col, back,
+        rot: rnd(0, 6.28), vr: rnd(-9, 9), tilt: rnd(0, 6.28), vt: rnd(7, 15) * (Math.random() < 0.5 ? -1 : 1),
+        wob: rnd(0, 6.28), vw: rnd(3, 6.5), wa: strip ? rnd(45, 85) : rnd(20, 50),
+        drag: (strip ? 0.0068 : 0.0046) * rnd(0.85, 1.2), term: strip ? rnd(130, 190) : rnd(170, 260),
+        age: -rnd(0, 0.08) - (o.delay || 0), life: rnd(o.life[0], o.life[1]), G: o.gravity || 1100 });
+    }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  }
+  function tick(now) {
+    const dt = Math.min(0.033, (now - last) / 1000); last = now;
+    frame(dt);
+    if (parts.length) raf = requestAnimationFrame(tick); else stop();
+  }
+  // advance the simulation by dt seconds and draw one frame
+  function frame(dt, drawIt = true) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    parts = parts.filter(p => p.age < p.life);
+    for (const p of parts) {
+      p.age += dt; if (p.age < 0) continue;
+      const v = Math.hypot(p.vx, p.vy), k = Math.min(0.5, p.drag * v * dt);
+      p.vx -= p.vx * k; p.vy -= p.vy * k; p.vy += p.G * dt;
+      if (p.vy > p.term) p.vy += (p.term - p.vy) * Math.min(1, 5 * dt);
+      p.wob += p.vw * dt;
+      const falling = Math.max(0, Math.min(1, p.vy / p.term));
+      p.x += (p.vx + Math.sin(p.wob) * p.wa * falling) * dt; p.y += p.vy * dt;
+      p.vr *= Math.exp(-0.5 * dt); p.rot += (p.vr + (p.strip ? Math.cos(p.wob) * 2.2 * falling : 0)) * dt; p.tilt += p.vt * dt;
+      const a = Math.min(1, p.age / 0.05, (p.life - p.age) / 0.4); if (a <= 0 || !drawIt) continue;
+      const sy = Math.cos(p.tilt);
+      ctx.globalAlpha = a; ctx.fillStyle = sy >= 0 ? p.col : p.back;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.abs(sy) < 0.06 ? 0.06 : sy);
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+  }
+  function seek(t) { cancelAnimationFrame(raf); raf = 0; const n = Math.round(t * 60); for (let i = 0; i < n; i++) frame(1 / 60, i === n - 1); }
+  function stop() { cancelAnimationFrame(raf); raf = 0; parts = []; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  return { burst, stop, seek };
+}
+
+/* ---------- sequence ---------- */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const confetti = makeConfetti(document.getElementById("confetti"));
+const BURST = Math.round(TF + 160);
+let timers = [];
+function fire() {
+  const r = finishEl.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, m = innerWidth <= 760;
+  confetti.burst({ x, y, count: m ? 150 : 190, power: m ? 1250 : 1550, angle: -90, spread: m ? 58 : 72, life: [2.1, 2.7] });
+  confetti.burst({ x, y, count: m ? 40 : 60, power: m ? 800 : 950, angle: -90, spread: 88, life: [1.8, 2.4], delay: 0.14 });
+}
+function play() {
+  timers.forEach(clearTimeout); timers = []; confetti.stop();
+  document.body.classList.remove("play"); void document.body.offsetWidth;
+  if (reduce) return; // instant, fully settled final state
+  document.body.classList.add("play");
+  timers.push(setTimeout(fire, BURST));
+  // settle: drop the sequence classes so the resting styles are the final frame
+  timers.push(setTimeout(() => { document.body.classList.remove("play"); confetti.stop(); }, 4900));
+}
+document.getElementById("replay").addEventListener("click", play);
+// review aid: ?at=2400 freezes the sequence at that millisecond
+const AT = +new URLSearchParams(location.search).get("at");
+function start() {
+  play();
+  if (!AT || reduce) return;
+  timers.forEach(clearTimeout); timers = [];
+  document.getAnimations().forEach(a => { a.pause(); a.currentTime = AT; });
+  if (AT > BURST) { fire(); confetti.seek((AT - BURST) / 1000); }
+}
+if (document.readyState === "complete") start(); else addEventListener("load", start);
+</script>
+</body>
+</html>

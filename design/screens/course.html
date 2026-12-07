@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control Systems · CourseHub</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../app.css">
+<script src="../ch.js"></script>
+<style>
+  /* ---------- header ---------- */
+  .c-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 24px; }
+  .c-head h1 { font-size: var(--t-28); line-height: 1.15; font-weight: 600; letter-spacing: -0.028em; }
+  .c-head .sub { margin-top: 6px; color: var(--ink-2); font-size: var(--t-14); max-width: 560px; }
+  .c-head .meta { margin-top: 14px; }
+  .c-head .meta .num { color: var(--ink); }
+  .c-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .crumbs .sep { color: var(--line-3); }
+  .crumbs .here { color: var(--ink-2); }
+
+  /* ---------- hero: map + finish ---------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: stretch; }
+  .map-panel .panel-head .l { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  .map-panel .panel-head .l span { color: var(--ink-2); white-space: nowrap; }
+  .legend { display: flex; align-items: center; gap: 16px; color: var(--ink-3); font-size: var(--t-12); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .ic { width: 14px; height: 14px; }
+  .legend .dotfill { fill: currentColor; stroke: none; }
+  .map-body { padding: 18px 20px 14px; }
+
+  .finish { display: flex; flex-direction: column; }
+  .finish .panel-head .l { display: flex; align-items: center; gap: 9px; }
+  .finish .panel-head .l .ic { color: var(--ink-3); }
+  .finish .panel-head > span { color: var(--ink-2); font-size: var(--t-12); }
+  .finish .panel-head > span .num { color: var(--ink); }
+  .fin-body { flex: 1; display: grid; grid-template-rows: auto 1fr; }
+  .reward-blk { position: relative; padding: 18px 20px 20px; border-bottom: 1px solid var(--line); }
+  .k-label { display: flex; align-items: center; gap: 7px; color: var(--ink-2); font-size: var(--t-12); font-weight: 500; }
+  .k-label .ic { color: var(--ink-3); width: 14px; height: 14px; }
+  .reward-blk b { display: block; margin-top: 8px; font-size: var(--t-16); font-weight: 600; letter-spacing: -0.012em; padding-right: 36px; }
+  .reward-blk p { margin-top: 4px; color: var(--ink-2); font-size: var(--t-12); line-height: 1.5; }
+  .reward-blk .btn-icon { position: absolute; top: 12px; right: 12px; color: var(--ink-3); }
+  .reward-blk .btn-icon:hover { color: var(--ink); }
+
+  .cert-blk { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .cert-wrap { position: relative; }
+  .cert {
+    aspect-ratio: 1.414; border-radius: var(--r-sm); background: var(--surface-1);
+    box-shadow: inset 0 0 0 1px var(--line-2); padding: 7%; display: flex; flex-direction: column;
+    opacity: 0.42; filter: grayscale(1); user-select: none;
+  }
+  .cert-in { flex: 1; display: flex; flex-direction: column; box-shadow: inset 0 0 0 1px var(--line); border-radius: 2px; padding: 9px 11px; }
+  .cert-top { display: flex; align-items: center; justify-content: space-between; font-size: 7.5px; color: var(--ink-3); }
+  .cert-top .brand-mark { width: 10px; height: 10px; color: var(--ink-3); }
+  .cert h4 { margin-top: 9px; font-size: 14px; font-weight: 600; letter-spacing: -0.02em; }
+  .cert .who { font-size: 8.5px; color: var(--ink-2); margin-top: 1px; }
+  .cert .mini { margin: auto 0 0; }
+  .cert .mini .map { max-height: 48px; }
+  .cert-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; font: 500 7px var(--font-mono); color: var(--ink-3); }
+  .cert-foot i { display: block; width: 46px; height: 1px; background: var(--line-3); margin-bottom: 3px; }
+  .lock {
+    position: absolute; inset: 0; margin: auto; width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--ink-2);
+    background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-card);
+  }
+  .cert-cap { display: flex; align-items: center; gap: 7px; color: var(--ink-2); font-size: var(--t-12); }
+  .cert-cap .num { color: var(--ink); }
+
+  /* ---------- syllabus ---------- */
+  .syl { margin-top: 36px; }
+  .syl-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; padding: 0 2px; }
+  .syl-h h2 { font-size: var(--t-16); font-weight: 600; letter-spacing: -0.012em; }
+  .syl-h span { color: var(--ink-2); font-size: var(--t-12); }
+  .syl-list { overflow: hidden; }
+
+  .sec + .sec { border-top: 1px solid var(--line); }
+  .sec-row {
+    width: 100%; display: grid; grid-template-columns: 16px 32px minmax(0, 1fr) 64px 112px; align-items: center; gap: 12px;
+    min-height: 56px; padding: 0 16px; text-align: left; transition: background var(--d-fast) var(--ease-out);
+  }
+  .sec-row:hover { background: color-mix(in oklab, var(--surface-2) 60%, transparent); }
+  .sec-row .chev { color: var(--ink-3); width: 14px; height: 14px; transition: transform var(--d-base) var(--ease-out); transform: rotate(-90deg); }
+  .sec[data-open="true"] .sec-row .chev { transform: none; }
+  .sec-row .ctl { font-size: 19px; color: var(--ink-3); text-align: center; line-height: 1; }
+  .sec-row .tt { display: block; font-size: var(--t-14); font-weight: 500; color: var(--ink); }
+  .sec-row .st { display: block; font-size: var(--t-12); color: var(--ink-2); margin-top: 1px; }
+  .sec-row .cnt { text-align: right; color: var(--ink-2); }
+  .sec-row .status { color: var(--ink-2); display: inline-flex; align-items: center; gap: 7px; }
+  .sec.is-done .sec-row .ctl { color: var(--ink-2); }
+  .sec.is-current .sec-row { background: color-mix(in oklab, var(--course) 7%, transparent); }
+  .sec.is-current .sec-row .ctl, .sec.is-current .sec-row .status { color: var(--course); }
+  .sec.is-current .sec-row .cnt { color: var(--ink); }
+  .sec.is-ahead .sec-row .status { color: var(--ink-3); }
+  .sec.is-finish .sec-row { cursor: default; }
+  .sec.is-finish .sec-row:hover { background: none; }
+  .sec.is-finish .sec-row .tt { color: var(--ink-2); }
+  .sec.is-finish .sec-row .status .ic { color: var(--ink-3); }
+
+  .ls-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--d-slow) var(--ease-out); }
+  .sec[data-open="true"] .ls-wrap { grid-template-rows: 1fr; }
+  .ls-wrap > ol { overflow: hidden; min-height: 0; }
+  .ls {
+    display: grid; grid-template-columns: 16px 32px 30px minmax(0, 1fr) 104px 248px 112px; align-items: center; gap: 12px;
+    min-height: 44px; padding: 0 16px; border-top: 1px solid var(--line); transition: background var(--d-fast) var(--ease-out);
+  }
+  .ls:hover { background: color-mix(in oklab, var(--surface-2) 60%, transparent); }
+  .ls .n { color: var(--ink-3); font-size: var(--t-12); }
+  .ls .ttl { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); }
+  .ls .ttl > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ls .ttl .ic { color: var(--ink-3); }
+  .ls .ty { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-2); }
+  .ls .ty .ic { color: var(--ink-3); }
+  .ls .src { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ls .state { display: flex; justify-content: flex-start; color: var(--ink-3); }
+  .ls .m-sub { display: none; }
+  .ls.is-done .ttl { color: var(--ink-2); }
+  .ls.is-current { background: color-mix(in oklab, var(--course) 5%, transparent); }
+  .ls.is-current .ttl { font-weight: 500; }
+  .ls.is-current .n { color: var(--course); }
+  .ls .chip { height: 22px; }
+
+  /* the leg: the course line runs down through each section's lessons */
+  .leg { position: relative; align-self: stretch; }
+  .leg::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; margin-left: -0.75px; background: var(--course); }
+  .leg::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 1.5px; margin: -0.75px 0 0 -4.5px; background: var(--course); }
+  .ls.is-ahead .leg::before, .ls.is-ahead .leg::after { background: var(--course-faint); }
+  .ls.is-current .leg::before { background: linear-gradient(var(--course) 50%, var(--course-faint) 50%); }
+  .ls.is-current .leg::after {
+    width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%;
+    background: radial-gradient(circle, var(--course) 0 2.1px, var(--surface-1) 2.6px);
+    box-shadow: inset 0 0 0 1.5px var(--course), 0 0 0 3px color-mix(in oklab, var(--course) 6%, var(--surface-1));
+  }
+  .ls:first-child .leg::before { top: 6px; }
+
+  .show-m.map-m { display: none; }
+
+  @media (max-width: 1240px) {
+    .hero { grid-template-columns: 1fr; }
+    .fin-body { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
+    .reward-blk { border-bottom: 0; border-right: 1px solid var(--line); }
+    .cert-wrap { max-width: 300px; }
+    .legend span:nth-child(2) { display: none; }
+  }
+  @media (max-width: 1100px) {
+    .ls { grid-template-columns: 16px 32px 30px minmax(0, 1fr) 104px 112px; }
+    .ls .src { display: none; }
+  }
+
+  /* ---------- iPhone ---------- */
+  @media (max-width: 760px) {
+    .m-head .back { margin-left: -10px; padding: 0 10px 0 6px; gap: 2px; color: var(--ink); }
+    .m-head .back .ic { width: 20px; height: 20px; color: var(--ink-2); }
+    .m-head .btn-icon { width: 40px; margin-right: -8px; color: var(--ink-2); }
+    .crumbs { display: none; }
+    .c-head { display: block; margin: 6px 0 20px; }
+    .c-head h1 { font-size: var(--t-28); }
+    .c-head .sub { font-size: var(--t-14); }
+    .c-head .meta { gap: 6px 16px; }
+    .c-actions { margin-top: 18px; }
+    .c-actions .btn-primary { flex: 1; }
+    .c-actions .btn-ghost { display: none; }
+    .map-panel .panel-head { padding: 0 16px; }
+    .map-panel .panel-head .l span.leg-of { display: none; }
+    .legend { gap: 12px; }
+    .legend span:nth-child(2) { display: inline-flex; }
+    .legend span:nth-child(1) { display: none; }
+    .map-body { padding: 10px 2px 6px; }
+    .map-d { display: none; }
+    .show-m.map-m { display: block; }
+    .fin-body { grid-template-columns: 1fr; }
+    .reward-blk { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; }
+    .reward-blk .btn-icon { top: 8px; right: 6px; width: 40px; height: 40px; }
+    .cert-blk { padding: 16px; flex-direction: row; align-items: center; gap: 16px; }
+    .cert-wrap { width: 150px; flex: none; }
+    .cert-in { padding: 5px 6px; }
+    .cert h4 { font-size: 9px; margin-top: 5px; }
+    .cert .who { font-size: 6px; }
+    .cert-top { font-size: 5px; }
+    .cert-top .brand-mark { width: 7px; height: 7px; }
+    .cert .mini .map { max-height: 26px; }
+    .cert-foot { font-size: 5px; }
+    .cert-foot i { width: 26px; }
+    .lock { width: 30px; height: 30px; }
+    .cert-cap { flex-direction: column; align-items: flex-start; gap: 2px; font-size: var(--t-13); }
+    .cert-cap b { color: var(--ink); font-weight: 500; }
+    .cert-cap .ic { display: none; }
+
+    .syl { margin-top: 28px; }
+    .syl-h { margin-bottom: 10px; }
+    .sec-row { grid-template-columns: 28px minmax(0, 1fr) auto 14px; gap: 10px; min-height: 60px; padding: 0 14px 0 10px; }
+    .sec-row .chev { order: 4; }
+    .sec-row .status { display: none; }
+    .sec-row .st .stat-m { display: inline; }
+    .ls { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; min-height: 56px; padding: 8px 14px 8px 10px; }
+    .ls > .sp, .ls .n, .ls .ty, .ls .src { display: none; }
+    .ls .leg { margin: -8px 0; }
+    .ls .ttl { white-space: normal; }
+    .ls .ttl > span { white-space: normal; }
+    .ls .body { min-width: 0; }
+    .ls .m-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--ink-2); font-size: var(--t-12); }
+    .ls .m-sub .ic { width: 13px; height: 13px; color: var(--ink-3); }
+    .ls .m-sub .num { color: var(--ink-3); }
+    .ls .state { justify-content: flex-end; }
+  }
+  @media (min-width: 761px) { .sec-row .st .stat-m { display: none; } .ls .body { display: contents; } }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const { icon, byId, user, courseMap, nav, tabbar, typeIcon, typeLabel, brand } = CH;
+const c = byId["control-systems"], n = c.next, cur = c.currentSection;
+const toGo = c.total - c.done;
+const why = "The board I’ll write the pendulum firmware on. Earned, not bought.";
+const NOTES = { 21: true };
+const OPEN = new Set([3, 4]);
+
+const g = {
+  start: `<svg class="ic" viewBox="0 0 16 16"><path d="M8 3 13.2 12H2.8z"/></svg>`,
+  control: `<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/></svg>`,
+  punched: `<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><circle class="dotfill" cx="8" cy="8" r="1.8"/></svg>`,
+  finish: `<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3.25"/></svg>`,
+};
+const statusOf = s => s.state === "done" ? '<span class="punch"><i></i>Punched</span>' : s.state === "current" ? "On this leg" : "Ahead";
+const range = s => `Lessons <span class="num">${s.first}–${s.first + s.count - 1}</span>`;
+
+function lessonRow(l) {
+  const st = l.n <= c.done ? "done" : l.n === n.n ? "current" : "ahead";
+  const note = NOTES[l.n] ? `<span role="img" aria-label="Has a personal note" title="Personal note">${icon("note", "ic-sm")}</span>` : "";
+  const state = st === "done" ? `<span aria-label="Done">${icon("check")}</span>` : st === "current" ? '<span class="chip chip-course">Up next</span>' : "";
+  return `<li><a class="ls is-${st}" href="${st === "current" ? "lesson-video.html" : "#"}">
+    <span class="sp"></span><span class="leg" aria-hidden="true"></span>
+    <span class="n num">${l.n}</span>
+    <span class="body"><span class="ttl"><span>${l.title}</span>${note}</span>
+      <span class="m-sub">${icon(typeIcon[l.type])}${typeLabel[l.type]} · ${l.source}</span></span>
+    <span class="ty">${icon(typeIcon[l.type])}${typeLabel[l.type]}</span>
+    <span class="src">${l.source}</span>
+    <span class="state">${state}</span>
+  </a></li>`;
+}
+
+function sectionBlock(s) {
+  const lessons = c.flat.filter(f => f.section === s.index);
+  const open = OPEN.has(s.index);
+  const statM = s.state === "done" ? "Punched · " : s.state === "current" ? '<span style="color:var(--course)">On this leg</span> · ' : "";
+  return `<div class="sec is-${s.state}" data-open="${open}">
+    <button class="sec-row" aria-expanded="${open}">
+      ${icon("down", "chev")}
+      <span class="ctl">${s.index + 1}</span>
+      <span><span class="tt">${s.title}</span><span class="st"><span class="stat-m">${statM}</span>${range(s)}</span></span>
+      <span class="cnt num">${s.doneCount}/${s.count}</span>
+      <span class="status">${statusOf(s)}</span>
+    </button>
+    <div class="ls-wrap"><ol aria-label="Section ${s.index + 1} lessons">${lessons.map(lessonRow).join("")}</ol></div>
+  </div>`;
+}
+
+const cert = `<div class="cert-wrap" aria-label="Certificate preview, locked">
+  <div class="cert" aria-hidden="true"><div class="cert-in">
+    <div class="cert-top"><span style="display:inline-flex;align-items:center;gap:4px">${brand}CourseHub</span><span>Certificate of completion</span></div>
+    <h4>${c.title}</h4><div class="who">${user.name}</div>
+    <div class="mini">${courseMap(c, { w: 240, h: 70, pad: 10, radius: 4.5, numerals: false, ticks: false, terrain: false, complete: true })}</div>
+    <div class="cert-foot"><span><i></i>Finished</span><span>CH-CS-····-····</span></div>
+  </div></div>
+  <span class="lock">${icon("lock")}</span>
+</div>`;
+
+document.getElementById("app").innerHTML = `
+${nav("control-systems")}
+<header class="m-head">
+  <a class="btn btn-ghost back" href="library.html">${icon("left")}Library</a>
+  <a class="btn btn-ghost btn-icon" href="edit.html" aria-label="Edit course">${icon("edit")}</a>
+</header>
+<main class="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="library.html">Library</a><span class="sep">/</span><span class="here">${c.title}</span></nav>
+  <header class="c-head">
+    <div>
+      <h1>${c.title}</h1>
+      <p class="sub">${c.subtitle}</p>
+      <div class="meta"><span>${icon("library")}<span><span class="num">${c.done}</span> of <span class="num">${c.total}</span> lessons</span></span><span>${icon("today")}Started ${c.started}</span></div>
+    </div>
+    <div class="c-actions">
+      <a class="btn btn-ghost btn-lg" href="edit.html">${icon("edit")}Edit</a>
+      <a class="btn btn-primary btn-lg" href="lesson-video.html">${icon("play")}<span>Resume lesson <span class="num">${n.n}</span></span></a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <section class="panel map-panel" aria-label="Course map">
+      <header class="panel-head">
+        <div class="l"><h3>Course map</h3><span class="leg-of">Leg <span class="num">${cur.index + 1}</span> of <span class="num">${c.sec.length}</span> · ${cur.title}</span></div>
+        <div class="legend" aria-hidden="true"><span>${g.start}Start</span><span>${g.punched}Punched</span><span>${g.control}Control</span><span>${g.finish}Finish</span></div>
+      </header>
+      <div class="map-body">
+        <div class="map-d">${courseMap(c, { w: 760, h: 400, radius: 15, hereLabel: "L" + n.n })}</div>
+        <div class="show-m map-m">${courseMap(c, { w: 360, h: 260, hereLabel: "L" + n.n })}</div>
+      </div>
+    </section>
+
+    <section class="panel finish" aria-label="Finish">
+      <header class="panel-head"><div class="l">${g.finish}<h3>Finish</h3></div><span><span class="num">${toGo}</span> lessons to go</span></header>
+      <div class="fin-body">
+        <div class="reward-blk">
+          <span class="k-label">${icon("gift")}Reward</span>
+          <b>${c.reward}</b>
+          <p>${why}</p>
+          <a class="btn btn-ghost btn-icon btn-sm" href="edit.html" aria-label="Edit reward">${icon("edit")}</a>
+        </div>
+        <div class="cert-blk">
+          <span class="k-label hide-m">${icon("cert")}Certificate</span>
+          ${cert}
+          <p class="cert-cap"><b class="show-m">Certificate</b>${icon("lock", "ic-sm")}<span>Unlocks at the finish · <span class="num">${toGo}</span> lessons to go</span></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="syl" aria-label="Syllabus">
+    <div class="syl-h"><h2>Syllabus</h2><span><span class="num">${c.sec.length}</span> sections · <span class="num">${c.total}</span> lessons</span></div>
+    <div class="panel syl-list">
+      ${c.sec.map(sectionBlock).join("")}
+      <div class="sec is-finish"><div class="sec-row">
+        <span class="chev"></span><span class="ctl">F</span>
+        <span><span class="tt">Finish</span><span class="st">${c.reward} and certificate</span></span>
+        <span class="cnt num">${toGo}&nbsp;to&nbsp;go</span>
+        <span class="status">${icon("lock", "ic-sm")}Locked</span>
+      </div></div>
+    </div>
+  </section>
+</main>
+${tabbar("library")}`;
+
+// expand / collapse sections
+document.querySelectorAll(".sec-row[aria-expanded]").forEach(b => b.addEventListener("click", () => {
+  const sec = b.closest(".sec"), open = sec.dataset.open !== "true";
+  sec.dataset.open = open; b.setAttribute("aria-expanded", open);
+}));
+
+// the one authored moment: the course line is drawn from the start triangle to where you are
+(function drawCourse() {
+  const still = new URLSearchParams(location.search).has("still");
+  if (still || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".map-body .map").forEach(svg => {
+    if (!svg.getClientRects().length) return;
+    const legs = [...svg.querySelectorAll(".leg")];
+    const lens = legs.map(p => p.getTotalLength());
+    const total = lens.reduce((a, b) => a + b, 0), T = 1400;
+    let t0 = 120, legEnd = 0, hereAt = 120 + T * 0.6;
+    const ease = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim() || "ease-out";
+    [...svg.children].forEach(el => {
+      const i = legs.indexOf(el);
+      if (i >= 0) {
+        const d = (lens[i] / total) * T, L = lens[i];
+        if (!el.classList.contains("final")) {
+          el.style.strokeDasharray = `${L} ${L}`;
+          el.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: d, delay: t0, easing: "linear", fill: "both" })
+            .finished.then(() => { el.style.strokeDasharray = ""; });
+        } else {
+          el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: t0, fill: "both" });
+        }
+        t0 += d; legEnd = t0; return;
+      }
+      if (el.matches(".here")) hereAt = legEnd;
+      if (el.matches(".tick, .here, .here-ring, .label")) {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: legEnd - 60, easing: ease, fill: "both" });
+      }
+    });
+    svg.querySelectorAll(".halo").forEach(h => h.animate([{ opacity: 0, transform: "scale(.7)" }, { opacity: 1, transform: "none" }],
+      { duration: 360, delay: hereAt, easing: getComputedStyle(document.documentElement).getPropertyValue("--ease-spring").trim(), fill: "both" }));
+    svg.querySelectorAll(".halo").forEach(h => { h.style.transformBox = "fill-box"; h.style.transformOrigin = "center"; });
+  });
+})();
+</script>
+</body>
+</html>
