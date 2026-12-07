@@ -18,7 +18,11 @@
   border-radius: var(--r-sm); color: var(--ink); font-weight: 600; font-size: var(--t-14); letter-spacing: -0.01em;
   transition: background var(--d-fast) var(--ease-out);
 }
-.lo-back .ic { color: var(--ink-3); transition: transform var(--d-base) var(--ease-out); }
+/* One line always: a long course name is cut with an ellipsis (the full name is in the tooltip) rather than wrapping the header taller. */
+.lo-back { min-width: 0; }
+.lo-back > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lo-head .lo-count, .lo-head .btn { flex: none; }
+.lo-back .ic { flex: none; color: var(--ink-3); transition: transform var(--d-base) var(--ease-out); }
 .lo-back:hover { background: var(--surface-2); }
 .lo-back:hover .ic { transform: translateX(-2px); }
 .lo-head .lo-count { margin-left: auto; padding-right: 8px; color: var(--ink-3); font-size: var(--t-12); }

@@ -23,7 +23,7 @@ export function Outline({ view, current, reward, onClose }: { view: CourseView; 
     <aside className="lo" id="lesson-outline" aria-label="Course outline">
       <span className="lo-grab" aria-hidden="true" />
       <div className="lo-head">
-        <Link className="lo-back" href={`/courses/${meta.id}`}><Icon name="left" />{meta.title}</Link>
+        <Link className="lo-back" href={`/courses/${meta.id}`} title={`Back to ${meta.title}`}><Icon name="left" /><span>{meta.title}</span></Link>
         <span className="lo-count num">{view.done}/{view.total}</span>
         <OutlineToggle className="ol-hide" />
         <button className="btn btn-ghost btn-icon lo-close" onClick={onClose} aria-label="Close outline"><Icon name="x" /></button>
