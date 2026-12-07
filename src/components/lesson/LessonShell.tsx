@@ -11,6 +11,8 @@ import { deriveCourse } from "@/lib/domain/derive";
 import { blocker } from "@/lib/domain/rule";
 import { courseStore, useApp, useCourseView, useHydrated, useNotes } from "@/lib/store/hooks";
 import { Outline } from "./Outline";
+import { OutlineToggle } from "./OutlineToggle";
+import { toggleOutline } from "./outlinePref";
 import { NotesPanel } from "./NotesPanel";
 import { LessonActions } from "./LessonActions";
 import { Tutor } from "./Tutor";
@@ -63,7 +65,7 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
     celebrate(events);
   }, [done, current.n, sec, complete, uncomplete, meta, courseId, lessonId]);
 
-  // Keyboard: ⌘↵ mark complete, ] next, [ previous, Esc closes sheets.
+  // Keyboard: ⌘↵ mark complete, ] next, [ previous, \ hide or show the outline, Esc closes sheets.
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
@@ -72,6 +74,7 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
       }
       if (e.key === "Escape") { setSheet(null); setTutorOpen(false); return; }
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
+      if (e.key === "\\" && desktop()) { e.preventDefault(); toggleOutline(); return; }
       if (e.key === "]" && next) router.push(href(next.id));
       if (e.key === "[" && prev) router.push(href(prev.id));
     };
@@ -103,6 +106,7 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
       <Outline view={view} current={current} reward={reward} onClose={() => setSheet(null)} />
       <div className="lm">
         <header className="lbar">
+          <OutlineToggle className="ol-show" />
           <Link className="btn btn-ghost btn-icon show-m" href={`/courses/${courseId}`} aria-label={`Back to ${meta.title}`}><Icon name="left" /></Link>
           <span className="lbar-pos">Lesson {N(current.n)} of {N(view.total)}<span className="sep">·</span>Section {N(sec.index + 1)}</span>
           <span className="lbar-nav">{navBtn(prev, "left")}{navBtn(next, "right")}</span>

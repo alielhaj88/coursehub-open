@@ -24,6 +24,13 @@
 .lo-head .lo-count { margin-left: auto; padding-right: 8px; color: var(--ink-3); font-size: var(--t-12); }
 .lo-close { display: none; }
 
+/* Hide / show the outline (desktop). The button sits at the right of the outline's header while it is open,
+   and moves to the start of the top bar while it is hidden, so it is always in the same corner. */
+.ol-toggle { width: 28px; height: 28px; flex: none; color: var(--ink-3); }
+.ol-toggle:hover { color: var(--ink); }
+.lo-head .ol-hide { margin-right: -2px; }
+.lbar .ol-show { display: none; margin-left: -6px; margin-right: 2px; }
+
 .strip { margin: 8px 8px 0; }
 .strip svg { width: 100%; height: auto; overflow: visible; }
 .strip .label { font: 500 10px var(--font-mono); fill: var(--course); }
@@ -136,6 +143,15 @@
 .pager .nx { text-align: right; }
 .pager .nx small, .pager .nx b { justify-content: flex-end; }
 
+/* ---------- outline hidden (desktop): the lesson gets the full width ---------- */
+@media (min-width: 761px) {
+  :root[data-outline="hidden"] .lx,
+  :root[data-outline="hidden"] .lx.notes-open { grid-template-columns: minmax(0, 1fr) 320px; }
+  :root[data-outline="hidden"] .lx:not(.notes-open) { grid-template-columns: minmax(0, 1fr); }
+  :root[data-outline="hidden"] .lo { display: none; }
+  :root[data-outline="hidden"] .lbar .ol-show { display: inline-flex; }
+}
+
 /* ---------- notes (right) ---------- */
 .ln { display: none; }
 .lx.notes-open .ln {
@@ -182,6 +198,7 @@
 /* ---------- intermediate widths: notes overlay instead of a column ---------- */
 @media (min-width: 761px) and (max-width: 1180px) {
   .lx.notes-open { grid-template-columns: 280px minmax(0, 1fr); }
+  :root[data-outline="hidden"] .lx.notes-open { grid-template-columns: minmax(0, 1fr); }
   .lx.notes-open .ln { position: fixed; right: 0; top: 0; bottom: 0; width: 340px; z-index: 20; box-shadow: var(--shadow-pop); background: var(--surface-1); }
   .lc { padding: 28px 32px 96px; }
 }
@@ -227,6 +244,7 @@
   .strip svg { max-width: 300px; }
   .strip-cap { margin-top: 0; }
   .lo-close { display: inline-flex; margin-left: 4px; }
+  .ol-toggle, .lbar .ol-show { display: none !important; }
   .lo-head .lo-count { padding-right: 0; }
   .lo-sec, .lo-l { min-height: 44px; }
   .lo-l { padding-top: 12px; padding-bottom: 12px; }

@@ -26,6 +26,7 @@ const P = {
   bot: '<rect x="3.25" y="5" width="9.5" height="7.5" rx="2.5"/><path d="M8 5V3.25M1.75 7.75v2M14.25 7.75v2"/><circle cx="8" cy="2.4" r=".7" fill="currentColor" stroke="none"/><circle cx="6" cy="8.75" r=".85" fill="currentColor" stroke="none"/><circle cx="10" cy="8.75" r=".85" fill="currentColor" stroke="none"/>',
   send: '<path d="M8 13V3.25M4 7.25l4-4 4 4"/>',
   stop: '<rect x="4.5" y="4.5" width="7" height="7" rx="1.5" fill="currentColor" stroke="none"/>',
+  sidebar: '<rect x="2.25" y="2.75" width="11.5" height="10.5" rx="2.25"/><path d="M6.25 2.75v10.5"/>',
   note: '<path d="M3.5 2.5h6l3 3v8h-9zM9.5 2.5v3h3M5.5 8.5h5M5.5 11h3.5"/>',
   edit: '<path d="M10 3.5 12.5 6M3 13l.6-2.9L10.9 2.8a1 1 0 0 1 1.4 0l.9.9a1 1 0 0 1 0 1.4L5.9 12.4z"/>',
   sun: '<circle cx="8" cy="8" r="2.75"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1 1M11.4 11.4l1 1M3.6 12.4l1-1M11.4 4.6l1-1"/>',
