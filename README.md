@@ -1,6 +1,6 @@
 # CourseHub
 
-CourseHub is an open source course app you can run for yourself, where you design your own course with your AI then import the course into the app to work through it. See it running at [trycoursehub.vercel.app](https://trycoursehub.vercel.app) by trying our demo course. You follow a course lesson by lesson along a map, finish exercises, earn a certificate and claim a reward you set for yourself. It is a PWA, so it installs on a Mac and an iPhone.
+CourseHub is an open source course app you can run for yourself, where you design your own course with your own AI LLM then import the course into the app to work through it. See it running at [trycoursehub.vercel.app](https://trycoursehub.vercel.app) by trying our demo course. You follow a course lesson by lesson along a map, finish exercises, earn a certificate and claim a reward you set for yourself. It is a PWA, so it installs on a Mac and an iPhone.
 
 Progress is saved on the device first and works offline. If you sign in, it syncs to Supabase and across devices. If you never sign in, everything stays on that device.
 
