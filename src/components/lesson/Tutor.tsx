@@ -151,12 +151,25 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier }: Pro
   const [error, setError] = useState<string | null>(null);
   const [md, setMd] = useState<Render | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const panel = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const pinned = useRef(true);
   const inset = useKeyboardInset(open);
 
   useEffect(() => () => abort.current?.abort(), []);
+
+  // A click or touch anywhere outside the chat (and its button, which toggles it) closes it.
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => {
+      const t = e.target;
+      if (t instanceof Node && (panel.current?.contains(t) || fab.current?.contains(t))) return;
+      onClose();
+    };
+    document.addEventListener("pointerdown", down);
+    return () => document.removeEventListener("pointerdown", down);
+  }, [open, onClose, fab]);
   useEffect(() => { if (open && !md) loadRenderer().then(setMd, () => {}); }, [open, md]);
 
   // Focus the question box on open (desktop only: on a phone it would throw the keyboard up at once).
@@ -245,7 +258,7 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier }: Pro
   const style = inset ? ({ "--tutor-vh": `${inset.h}px`, "--tutor-kb": `${inset.kb}px` } as CSSProperties) : undefined;
 
   return (
-      <section id="tutor" className="tutor" data-open={open || undefined} inert={!open} aria-label="Lesson tutor" style={style}>
+      <section ref={panel} id="tutor" className="tutor" data-open={open || undefined} inert={!open} aria-label="Lesson tutor" style={style}>
         <header className="tutor-head">
           <div className="tutor-title">
             <h2>Ask about this lesson</h2>
