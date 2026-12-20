@@ -1,4 +1,5 @@
 "use client";
+import { MathText } from "@/components/MathText";
 import "@/styles/screens/lesson-practice.css";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, typeIcon, typeLabel } from "@/components/icons";
@@ -61,7 +62,7 @@ export function ExerciseLesson({ lesson, children, after }: { lesson: Exercise; 
         <span><Icon name={typeIcon.exercise} />{typeLabel.exercise}</span>
         <span><Icon name="user" />{lesson.source.name}</span>
       </div>
-      <p className="goal">{lesson.goal}</p>
+      <p className="goal"><MathText text={lesson.goal} /></p>
 
       <section className="blk" aria-labelledby="g-h">
         <div className="blk-h"><h2 className="l-h" id="g-h">Given</h2></div>
@@ -74,14 +75,14 @@ export function ExerciseLesson({ lesson, children, after }: { lesson: Exercise; 
           {lesson.steps.map((t, i) => (
             <button key={i} className="step" role="checkbox" aria-checked={checked.includes(i)} onClick={() => toggle(i)}>
               <span className="cb"><svg viewBox="0 0 12 12"><path d="M2.5 6.25 5 8.5l4.5-5" /></svg></span>
-              <span className="st-t">{t}</span>
+              <span className="st-t"><MathText text={t} /></span>
             </button>
           ))}
         </div>
         {lesson.hints.length > 0 && (
           <details className="hints">
             <summary><Icon name="right" className="chev" />Hints<span className="num">{lesson.hints.length}</span><span className="r">Open only if you are stuck</span></summary>
-            <ol>{lesson.hints.map((h, i) => <li key={i}>{h}</li>)}</ol>
+            <ol>{lesson.hints.map((h, i) => <li key={i}><MathText text={h} /></li>)}</ol>
           </details>
         )}
       </section>

@@ -70,7 +70,7 @@ input, textarea { caret-color: var(--course); }
 .panel { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 52px; padding: 0 20px; border-bottom: 1px solid var(--line); }
 .panel-head h3 { font-size: var(--t-14); font-weight: 600; letter-spacing: -0.01em; }
-.section-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 10px; border-bottom: 1px solid var(--line); }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 2px 10px; border-bottom: 1px solid var(--line); }
 .section-head h3 { font-size: var(--t-13); font-weight: 600; }
 .section-head a, .section-head span { color: var(--ink-2); font-size: var(--t-12); font-weight: 500; }
 .section-head a:hover { color: var(--ink); }
@@ -213,9 +213,16 @@ dl.facts dd { color: var(--ink); text-align: right; }
 .nav .sk-nav { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 10px; }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; background: var(--sk); } }
 
+/* ---------- expand and collapse ----------
+   Content that grows open and shrinks closed (Collapse, the outline's sections) animates its height with a grid row.
+   <details> elements get the same timing from SmoothDetails, which animates them in script. */
+.collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--d-slow) var(--ease-out), opacity var(--d-base) var(--ease-out); opacity: 0; }
+.collapse[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.collapse > .collapse-in { min-height: 0; overflow: hidden; }
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
 }
 
 /* ---------- responsive: iPhone ---------- */
@@ -251,9 +258,9 @@ dl.facts dd { color: var(--ink); text-align: right; }
     padding: 8px max(8px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); border-top: 1px solid var(--line);
     background: color-mix(in oklab, var(--bg) 84%, transparent); backdrop-filter: saturate(1.4) blur(20px);
   }
-  .tabbar :is(a, button) { display: grid; justify-items: center; gap: 3px; font-size: 10px; font-weight: 500; color: var(--ink-3); padding-top: 4px; }
-  .tabbar :is(a, button) .ic { width: 22px; height: 22px; stroke-width: 1.6; }
-  .tabbar :is(a[aria-current="page"], button[aria-expanded="true"]) { color: var(--ink); }
+  .tabbar a { display: grid; justify-items: center; gap: 3px; font-size: 10px; font-weight: 500; color: var(--ink-3); padding-top: 4px; }
+  .tabbar a .ic { width: 22px; height: 22px; stroke-width: 1.6; }
+  .tabbar a[aria-current="page"] { color: var(--ink); }
   .btn { height: 40px; }
   .cd td { white-space: normal; height: 40px; }
   .cd .r { white-space: nowrap; }
@@ -271,3 +278,7 @@ dl.facts dd { color: var(--ink); text-align: right; }
   .app.has-rail > .rail { grid-column: 2; border-left: 0; border-top: 1px solid var(--line); margin: 0 40px; padding: 28px 0 48px; }
   .app.has-rail > .rail .blk:first-child { margin-top: 0; }
 }
+
+/* code blocks inside question prompts, answers and cards (MathText) */
+.mt-code { margin: 10px 0 4px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; font-weight: 400; letter-spacing: 0; white-space: pre; text-align: left; }
+.mt-code code { font: inherit; background: none; padding: 0; }

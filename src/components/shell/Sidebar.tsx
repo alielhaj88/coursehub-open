@@ -49,6 +49,7 @@ export function Sidebar({ active }: { active?: string }) {
       </button>
       {item("today", "Today", "today", "/")}
       {item("library", "Library", "library", "/library")}
+      {item("practice", "Practice", "practice", "/practice")}
       {item("trophies", "Trophies", "trophy", "/trophies")}
       {!hydrated ? (
         courses.length > 0 && (

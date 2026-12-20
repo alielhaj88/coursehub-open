@@ -11,6 +11,7 @@ import { fmtLongDay } from "@/lib/domain/format";
 import { pickFocus } from "./focus";
 import { useTodayCourses } from "./useTodayCourses";
 import { UpNext } from "./UpNext";
+import { TodayPractice } from "./TodayPractice";
 import { CoursePanel } from "./CoursePanel";
 import { OtherCourses } from "./OtherCourses";
 import { TodayRail } from "./TodayRail";
@@ -70,6 +71,7 @@ function TodayReady() {
       }
     >
       <UpNext view={unfinished.length ? focus.view : null} firstRun={firstRun} />
+      <TodayPractice focus={focus.view?.meta ?? null} />
       <CoursePanel view={focus.view} reward={focus.reward} />
       <OtherCourses items={others} />
     </AppFrame>

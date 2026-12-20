@@ -1,0 +1,28 @@
+/* The load-in (components/shell/Splash). In the first stylesheet, so it plays from the first paint with no script.
+   Timeline from first paint: tile settles 0-520ms, ring draws 150-750ms, dot lands 640-1040ms, cover fades
+   1000-1320ms while the mark lifts. Shown only while <html data-splash="on">. */
+
+.splash { display: none; }
+:root[data-splash="on"] .splash {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: var(--bg, #0A0A0B); pointer-events: none;
+  animation: splash-out 320ms cubic-bezier(0.4, 0, 0.2, 1) 1000ms both;
+}
+.splash-mark { display: block; overflow: visible; animation: splash-lift 320ms cubic-bezier(0.4, 0, 0.2, 1) 1000ms both; }
+.splash-mark * { transform-box: fill-box; transform-origin: center; }
+.splash-tile { animation: splash-tile 560ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.splash-ring { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: splash-ring 600ms cubic-bezier(0.65, 0, 0.35, 1) 150ms both; }
+.splash-dot { animation: splash-dot 400ms cubic-bezier(0.34, 1.56, 0.64, 1) 640ms both; }
+
+@keyframes splash-tile { from { opacity: 0; transform: scale(0.84); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes splash-ring { 0% { stroke-dashoffset: 1; opacity: 0; } 6% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes splash-dot { from { opacity: 0; transform: scale(0); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes splash-lift { from { transform: none; } to { transform: scale(1.08); } }
+@keyframes splash-out { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+
+/* Reduced motion: the finished mark, still, and the cover leaves at once after a short beat. */
+@media (prefers-reduced-motion: reduce) {
+  .splash-mark, .splash-mark * { animation: none !important; }
+  .splash-ring { stroke-dashoffset: 0; }
+  :root[data-splash="on"] .splash { animation: splash-out 1ms linear 450ms both !important; }
+}

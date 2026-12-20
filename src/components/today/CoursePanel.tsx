@@ -17,7 +17,7 @@ export function CoursePanel({ view, reward }: { view: CourseView; reward: string
   return (
     <section className="panel course" aria-label={view.meta.title}>
       <header className="panel-head">
-        <div className="l"><h3>{view.meta.title}</h3><span><span className="num">{view.done}/{view.total}</span> lessons</span></div>
+        <div className="l"><h3 title={view.meta.title}>{view.meta.title}</h3><span><span className="num">{view.done}/{view.total}</span> lessons</span></div>
         <span className="reward hide-m"><Icon name="gift" />Reward<b>{reward}</b></span>
       </header>
       <div className="course-body">

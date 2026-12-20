@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Barlow_Semi_Condensed } from "next/font/google";
 import "./globals.css";
 import { themeScript } from "./theme-script";
+import { Splash, splashScript } from "@/components/shell/Splash";
 import { Providers } from "@/components/providers";
 import { loadAllCourses } from "@/lib/content/load";
 
@@ -37,8 +38,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable} ${barlow.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: splashScript }} />
       </head>
       <body>
+        <Splash />
         <Providers courses={loadAllCourses()}>{children}</Providers>
       </body>
     </html>

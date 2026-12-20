@@ -8,6 +8,10 @@ import { privateStore, startPrivateCourses, usePrivate } from "@/lib/private/sto
 import { Toasts } from "@/components/shell/Toasts";
 import { Palette } from "@/components/palette/Palette";
 import { CelebrationHost } from "@/components/celebrate/CelebrationHost";
+import { SmoothDetails } from "@/components/motion/SmoothDetails";
+import { Pip } from "@/components/pip/Pip";
+import { SplashHandoff } from "@/components/shell/splashState";
+import { JobHost } from "@/components/create/JobHost";
 
 const CoursesContext = createContext<CourseMeta[]>([]);
 
@@ -43,6 +47,10 @@ export function Providers({ courses, children }: { courses: CourseMeta[]; childr
       <Palette />
       <Toasts />
       <CelebrationHost />
+      <SmoothDetails />
+      <SplashHandoff />
+      <Pip />
+      <JobHost />
     </CoursesContext>
   );
 }

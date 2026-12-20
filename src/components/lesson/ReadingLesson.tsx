@@ -7,7 +7,7 @@ type Reading = Extract<LessonMeta, { type: "reading" | "mixed" }>;
 const linkIcon = { article: "reading", pdf: "reading", docs: "reading", video: "video", book: "reading" } as const;
 
 /** design/screens/lesson-reading.html: title, meta, lede, MDX in .prose, links and the source card. */
-export function ReadingLesson({ lesson, children }: { lesson: Reading; children: ReactNode }) {
+export function ReadingLesson({ lesson, children, after }: { lesson: Reading; children: ReactNode; after?: ReactNode }) {
   const { source, links } = lesson;
   // "Author, Book, Chapter 6: Title" wraps as two units, the work and the chapter (lesson-reading.html)
   const at = source.name.search(/, Chapter \d/);
@@ -22,6 +22,7 @@ export function ReadingLesson({ lesson, children }: { lesson: Reading; children:
       </div>
       {lesson.lede && <p className="lede">{lesson.lede}</p>}
       {children}
+      {after}
       {links && links.length > 0 && (
         <section className="links" aria-labelledby="rl-h">
           <h2 id="rl-h">Further reading</h2>

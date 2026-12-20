@@ -77,3 +77,28 @@ export async function streamGemini(opts: { key: string; model?: string; system: 
   console.error("Guest tutor: Gemini error", res.status, detail);
   return { ok: false, status: 502, error: "upstream" };
 }
+
+/** A one-shot JSON answer from Gemini (no streaming), for grading and Teach me questions. Null text on a refusal. */
+export async function geminiJson(opts: { key: string; model?: string; system: string; user: string; maxTokens?: number; signal?: AbortSignal }): Promise<{ ok: true; text: string } | { ok: false; status: 429 | 502 | 503; error: "busy" | "upstream" | "not-configured" }> {
+  const model = opts.model || GEMINI_MODEL;
+  let res: Response;
+  try {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST", signal: opts.signal,
+      headers: { "Content-Type": "application/json", "x-goog-api-key": opts.key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: opts.system }] },
+        contents: [{ role: "user", parts: [{ text: opts.user }] }],
+        generationConfig: { maxOutputTokens: opts.maxTokens ?? 2000, temperature: 0.2, responseMimeType: "application/json" },
+      }),
+    });
+  } catch {
+    return { ok: false, status: 502, error: "upstream" };
+  }
+  if (res.status === 429) return { ok: false, status: 429, error: "busy" };
+  if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) { console.error("Gemini refused the request", res.status); return { ok: false, status: 503, error: "not-configured" }; }
+  if (!res.ok) return { ok: false, status: 502, error: "upstream" };
+  const json = await res.json().catch(() => null) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] } | null;
+  const text = (json?.candidates?.[0]?.content?.parts ?? []).filter(p => !p.thought && typeof p.text === "string").map(p => p.text).join("");
+  return text ? { ok: true, text } : { ok: false, status: 502, error: "upstream" };
+}

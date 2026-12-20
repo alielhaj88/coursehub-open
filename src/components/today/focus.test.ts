@@ -8,7 +8,7 @@ import { lastActivity, pickFocus, railMilestones, toHalfway } from "./focus";
 const other: CourseMeta = { ...fixture, id: "other", title: "Other" };
 const rec = (rows: [string, string, string, boolean?][]): Records => ({
   completion: Object.fromEntries(rows.map(([courseId, lessonId, completedAt, deleted]) => [`${courseId}/${lessonId}`, { courseId, lessonId, completedAt, updatedAt: completedAt, deleted }])),
-  note: {}, override: {}, certificate: {}, work: {}, profile: {},
+  note: {}, override: {}, certificate: {}, work: {}, profile: {}, attempt: {}, review: {}, saved: {}, item: {}, chat: {},
 });
 const items = [fixture, other].map(m => ({ view: deriveCourse(m, new Set()) }));
 

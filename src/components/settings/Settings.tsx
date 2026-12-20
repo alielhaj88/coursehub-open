@@ -17,6 +17,7 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { relativeTime } from "./relative";
 import { plural } from "@/lib/domain/format";
 import "@/styles/screens/settings.css";
+import { setPipOn, showPip, usePipOn } from "@/components/pip/pipPref";
 
 const THEME_KEY = "coursehub:theme";
 type Theme = "system" | "light" | "dark";
@@ -136,7 +137,24 @@ function AppearancePanel() {
           ))}
         </div>
       </Line>
+      <PipLine />
     </Panel>
+  );
+}
+
+/** Pip's daily greeting: on or off for this device, and a way to see it again. */
+function PipLine() {
+  const on = usePipOn();
+  return (
+    <Line label="Greeting from Pip" help="Pip pops up each time you open CourseHub, right after the logo, with where you left off and what’s next.">
+      <div className="set-inline">
+        <button type="button" className="btn btn-sm btn-ghost" onClick={showPip}>Show now</button>
+        <div className="seg" role="group" aria-label="Greeting from Pip">
+          <button type="button" aria-pressed={on} onClick={() => setPipOn(true)}>On</button>
+          <button type="button" aria-pressed={!on} onClick={() => setPipOn(false)}>Off</button>
+        </div>
+      </div>
+    </Line>
   );
 }
 

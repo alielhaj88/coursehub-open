@@ -16,6 +16,11 @@ function normalize(input: string): Norm {
   return { t, starts, ends };
 }
 
+/** The normalized form alone (what `normalize(x).t` gives), without the position maps: for indexing long texts in linear time. */
+export function fold(input: string): string {
+  return input.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
 /** Subsequence match only ever scores below this; every substring match scores above it. */
 const FUZZY_CAP = 399;
 

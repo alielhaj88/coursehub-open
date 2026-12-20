@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { CourseMeta, LessonMeta } from "@/lib/content/schema";
+import { LocalCourse } from "@/lib/create/local";
+import type { CourseMeta, LessonMeta, Question } from "@/lib/content/schema";
 
 /* The lesson tutor's request shape and system prompt. Pure: shared by the route and its tests. */
 
@@ -15,7 +16,7 @@ const Id = z.string().regex(/^[a-z0-9-]+$/).max(120);
 
 export const TutorRequest = z.union([
   z.object({ probe: z.literal(true) }).strict(),
-  z.object({ courseId: Id, lessonId: Id, messages: z.array(Turn).min(1).max(60) }).strict(),
+  z.object({ courseId: Id, lessonId: Id, messages: z.array(Turn).min(1).max(60), local: LocalCourse.optional() }).strict(),
 ]);
 export type TutorRequest = z.infer<typeof TutorRequest>;
 export type Turn = z.infer<typeof Turn>;
@@ -38,6 +39,13 @@ export function trimHistory(turns: Turn[]): Turn[] | null {
   return kept;
 }
 
+/** A question as the tutor sees it: the prompt, the options or rubric, and the answer. */
+export function describeQuestion(q: Question): string {
+  if (q.kind === "numeric") return `${q.prompt}\n   Numeric answer: ${q.answer}${q.unit ? ` ${q.unit}` : ""}. Why: ${q.explanation}`;
+  if (q.kind === "written") return `${q.prompt}\n   Written answer. Rubric:\n${q.rubric.map(r => `   - ${r}`).join("\n")}\n   Model answer: ${q.model}`;
+  return `${q.prompt}\n${q.options.map((o, j) => `   ${String.fromCharCode(65 + j)}. ${o}`).join("\n")}\n   Correct: ${String.fromCharCode(65 + q.answer)}. Why: ${q.explanation}`;
+}
+
 function lessonExtras(lesson: LessonMeta): string {
   switch (lesson.type) {
     case "video": return lesson.focus?.length ? `What to watch for:\n${lesson.focus.map(f => `- ${f}`).join("\n")}` : "";
@@ -45,8 +53,7 @@ function lessonExtras(lesson: LessonMeta): string {
     case "exercise":
       return [`Goal: ${lesson.goal}`, `Steps:\n${lesson.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}`, lesson.hints.length ? `Hints:\n${lesson.hints.map(h => `- ${h}`).join("\n")}` : ""].filter(Boolean).join("\n\n");
     case "check":
-      return `Check questions (the student answers these in the lesson):\n${lesson.questions.map((q, i) =>
-        `${i + 1}. ${q.prompt}\n${q.options.map((o, j) => `   ${String.fromCharCode(65 + j)}. ${o}`).join("\n")}\n   Correct: ${String.fromCharCode(65 + q.answer)}. Why: ${q.explanation}`).join("\n\n")}`;
+      return `Check questions (the student answers these in the lesson):\n${lesson.questions.map((q, i) => `${i + 1}. ${describeQuestion(q)}`).join("\n\n")}`;
   }
 }
 

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "@/components/shell/Toasts";
+import { Collapse } from "@/components/motion/Collapse";
 import { supabase } from "@/lib/sync/supabase";
 import { setPasswordMessage } from "@/lib/sync/authErrors";
 import { readPasswordFlag, writePasswordFlag } from "@/lib/sync/passwordFlag";
@@ -19,7 +20,7 @@ export function PasswordRow({ email }: { email: string }) {
   const field = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => { if (open) field.current?.focus(); }, [open]);
+  useEffect(() => { if (open) field.current?.focus({ preventScroll: true }); }, [open]); // the form is still growing open
 
   const close = () => { setOpen(false); setPw(""); setShow(false); setError(null); opener.current?.focus(); };
 
@@ -52,7 +53,7 @@ export function PasswordRow({ email }: { email: string }) {
           </button>
         </div>
       </div>
-      {open && (
+      <Collapse open={open}>
         <form id="set-pw-form" className="set-block set-pwform" onSubmit={save} noValidate onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); close(); } }}>
           {/* lets a password manager file the new password under this account */}
           <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
@@ -70,7 +71,7 @@ export function PasswordRow({ email }: { email: string }) {
           <span className="set-help" id="set-newpw-help">Use at least <span className="num">{MIN}</span> characters. It replaces any password you set before.</span>
           {error && <span className="set-err" role="alert">{error}</span>}
         </form>
-      )}
+      </Collapse>
     </>
   );
 }

@@ -142,7 +142,7 @@ describe("persisted state from an older build", () => {
 
   it("survives storage with no records at all", () => {
     const st = createCourseStore(storageWith({ lastPulledAt: 5 }));
-    expect(st.getState().records).toEqual({ completion: {}, note: {}, override: {}, certificate: {}, work: {}, profile: {} });
+    expect(st.getState().records).toEqual({ attempt: {}, review: {}, saved: {}, item: {}, chat: {}, completion: {}, note: {}, override: {}, certificate: {}, work: {}, profile: {} });
     expect(st.getState().lastPulledAt).toBeNull();
     expect(st.getState().dirty).toEqual([]);
   });
@@ -152,5 +152,55 @@ describe("persisted state from an older build", () => {
     st.getState().applyRemote([{ kind: "badge" as never, key: "k", data: { updatedAt: "2026-01-01T00:00:00.000Z" } as never }], "2026-01-02T00:00:00.000Z");
     expect(Object.keys(st.getState().records)).not.toContain("badge");
     expect(st.getState().lastPulledAt).toBe("2026-01-02T00:00:00.000Z");
+  });
+});
+
+describe("practice records", () => {
+  it("logs attempts without overwriting, and caps the answer", () => {
+    const st = createCourseStore();
+    const a = st.getState().logAttempt({ courseId: "c", lessonId: "l", itemId: "i", kind: "choice", concepts: ["x"], score: 1, first: true, source: "lesson", answer: "y".repeat(5000) });
+    const b = st.getState().logAttempt({ courseId: "c", lessonId: "l", itemId: "i", kind: "choice", concepts: ["x"], score: 0, first: false, source: "lesson" });
+    expect(a.id).not.toBe(b.id);
+    expect(Object.keys(st.getState().records.attempt)).toHaveLength(2);
+    expect(a.answer!.length).toBeLessThanOrEqual(600);
+    expect(st.getState().dirty).toContain(`attempt|${a.id}`);
+  });
+  it("puts and removes review entries, and saves component state", () => {
+    const st = createCourseStore();
+    st.getState().putReview("c", "i", { lessonId: "l", due: "2026-01-01T00:00:00Z", stability: 1, difficulty: 5, reps: 1, lapses: 0, state: 1 });
+    expect(st.getState().records.review["c/i"].due).toBe("2026-01-01T00:00:00Z");
+    st.getState().putReview("c", "i", null);
+    expect(st.getState().records.review["c/i"].deleted).toBe(true);
+    st.getState().saveState("c", "l", "lab-1", { inputs: { a: 1 } });
+    expect(st.getState().records.saved["c/l/lab-1"].data).toEqual({ inputs: { a: 1 } });
+  });
+  it("keeps 5,000 attempts under 2.5 MB", () => {
+    const st = createCourseStore();
+    for (let i = 0; i < 5_000; i++) st.getState().logAttempt({ courseId: "demo-crash-course", lessonId: "cc-rack-check", itemId: `cc-rack-check-q${i % 6}`, kind: "choice", concepts: ["airflow-mixing"], score: i % 3 ? 1 : 0, first: true, source: "review", answer: "A CRAC has its own compressor, a CRAH uses a chilled water coil." });
+    expect(JSON.stringify(st.getState().records).length).toBeLessThan(2_500_000);
+  }, 60_000);
+});
+
+import { CHAT_MAX_CHARS, CHAT_MAX_MESSAGES } from "./store";
+describe("tutor chats", () => {
+  it("saves a chat once under a lesson key, then updates the same record", () => {
+    const k = s.getState().saveChat({ courseId: "c1", lessonId: "l1", messages: [{ role: "user", content: "Why?" }, { role: "assistant", content: "Because." }] });
+    expect(k.startsWith("c1/l1/")).toBe(true);
+    const first = s.getState().records.chat[k];
+    expect(first.id).toBe(k.slice("c1/l1/".length));
+    expect(s.getState().dirty).toContain(`chat|${k}`);
+    const k2 = s.getState().saveChat({ key: k, courseId: "c1", lessonId: "l1", messages: [...first.messages, { role: "user", content: "And?" }] });
+    expect(k2).toBe(k);
+    expect(Object.keys(s.getState().records.chat)).toHaveLength(1);
+    expect(s.getState().records.chat[k].messages).toHaveLength(3);
+    expect(s.getState().records.chat[k].createdAt).toBe(first.createdAt);
+  });
+  it("keeps the newest messages, each capped, and drops empty ones", () => {
+    const many = Array.from({ length: CHAT_MAX_MESSAGES + 10 }, (_, i) => ({ role: (i % 2 ? "assistant" : "user") as "user" | "assistant", content: `m${i}` }));
+    many.push({ role: "assistant", content: "x".repeat(CHAT_MAX_CHARS + 50) }, { role: "user", content: "  " });
+    const k = s.getState().saveChat({ courseId: "c1", lessonId: "l1", messages: many });
+    const saved = s.getState().records.chat[k].messages;
+    expect(saved).toHaveLength(CHAT_MAX_MESSAGES);
+    expect(saved.at(-1)!.content.length).toBe(CHAT_MAX_CHARS + 1);
   });
 });

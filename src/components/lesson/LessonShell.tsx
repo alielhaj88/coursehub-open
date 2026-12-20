@@ -16,6 +16,8 @@ import { toggleOutline } from "./outlinePref";
 import { NotesPanel } from "./NotesPanel";
 import { LessonActions } from "./LessonActions";
 import { Tutor } from "./Tutor";
+import { ReadingProgress } from "./ReadingProgress";
+import { revealWhenReady } from "./reveal";
 
 const desktop = () => window.matchMedia("(min-width: 761px)").matches;
 const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
@@ -37,12 +39,44 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
   const [notesOpen, setNotesOpen] = useState(false);
   const [sheet, setSheet] = useState<"outline" | "notes" | null>(null);
   const [tutorOpen, setTutorOpen] = useState(false);
+  const [tutorChat, setTutorChat] = useState<string | undefined>(undefined);
   const [punch, setPunch] = useState(false);
   const punchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(punchTimer.current), []);
   // Each lesson starts with its own sheet state (reset during render, not in an effect).
   const [sheetLesson, setSheetLesson] = useState(lessonId);
-  if (sheetLesson !== lessonId) { setSheetLesson(lessonId); setSheet(null); setTutorOpen(false); }
+  if (sheetLesson !== lessonId) { setSheetLesson(lessonId); setSheet(null); setTutorOpen(false); setTutorChat(undefined); }
+
+  // Arriving from search (?find=words, with &notes=1 or &chat=key): open the place the words were found and show them.
+  // Search on the lesson already open changes only the address, and says so with a "coursehub:find" event.
+  useEffect(() => {
+    let cancel = () => {}, t: ReturnType<typeof setTimeout> | undefined;
+    const arrive = () => {
+      const params = new URLSearchParams(window.location.search);
+      const find = params.get("find")?.trim();
+      if (!find) return;
+      const chat = params.get("chat"), inNotes = params.get("notes") === "1";
+      // drop the search from the address, so a reload or a shared link opens the lesson plainly
+      const url = new URL(window.location.href);
+      ["find", "chat", "notes"].forEach(k => url.searchParams.delete(k));
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      cancel(); clearTimeout(t);
+      // from a timer: the address lives outside React and is read once per arrival
+      t = setTimeout(() => {
+        let where = ".lc-in";
+        if (chat) { setTutorChat(chat); setTutorOpen(true); setSheet(null); where = ".tutor-body"; }
+        else if (inNotes) {
+          setTutorOpen(false);
+          if (desktop()) setNotesOpen(true); else { setSheet("notes"); setNotesOpen(true); }
+          where = ".ln-body";
+        } else { setSheet(null); setTutorOpen(false); }
+        cancel = revealWhenReady(where, find);
+      }, 0);
+    };
+    arrive();
+    window.addEventListener("coursehub:find", arrive);
+    return () => { window.removeEventListener("coursehub:find", arrive); clearTimeout(t); cancel(); };
+  }, [lessonId]);
 
   const done = current.done;
   const href = (id: string) => `/courses/${courseId}/${id}`;
@@ -106,6 +140,7 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
       <Outline view={view} current={current} reward={reward} onClose={() => setSheet(null)} />
       <div className="lm">
         <header className="lbar">
+          <ReadingProgress lessonId={lessonId} />
           <OutlineToggle className="ol-show" />
           <Link className="btn btn-ghost btn-icon show-m" href={`/courses/${courseId}`} aria-label={`Back to ${meta.title}`}><Icon name="left" /></Link>
           <span className="lbar-pos">Lesson {N(current.n)} of {N(view.total)}<span className="sep">·</span>Section {N(sec.index + 1)}</span>
@@ -127,7 +162,7 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
       </div>
       <NotesPanel notes={hydrated ? notes : []} courseId={courseId} lessonId={lessonId} n={current.n} onClose={closeNotes} />
       <div className="lx-scrim" onClick={() => { setSheet(null); setTutorOpen(false); }} />
-      <Tutor courseId={courseId} lessonId={lessonId} lessonTitle={current.title} open={tutorOpen}
+      <Tutor courseId={courseId} lessonId={lessonId} lessonTitle={current.title} open={tutorOpen} chatKey={tutorChat}
         onOpen={() => { if (!desktop()) setSheet(null); setTutorOpen(true); }} onClose={() => setTutorOpen(false)} />
       <div className="lact">
         {mc}

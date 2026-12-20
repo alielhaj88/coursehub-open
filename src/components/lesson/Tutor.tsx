@@ -1,9 +1,14 @@
 "use client";
+import { localPayload } from "@/lib/private/device";
 import "@/styles/screens/tutor.css";
 import { useEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type RefObject, type FormEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
 import { supabase } from "@/lib/sync/supabase";
 import { useSyncStatus } from "@/lib/sync/engine";
+import Link from "next/link";
+import { useCourses } from "@/components/providers";
+import { courseConcepts } from "@/lib/practice/items";
+import { courseStore, useApp } from "@/lib/store/hooks";
 
 /*
  * The lesson tutor: a round button at the bottom right that opens a chat about the current lesson.
@@ -125,9 +130,21 @@ function useKeyboardInset(on: boolean) {
   return inset;
 }
 
-type Props = { courseId: string; lessonId: string; lessonTitle: string; open: boolean; onOpen: () => void; onClose: () => void };
+type Props = {
+  courseId: string; lessonId: string; lessonTitle: string; open: boolean; onOpen: () => void; onClose: () => void;
+  /** a saved chat to show (from search); otherwise the lesson's latest */
+  chatKey?: string;
+};
 
-/** The round button, and the chat it opens. The chat starts afresh for each lesson. */
+/** The saved chat to open with: the one asked for if it belongs to this lesson, else the lesson's most recent. */
+function startingChat(courseId: string, lessonId: string, want?: string): { key?: string; messages: Msg[] } {
+  const chats = Object.entries(courseStore.getState().records.chat)
+    .filter(([, c]) => c.courseId === courseId && c.lessonId === lessonId && !c.deleted && c.messages.length);
+  const hit = (want && chats.find(([k]) => k === want)) || chats.sort((a, b) => b[1].updatedAt.localeCompare(a[1].updatedAt))[0];
+  return hit ? { key: hit[0], messages: hit[1].messages } : { messages: [] };
+}
+
+/** The round button, and the chat it opens. Each lesson keeps its chats; the newest one opens again next time. */
 export function Tutor(props: Props) {
   const tier = useAvailable();
   const fab = useRef<HTMLButtonElement>(null);
@@ -139,13 +156,17 @@ export function Tutor(props: Props) {
         aria-label={open ? "Close the lesson tutor" : "Ask about this lesson"} title={open ? "Close" : "Ask about this lesson"}>
         <Icon name={open ? "x" : "bot"} />
       </button>
-      <Chat key={props.lessonId} {...props} fab={fab} tier={tier} />
+      <Chat key={`${props.lessonId}:${props.chatKey ?? ""}`} {...props} fab={fab} tier={tier} />
     </>
   );
 }
 
-function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier }: Props & { fab: RefObject<HTMLButtonElement | null>; tier: Tier }) {
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatKey }: Props & { fab: RefObject<HTMLButtonElement | null>; tier: Tier }) {
+  const [start] = useState(() => startingChat(courseId, lessonId, chatKey));
+  const [msgs, setMsgs] = useState<Msg[]>(start.messages);
+  const saveChat = useApp(s => s.saveChat);
+  /** this chat's saved key (none until its first answer), and what was saved last, so nothing is written twice */
+  const saved = useRef({ key: start.key, json: JSON.stringify(start.messages) });
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -158,6 +179,16 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier }: Pro
   const inset = useKeyboardInset(open);
 
   useEffect(() => () => abort.current?.abort(), []);
+
+  // Keep the chat once an answer is finished (not on every streamed piece), so it can be read again and searched.
+  useEffect(() => {
+    if (busy) return;
+    const done = msgs.filter(m => m.content.trim());
+    if (!done.some(m => m.role === "assistant")) return;
+    const json = JSON.stringify(done);
+    if (json === saved.current.json) return;
+    saved.current = { key: saveChat({ key: saved.current.key, courseId, lessonId, messages: done }), json };
+  }, [msgs, busy, saveChat, courseId, lessonId]);
 
   // A click or touch anywhere outside the chat (and its button, which toggles it) closes it.
   useEffect(() => {
@@ -217,7 +248,7 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier }: Pro
       const res = await fetch("/api/tutor", {
         method: "POST", signal: ctrl.signal,
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ courseId, lessonId, messages: sent }),
+        body: JSON.stringify({ courseId, lessonId, messages: sent, local: localPayload(courseId, [lessonId]) }),
       });
       if (!res.ok || !res.body) {
         const code = res.status === 429 ? ((await res.json().catch(() => null)) as { error?: string } | null)?.error : undefined;
@@ -249,12 +280,21 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier }: Pro
     const i = msgs.findLastIndex(m => m.role === "user");
     if (i >= 0) void ask(msgs.slice(0, i), msgs[i].content);
   };
-  const restart = () => { stop(); setMsgs([]); setError(null); field.current?.focus({ preventScroll: true }); };
+  // a new chat; the old one stays saved
+  const restart = () => { stop(); saved.current = { key: undefined, json: "[]" }; setMsgs([]); setError(null); field.current?.focus({ preventScroll: true }); };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
   };
 
   const waiting = busy && !msgs.at(-1)?.content;
+  const courses = useCourses();
+  const teachHref = useMemo(() => {
+    const meta = courses.find(c => c.id === courseId);
+    if (!meta) return null;
+    const own = meta.sections.flatMap(s => s.lessons).find(l => l.id === lessonId)?.concepts?.[0];
+    const id = own ?? [...courseConcepts(meta).values()].find(c => c.lessonIds.includes(lessonId))?.id;
+    return id ? `/practice?course=${courseId}&teach=${id}` : null;
+  }, [courses, courseId, lessonId]);
   const style = inset ? ({ "--tutor-vh": `${inset.h}px`, "--tutor-kb": `${inset.kb}px` } as CSSProperties) : undefined;
 
   return (
@@ -273,6 +313,7 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier }: Pro
               <p>Ask anything about this lesson. Answers are based on the lesson’s own text.</p>
               <div className="tutor-sugg">
                 {SUGGEST.map(s => <button key={s} type="button" className="tutor-chip" onClick={() => void ask([], s)}>{s}</button>)}
+                {teachHref && <Link className="tutor-chip tutor-teach" href={teachHref} onClick={onClose}><Icon name="practice" />Teach me: questions that adapt as I answer</Link>}
               </div>
             </div>
           ) : msgs.map((m, i) => m.role === "user"

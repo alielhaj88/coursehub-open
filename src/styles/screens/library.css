@@ -155,3 +155,24 @@
   .lib .hfacts div:nth-child(odd) { border-left: 0; }
   .lib .hfacts div:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
+
+/* create a course: a tile in the grid (and the course being written, which fills in as lessons finish) */
+.lib .make-art { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; border-bottom: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 40%, var(--course-soft), transparent 70%); }
+.lib .make-map { width: 70%; height: auto; overflow: visible; }
+.lib .make-map .leg { fill: none; stroke: var(--course); stroke-width: 1.5; stroke-linejoin: round; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
+.lib .make-map .start { fill: none; stroke: var(--course); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.lib .make-map .ctl { fill: var(--surface-1); stroke: var(--course-faint); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lib .make-map .fin { fill: none; stroke: var(--course-faint); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lib .make-plus { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--course-strong); color: var(--course-ink); box-shadow: 0 0 0 6px var(--course-soft); transition: transform var(--d-base) var(--ease-spring); }
+.lib .make:hover .make-plus { transform: scale(1.06); }
+.lib .make .tbody { padding: 14px 16px 0; }
+.lib .make .desc { margin-top: 4px; }
+.lib .make-go { pointer-events: none; }
+.lib .building .tline .spin { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line-3); border-top-color: var(--course); animation: lib-spin 800ms linear infinite; flex: none; }
+.lib .building .tfoot { gap: 10px; }
+.lib .building .bar { width: 100%; }
+@keyframes lib-spin { to { transform: rotate(360deg); } }
+.lib .first-go { margin-top: 18px; }
+.lib .first-alt { margin-top: 12px; font-size: var(--t-12); color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { .lib .building .tline .spin { animation-duration: 2400ms; } .lib .make-plus { transition: none; } }
+@media (max-width: 760px) { .lib .make-art { aspect-ratio: 16 / 7; } .lib .make-map { width: 62%; } }

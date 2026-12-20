@@ -148,3 +148,5 @@
   .tutor-fab:hover { transform: translateZ(0); }
   .tutor-wait i { animation: none; opacity: 0.6; }
 }
+.tutor-teach { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+.tutor-teach svg { width: 16px; height: 16px; color: var(--ink-3); flex: none; }

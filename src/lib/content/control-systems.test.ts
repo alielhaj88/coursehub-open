@@ -27,7 +27,7 @@ describe("Control Systems course content", () => {
     for (const l of lessons) if (l.type === "check") {
       expect(l.questions.length).toBeGreaterThanOrEqual(3);
       expect(l.questions.length).toBeLessThanOrEqual(5);
-      for (const q of l.questions) expect(q.answer).toBeLessThan(q.options.length);
+      for (const q of l.questions) if (q.kind === undefined || q.kind === "choice") expect(q.answer).toBeLessThan(q.options.length);
     }
   });
 

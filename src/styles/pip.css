@@ -1,0 +1,185 @@
+/* Pip, the daily greeting (components/pip). A floating object: it sits above the page, so it carries the pop
+   shadow, and it sits under the milestone and course-complete takeovers (z 15+) and over the iPhone tab bar (z 10).
+   SVG parts are posed in the character's own 120 by 128 grid (transform-box: view-box). */
+
+.pip {
+  position: fixed; z-index: 14; right: 16px; bottom: 14px;
+  display: flex; align-items: flex-end; gap: 0;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+/* ---------- the speech bubble ---------- */
+.pip-bubble {
+  position: relative; width: 300px; margin: 0 2px 40px 0; padding: 14px 16px 12px;
+  background: var(--surface-3); border-radius: var(--r-xl);
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-pop);
+  pointer-events: auto; transform-origin: 100% 86%;
+  animation: pip-bubble-in 340ms var(--ease-out) 460ms both;
+}
+/* the tail, pointing at Pip: a rotated square in the bubble's colour, ringed on its two outer edges */
+.pip-bubble::after {
+  content: ""; position: absolute; right: -5px; bottom: 18px; width: 10px; height: 10px;
+  background: var(--surface-3); transform: rotate(45deg); border-top-right-radius: 2px;
+  box-shadow: inset -1px 1px 0 0 var(--line-2);
+}
+.pip-title { margin: 0; padding-right: 26px; font-size: var(--t-14); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); line-height: 1.35; text-wrap: balance; }
+.pip-body { margin: 4px 0 0; font-size: var(--t-13); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.pip-body .num { color: var(--ink); }
+.pip-actions { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
+.pip-actions .btn-primary .ic { width: 14px; height: 14px; margin-right: -2px; }
+.pip-x {
+  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: var(--r-sm); color: var(--ink-3);
+  transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
+}
+.pip-x:hover { background: var(--surface-2); color: var(--ink); }
+.pip-x .ic { width: 14px; height: 14px; }
+
+/* ---------- placement (lib/pip/place): the spot that covers the least of the page's controls ----------
+   eye: beside Pip, tail at Pip's face (default). low: beside Pip, sitting lower, tail still at the face.
+   above: over Pip's head, tail pointing down at it. */
+.pip-bubble { transition: margin var(--d-slow) var(--ease-out); }
+.pip[data-place="low"] .pip-bubble { margin-bottom: 0; }
+.pip[data-place="low"] .pip-bubble::after { bottom: 58px; }
+.pip[data-place="above"] { flex-direction: column; align-items: flex-end; }
+.pip[data-place="above"] .pip-bubble { margin: 0 4px 10px 0; transform-origin: 86% 100%; }
+.pip[data-place="above"] .pip-bubble::after { right: 44px; bottom: -5px; box-shadow: inset -1px -1px 0 0 var(--line-2); border-top-right-radius: 0; border-bottom-right-radius: 2px; }
+
+/* While Pip is up, the page gets room to scroll its last rows clear of Pip and the bubble. */
+:root:has(.pip:not([data-leaving])) .main { padding-bottom: 220px; }
+
+/* ---------- the character ---------- */
+.pip-char {
+  position: relative; flex: none; width: 104px; height: 111px; padding: 0; border: 0; background: none;
+  border-radius: 26px; cursor: pointer; pointer-events: auto; transform-origin: 50% 100%;
+  -webkit-tap-highlight-color: transparent;
+  animation: pip-rise 720ms linear both;
+}
+.pip-char:focus-visible { outline-offset: 0; }
+.pip-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pip-svg * { transform-box: view-box; }
+
+.pip-shadow { transform-box: fill-box; transform-origin: center; animation: pip-fade 300ms var(--ease-out) 360ms backwards; }
+:root[data-theme="light"] .pip-shadow { opacity: .55; }
+.pip-bod { transform-origin: 60px 119px; transition: transform var(--d-base) var(--ease-spring); }
+.pip-char:hover .pip-bod { transform: translateY(-2px); }
+.pip-char:active .pip-bod { transform: scale(1.04, .95); transition-duration: var(--d-fast); }
+.pip-torso { transform-origin: 60px 113px; animation: pip-breathe 3.6s ease-in-out 2.4s infinite; }
+.pip-arm-l { transform-origin: 25px 78px; transform: rotate(20deg); }
+.pip-arm-r { transform-origin: 95px 78px; transform: rotate(-20deg); }
+.pip-antenna { transform-origin: 63px 36px; animation: pip-sway 2.8s ease-in-out 2.4s infinite alternate; }
+.pip-orb, .pip-orb-glow { transform-box: fill-box; transform-origin: center; }
+.pip-orb-glow { animation: pip-glow 2.6s ease-in-out infinite; }
+.pip-cheek { opacity: .5; transition: opacity var(--d-base) var(--ease-out); }
+
+/* the face: open eyes and a closed smile at rest; happy eyes and a grin by mood or on a boop */
+.pip-eyes { transform-origin: 60px 64px; transition: transform 70ms var(--ease-out); }
+/* the screen wakes as Pip lands: the face switches on with a small overshoot, then the glass catches a sheen */
+.pip-eyes { animation: pip-on 460ms var(--ease-out) 420ms backwards; }
+/* the mouths switch on by scale only: their opacity belongs to the mood (only one of the two shows) */
+.pip-smile, .pip-grin { transform-origin: 60px 81px; animation: pip-on-scale 460ms var(--ease-out) 460ms backwards; }
+.pip-sheen { animation: pip-sheen 1100ms var(--ease-in-out) 780ms backwards; }
+.pip-svg.boop .pip-sheen { animation: pip-sheen 900ms var(--ease-in-out); }
+.pip-svg.blink .pip-eyes { transform: scaleY(.08); }
+.pip-pupils { transform: translate(var(--px, 0px), var(--py, 0px)); transition: transform 140ms var(--ease-out); }
+.pip-eyes-open, .pip-eyes-happy, .pip-smile, .pip-grin { transition: opacity var(--d-fast) var(--ease-out); }
+.pip-eyes-happy, .pip-grin { opacity: 0; }
+.pip-svg:is([data-mood="happy"], [data-mood="proud"], .boop) .pip-eyes-open { opacity: 0; }
+.pip-svg:is([data-mood="happy"], [data-mood="proud"], .boop) .pip-eyes-happy { opacity: 1; }
+.pip-svg:is([data-mood="happy"], [data-mood="proud"], [data-mood="cheer"], .boop) .pip-smile { opacity: 0; }
+.pip-svg:is([data-mood="happy"], [data-mood="proud"], [data-mood="cheer"], .boop) .pip-grin { opacity: 1; }
+.pip-svg:is([data-mood="happy"], [data-mood="proud"], .boop) .pip-cheek { opacity: 1; }
+
+/* ---------- entrance poses (after the rise lands, about 620ms in) ---------- */
+.pip-svg[data-mood="wave"] .pip-arm-l { animation: pip-wave-l 1500ms var(--ease-in-out) 640ms backwards; }
+.pip-svg[data-mood="warm"] .pip-arm-l { animation: pip-wave-l 1500ms var(--ease-in-out) 700ms backwards; }
+.pip-svg[data-mood="warm"] .pip-torso { animation: pip-tilt 1300ms var(--ease-in-out) 620ms backwards, pip-breathe 3.6s ease-in-out 2.4s infinite; }
+.pip-svg[data-mood="cheer"] .pip-arm-l, .pip-svg[data-mood="proud"] .pip-arm-l { animation: pip-up-l 1500ms var(--ease-in-out) 620ms backwards; }
+.pip-svg[data-mood="cheer"] .pip-arm-r, .pip-svg[data-mood="proud"] .pip-arm-r { animation: pip-up-r 1500ms var(--ease-in-out) 620ms backwards; }
+.pip-svg:is([data-mood="cheer"], [data-mood="proud"]) .pip-bod { animation: pip-hop 560ms linear 640ms 2 backwards; }
+.pip-svg:is([data-mood="cheer"], [data-mood="proud"]) .pip-shadow { animation: pip-fade 300ms var(--ease-out) 360ms backwards, pip-shadow-hop 560ms linear 640ms 2; }
+.pip-svg[data-mood="happy"] .pip-bod { animation: pip-hop 560ms linear 640ms backwards; }
+.pip-svg[data-mood="happy"] .pip-shadow { animation: pip-fade 300ms var(--ease-out) 360ms backwards, pip-shadow-hop 560ms linear 640ms; }
+.pip-svg[data-mood="happy"] .pip-arm-l { animation: pip-wave-l 1500ms var(--ease-in-out) 1100ms backwards; }
+.pip-svg[data-mood="proud"] .pip-orb { animation: pip-orb-pop 600ms var(--ease-spring) 900ms backwards; }
+
+/* a click on Pip: a hop with a happy face */
+.pip-svg.boop .pip-bod { animation: pip-hop 560ms linear; }
+.pip-svg.boop .pip-shadow { animation: pip-shadow-hop 560ms linear; }
+.pip-svg.boop .pip-orb { animation: pip-orb-pop 560ms var(--ease-spring) 120ms; }
+
+/* ---------- leaving ---------- */
+.pip[data-leaving] { pointer-events: none; }
+.pip[data-leaving] .pip-bubble { pointer-events: none; animation: pip-bubble-out 160ms var(--ease-out) both; }
+.pip[data-leaving] .pip-char { pointer-events: none; animation: pip-sink 380ms cubic-bezier(0.5, 0, 0.75, 0) 60ms both; }
+
+.pip .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@keyframes pip-rise {
+  0%   { transform: translateY(118%) scale(.92, 1.08); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  14%  { opacity: 1; }
+  55%  { transform: translateY(-7%) scale(.97, 1.04); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.4); }
+  70%  { transform: translateY(0) scale(1.08, .92); animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1); }
+  85%  { transform: translateY(-1.5%) scale(.985, 1.02); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pip-sink {
+  0%   { transform: none; opacity: 1; }
+  28%  { transform: translateY(-5%) scale(1.03, .97); opacity: 1; }
+  100% { transform: translateY(120%) scale(.94, 1.06); opacity: 0; }
+}
+@keyframes pip-bubble-in { from { opacity: 0; transform: translate(10px, 6px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes pip-bubble-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(6px, 4px) scale(.95); } }
+@keyframes pip-fade { from { opacity: 0; } }
+@keyframes pip-wave-l {
+  0% { transform: rotate(20deg); } 16% { transform: rotate(150deg); } 30% { transform: rotate(122deg); }
+  44% { transform: rotate(158deg); } 58% { transform: rotate(124deg); } 72% { transform: rotate(152deg); }
+  88% { transform: rotate(36deg); } 100% { transform: rotate(20deg); }
+}
+@keyframes pip-up-l {
+  0% { transform: rotate(20deg); } 20% { transform: rotate(162deg); } 36% { transform: rotate(140deg); }
+  52% { transform: rotate(166deg); } 68% { transform: rotate(142deg); } 84% { transform: rotate(150deg); } 100% { transform: rotate(20deg); }
+}
+@keyframes pip-up-r {
+  0% { transform: rotate(-20deg); } 20% { transform: rotate(-162deg); } 36% { transform: rotate(-140deg); }
+  52% { transform: rotate(-166deg); } 68% { transform: rotate(-142deg); } 84% { transform: rotate(-150deg); } 100% { transform: rotate(-20deg); }
+}
+@keyframes pip-hop {
+  0%   { transform: none; animation-timing-function: ease-out; }
+  18%  { transform: scale(1.07, .92); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  45%  { transform: translateY(-13px) scale(.95, 1.06); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  66%  { transform: scale(1.06, .94); animation-timing-function: ease-out; }
+  82%  { transform: scale(.99, 1.01); }
+  100% { transform: none; }
+}
+@keyframes pip-shadow-hop { 0%, 100% { transform: none; } 45% { transform: scale(.72); opacity: .14; } }
+@keyframes pip-tilt { 0% { transform: none; } 30% { transform: rotate(-8deg); } 58% { transform: rotate(3deg); } 80% { transform: rotate(-1deg); } 100% { transform: none; } }
+@keyframes pip-breathe { 0%, 100% { transform: none; } 50% { transform: scale(.993, 1.016); } }
+@keyframes pip-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes pip-glow { 0%, 100% { opacity: .45; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes pip-on { 0% { opacity: 0; transform: scaleY(.1); } 55% { opacity: 1; transform: scaleY(1.12); } 100% { opacity: 1; transform: none; } }
+@keyframes pip-on-scale { 0% { transform: scaleY(0); } 55% { transform: scaleY(1.12); } 100% { transform: none; } }
+@keyframes pip-sheen { from { transform: translateX(0); } to { transform: translateX(118px); } }
+@keyframes pip-orb-pop { 0% { transform: none; } 40% { transform: scale(1.5); } 100% { transform: none; } }
+
+/* ---------- iPhone: full width above the tab bar ---------- */
+@media (max-width: 760px) {
+  .pip { left: 12px; right: 10px; bottom: calc(54px + max(30px, env(safe-area-inset-bottom)) + 10px); max-width: none; }
+  .pip-bubble { flex: 1; min-width: 0; width: auto; margin-bottom: 30px; padding: 14px 14px 12px 16px; }
+  .pip-char { width: 84px; height: 90px; }
+  .pip-bubble::after { bottom: 16px; }
+  .pip[data-place="low"] .pip-bubble::after { bottom: 46px; }
+  .pip[data-place="above"] .pip-bubble { align-self: stretch; margin-right: 0; }
+  .pip[data-place="above"] .pip-bubble::after { right: 36px; bottom: -5px; }
+  :root:has(.pip:not([data-leaving])) .main { padding-bottom: 200px; }
+  .pip-title { font-size: var(--t-16); }
+  .pip-body { font-size: var(--t-14); }
+  .pip-x { width: 32px; height: 32px; top: 6px; right: 6px; }
+  .pip-actions .btn { height: 34px; }
+}
+
+/* The Authored-Motion Rule: under reduced motion Pip appears and leaves in its resting pose. */
+@media (prefers-reduced-motion: reduce) {
+  .pip, .pip * { animation: none !important; }
+}

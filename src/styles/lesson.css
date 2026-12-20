@@ -62,7 +62,19 @@
 .lo-sec.is-open .r { color: var(--ink-2); }
 .lo-sec.is-ahead .t { color: var(--ink-2); }
 .lo-fin .k { font-size: 14px; }
+.lo-row { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; gap: 2px; }
+.lo-tog {
+  display: inline-grid; place-items: center; width: 28px; height: 32px; padding: 0; border: 0; border-radius: var(--r-sm);
+  background: none; color: var(--ink-3); cursor: pointer;
+  transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
+}
+.lo-tog:hover { background: var(--surface-2); color: var(--ink); }
+.lo-tog .ic { transition: transform var(--d-fast) var(--ease-out); }
+.lo-tog[aria-expanded="false"] .ic { transform: rotate(-90deg); }
 
+.lo-lw { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--d-slow) var(--ease-out), opacity var(--d-base) var(--ease-out); }
+.lo-lw[data-open="false"] { grid-template-rows: 0fr; opacity: 0; }
+.lo-lw-in { min-height: 0; overflow: hidden; }
 .lo-lessons { position: relative; display: grid; gap: 1px; margin: 2px 0 10px; }
 .lo-lessons::before { content: ""; position: absolute; left: 16.5px; top: 4px; bottom: 4px; width: 1px; background: var(--line-2); }
 .lo-l {
@@ -113,6 +125,14 @@
 .lbar .mc { margin-left: 6px; }
 .lbar-pill { display: none; }
 
+/* Reading progress: rides the top bar's bottom hairline, which is its track. Follows the scroll directly. */
+.read-bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; overflow: hidden; }
+.read-bar::before { content: ""; position: absolute; inset: 0; background: var(--course); transform: scaleX(var(--read, 0)); transform-origin: 0 50%; }
+:root[dir="rtl"] .read-bar::before { transform-origin: 100% 50%; }
+
+/* A search match brought into view (CSS Custom Highlight API) */
+::highlight(coursehub-find) { background-color: var(--course-soft); color: var(--ink); text-decoration: underline 2px var(--course); text-underline-offset: 3px; }
+
 /* Mark complete: one control, two states */
 .mc .mc-a { display: inline-flex; align-items: center; gap: 8px; }
 .mc .mc-b { display: none; }
@@ -161,6 +181,39 @@
 .lx.notes-open .ln {
   display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; border-left: 1px solid var(--line); background: var(--bg);
 }
+
+/* ---------- outline and notes slide open and closed (desktop) ----------
+   The columns resize smoothly. Each panel keeps its own width while its column narrows, so its text never rewraps,
+   and it is hidden from focus and screen readers once closed. */
+@media (min-width: 761px) {
+  .lx { transition: grid-template-columns var(--d-slow) var(--ease-out); }
+  .lo { overflow-x: hidden; transition: opacity var(--d-base) var(--ease-out), border-color var(--d-base) var(--ease-out), visibility 0s; }
+  .lo > * { min-width: 256px; flex-shrink: 0; }
+  :root[data-outline="hidden"] .lx:not(.notes-open) { grid-template-columns: 0px minmax(0, 1fr); }
+  :root[data-outline="hidden"] .lo {
+    display: flex; opacity: 0; visibility: hidden; pointer-events: none; border-right-color: transparent;
+    transition: opacity var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), visibility 0s linear var(--d-slow);
+  }
+}
+@media (min-width: 1181px) {
+  .lx { grid-template-columns: 280px minmax(0, 1fr) 0px; }
+  .lx.notes-open { grid-template-columns: 280px minmax(0, 1fr) 320px; }
+  :root[data-outline="hidden"] .lx:not(.notes-open) { grid-template-columns: 0px minmax(0, 1fr) 0px; }
+  :root[data-outline="hidden"] .lx.notes-open { grid-template-columns: 0px minmax(0, 1fr) 320px; }
+  .ln, .lx.notes-open .ln {
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; min-width: 0; overflow: hidden;
+    border-left: 1px solid var(--line); background: var(--bg);
+  }
+  .ln > * { min-width: 319px; }
+  .ln {
+    opacity: 0; visibility: hidden; pointer-events: none; border-left-color: transparent;
+    transition: opacity var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), visibility 0s linear var(--d-slow);
+  }
+  .lx.notes-open .ln {
+    opacity: 1; visibility: visible; pointer-events: auto; border-left-color: var(--line);
+    transition: opacity var(--d-base) var(--ease-out), border-color var(--d-base) var(--ease-out), visibility 0s;
+  }
+}
 .ln-head { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 12px 0 20px; border-bottom: 1px solid var(--line); flex: none; }
 .ln-head h2 { font-size: var(--t-14); font-weight: 600; letter-spacing: -0.01em; }
 .ln-head .num { color: var(--ink-3); font-size: var(--t-12); }
@@ -202,8 +255,10 @@
 /* ---------- intermediate widths: notes overlay instead of a column ---------- */
 @media (min-width: 761px) and (max-width: 1180px) {
   .lx.notes-open { grid-template-columns: 280px minmax(0, 1fr); }
-  :root[data-outline="hidden"] .lx.notes-open { grid-template-columns: minmax(0, 1fr); }
-  .lx.notes-open .ln { position: fixed; right: 0; top: 0; bottom: 0; width: 340px; z-index: 20; box-shadow: var(--shadow-pop); background: var(--surface-1); }
+  :root[data-outline="hidden"] .lx.notes-open { grid-template-columns: 0px minmax(0, 1fr); }
+  .ln, .lx.notes-open .ln { display: flex; flex-direction: column; position: fixed; right: 0; top: 0; bottom: 0; width: 340px; z-index: 20; box-shadow: var(--shadow-pop); background: var(--surface-1); border-left: 1px solid var(--line); }
+  .ln { transform: translateX(104%); visibility: hidden; transition: transform var(--d-slow) var(--ease-out), visibility 0s linear var(--d-slow); }
+  .lx.notes-open .ln { transform: none; visibility: visible; transition: transform var(--d-slow) var(--ease-out), visibility 0s; }
   .lc { padding: 28px 32px 96px; }
 }
 
@@ -251,6 +306,7 @@
   .ol-toggle, .lbar .ol-show { display: none !important; }
   .lo-head .lo-count { padding-right: 0; }
   .lo-sec, .lo-l { min-height: 44px; }
+  .lo-tog { height: 44px; }
   .lo-l { padding-top: 12px; padding-bottom: 12px; }
   .ln-head { height: 48px; }
   .ln-head .btn { width: 40px; height: 40px; }

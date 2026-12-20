@@ -48,7 +48,7 @@ export function TodayRail({ streak, dates, today, items, focus, anyLeft }: {
       )}
       {focus && (
         <section className="blk">
-          <div className="blk-h"><h3>Milestones</h3><span>{focus.meta.title}</span></div>
+          <div className="blk-h"><h3>Milestones</h3><span title={focus.meta.title}>{focus.meta.title.split(":")[0]}</span></div>
           <dl className="facts">
             {railMilestones(focus).map(m => (
               <div key={m.key}>

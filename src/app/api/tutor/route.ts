@@ -2,6 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { hasCourse, loadCourse } from "@/lib/content/load";
 import { parseCourseRow } from "@/lib/private/row";
+import { openLocal } from "@/lib/ai/server";
+import type { LocalCourse } from "@/lib/create/local";
 import { systemPrompt, trimHistory, TutorRequest } from "@/lib/tutor/prompt";
 import { geminiChunks, streamGemini } from "@/lib/tutor/gemini";
 import { clientIp, takeGuestQuota } from "@/lib/tutor/guest";
@@ -66,10 +68,14 @@ async function signedIn(request: Request): Promise<{ db: SupabaseClient; id: str
 }
 
 /** The lesson's system prompt: a built-in course, or one in the database this person may read. */
-async function lessonPrompt(db: SupabaseClient | null, courseId: string, lessonId: string): Promise<string | null> {
+async function lessonPrompt(db: SupabaseClient | null, courseId: string, lessonId: string, local?: LocalCourse): Promise<string | null> {
   if (hasCourse(courseId)) {
     const { meta, bodies } = loadCourse(courseId);
     return systemPrompt(meta, lessonId, bodies[lessonId] ?? "");
+  }
+  if (local) {
+    const course = openLocal(local, courseId);
+    return course ? systemPrompt(course.meta, lessonId, course.bodies[lessonId] ?? "") : null;
   }
   if (!db) return null;
   let res = await db.from("courses").select("data,imported").eq("id", courseId).maybeSingle();
@@ -95,7 +101,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return fail(400, "bad-request");
   if ("probe" in parsed.data) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store", "X-Tutor-Tier": member ? "premium" : "guest" } });
 
-  const { courseId, lessonId, messages } = parsed.data;
+  const { courseId, lessonId, messages, local } = parsed.data;
   const history = trimHistory(messages);
   if (!history?.length) return fail(400, "bad-request");
 
@@ -108,7 +114,7 @@ export async function POST(request: Request) {
     if (quota === "total") return fail(429, "daily-limit-all");
   }
 
-  const system = await lessonPrompt(user?.db ?? null, courseId, lessonId).catch(() => null);
+  const system = await lessonPrompt(user?.db ?? null, courseId, lessonId, local).catch(() => null);
   if (!system) return fail(404, "lesson-not-found");
   if (!member && geminiKey) return guestAnswer(request, geminiKey, system, history);
   if (!member) return fail(503, "not-configured");

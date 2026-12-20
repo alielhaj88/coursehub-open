@@ -5,10 +5,11 @@ import { deriveCourse } from "@/lib/domain/derive";
 import { blocker } from "@/lib/domain/rule";
 import { milestoneEvents, milestoneKey, type Milestone } from "@/lib/domain/milestones";
 import { credentialId, privateCredentialId } from "@/lib/domain/credential";
-import { lessonKey, type Records, type Kind, type Completion, type Note, type CourseOverride, type ExerciseWork } from "./types";
+import { lessonKey, type Records, type Kind, type Completion, type Note, type CourseOverride, type ExerciseWork, type Attempt, type Review, type GenItem, type ChatMessage } from "./types";
+import { capAnswer } from "@/lib/practice/attempts";
 
 const now = () => new Date().toISOString();
-export const emptyRecords = (): Records => ({ completion: {}, note: {}, override: {}, certificate: {}, work: {}, profile: {} });
+export const emptyRecords = (): Records => ({ completion: {}, note: {}, override: {}, certificate: {}, work: {}, profile: {}, attempt: {}, review: {}, saved: {}, item: {}, chat: {} });
 const empty = emptyRecords;
 const KINDS = Object.keys(empty()) as Kind[];
 
@@ -44,6 +45,16 @@ export type StoreState = {
   setArchived: (courseId: string, archived: boolean) => void;
   saveWork: (courseId: string, lessonId: string, patch: Partial<Pick<ExerciseWork, "text" | "photos" | "steps" | "rating" | "passed" | "commits">>) => void;
   setRecipientName: (name: string) => void;
+  /** record one answer; returns the stored attempt */
+  logAttempt: (a: Omit<Attempt, "id" | "at" | "updatedAt">) => Attempt;
+  /** write an item's review schedule (null removes it from the queue) */
+  putReview: (courseId: string, itemId: string, r: Omit<Review, "courseId" | "itemId" | "updatedAt"> | null) => void;
+  /** save a lesson component's state under courseId/lessonId/part */
+  saveState: (courseId: string, lessonId: string, part: string, data: Record<string, unknown>) => void;
+  /** keep a generated question so it can come back in review */
+  putItem: (item: Omit<GenItem, "updatedAt">) => void;
+  /** save a tutor chat (created on its first message); returns its key */
+  saveChat: (c: { key?: string; courseId: string; lessonId: string; messages: ChatMessage[] }) => string;
   /** turn a private course certificate's public link on or off */
   setPublicLink: (courseId: string, on: boolean) => void;
   /** merge remote rows (sync) without marking them dirty */
@@ -67,6 +78,36 @@ export function nextStamp(t: string, prev?: string): string {
 
 type Set_ = StoreApi<StoreState>["setState"];
 type Get_ = StoreApi<StoreState>["getState"];
+
+/** Past this many attempts on the device, old ones drop their answer text locally (the synced copy keeps it). */
+export const TRIM_AFTER = 3000;
+const TRIM_AGE_MS = 60 * 86_400_000;
+function trimOldAnswers(set: Set_, get: Get_) {
+  const all = get().records.attempt;
+  const keys = Object.keys(all);
+  if (keys.length <= TRIM_AFTER || keys.length % 100 !== 0) return;
+  const cutoff = new Date(Date.now() - TRIM_AGE_MS).toISOString();
+  let changed = false;
+  const next = { ...all };
+  for (const k of keys) {
+    const a = next[k];
+    if (a.at < cutoff && (a.answer !== undefined || a.note !== undefined)) {
+      const { answer: _a, note: _n, ...rest } = a; void _a; void _n;
+      next[k] = rest; changed = true;
+    }
+  }
+  if (changed) set(s => ({ records: { ...s.records, attempt: next } }));
+}
+
+/** A chat keeps its newest messages, each capped, so one long chat can't fill the device or the sync. */
+export const CHAT_MAX_MESSAGES = 60;
+export const CHAT_MAX_CHARS = 8000;
+export function capChat(messages: ChatMessage[]): ChatMessage[] {
+  return messages
+    .filter(m => m.content.trim())
+    .slice(-CHAT_MAX_MESSAGES)
+    .map(m => ({ role: m.role, content: m.content.length > CHAT_MAX_CHARS ? `${m.content.slice(0, CHAT_MAX_CHARS)}…` : m.content }));
+}
 
 /** `storage` is omitted on the server, so SSR never touches localStorage. */
 export function createCourseStore(storage?: () => StateStorage) {
@@ -132,6 +173,32 @@ export function createCourseStore(storage?: () => StateStorage) {
         const k = lessonKey(courseId, lessonId); const prev = get().records.work[k] ?? { courseId, lessonId, text: "", photos: [], steps: [], updatedAt: now() };
         put("work", k, { ...prev, ...patch, updatedAt: now() });
       },
+      logAttempt(a) {
+        const t = now();
+        const id = `a-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+        const rec: Attempt = { ...a, answer: capAnswer(a.answer), note: capAnswer(a.note), id, at: t, updatedAt: t };
+        if (rec.answer === undefined) delete rec.answer;
+        if (rec.note === undefined) delete rec.note;
+        put("attempt", id, rec);
+        trimOldAnswers(set, get);
+        return get().records.attempt[id];
+      },
+      putReview(courseId, itemId, r) {
+        const k = `${courseId}/${itemId}`; const prev = get().records.review[k];
+        if (!r) { if (prev) put("review", k, { ...prev, deleted: true, updatedAt: now() }); return; }
+        put("review", k, { ...r, courseId, itemId, updatedAt: now() });
+      },
+      saveState(courseId, lessonId, part, data) {
+        put("saved", `${courseId}/${lessonId}/${part}`, { courseId, lessonId, part, data, updatedAt: now() });
+      },
+      saveChat({ key, courseId, lessonId, messages }) {
+        const t = now();
+        const k = key ?? `${courseId}/${lessonId}/${t.replace(/\D/g, "").slice(0, 14)}${Math.random().toString(36).slice(2, 6)}`;
+        const prev = get().records.chat[k];
+        put("chat", k, { id: k.slice(courseId.length + lessonId.length + 2), courseId, lessonId, messages: capChat(messages), createdAt: prev?.createdAt ?? t, updatedAt: t });
+        return k;
+      },
+      putItem(item) { put("item", `${item.courseId}/${item.id}`, { ...item, updatedAt: now() }); },
       setPublicLink(courseId, on) {
         const c = get().records.certificate[courseId]; if (!c || c.deleted) return;
         put("certificate", courseId, { ...c, publicLink: on, updatedAt: now() });

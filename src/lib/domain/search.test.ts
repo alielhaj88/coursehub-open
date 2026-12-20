@@ -24,3 +24,11 @@ describe("palette search", () => {
     expect(highlight("second order", "Second-order systems")).toEqual([[0, 12]]);
   });
 });
+
+import { fold } from "./search";
+describe("fold", () => {
+  it("folds case, accents and runs of punctuation like the title matcher", () => {
+    expect(fold("  Café — Heat-Exchanger (ε-NTU)!  ")).toBe("cafe heat exchanger ε ntu");
+    expect(fold("")).toBe("");
+  });
+});

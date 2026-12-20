@@ -10,8 +10,9 @@
 :where(.up) .hint { color: var(--ink-2); font-size: var(--t-12); }
 :where(.up) .hint .num { color: var(--ink); }
 .course { margin-top: 20px; }
-.course .panel-head .l { display: flex; align-items: baseline; gap: 12px; }
-.course .panel-head .l span { color: var(--ink-2); }
+.course .panel-head .l { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.course .panel-head .l h3 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.course .panel-head .l span { flex: none; color: var(--ink-2); white-space: nowrap; }
 .reward { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
 .reward b { color: var(--ink); font-weight: 500; }
 .reward .ic { color: var(--ink-3); }
@@ -30,9 +31,10 @@
 .todo b { display: block; font-weight: 500; }
 .todo span { color: var(--ink-2); font-size: var(--t-12); }
 :where(.rail) .blk { margin-top: 32px; }
-:where(.rail) .blk-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
-:where(.rail) .blk-h h3 { font-size: var(--t-13); font-weight: 600; }
-:where(.rail) .blk-h span { color: var(--ink-2); font-size: var(--t-12); }
+:where(.rail) .blk-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+:where(.rail) .blk-h h3 { flex: none; font-size: var(--t-13); font-weight: 600; }
+/* the aside (a course name, a range) never runs into the title: one line, cut with an ellipsis when long */
+:where(.rail) .blk-h span { min-width: 0; color: var(--ink-2); font-size: var(--t-12); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* app additions: the studied-today card, clickable section rows, the heading of the "Other courses" list */
 .todo.is-done .ic { color: var(--ink-2); }
@@ -91,7 +93,7 @@
   /* panel head: the title wraps under its own weight; the count stays in one piece beside or below it */
   .course .panel-head { height: auto; min-height: 52px; padding: 13px 16px; }
   .course .panel-head .l { flex-wrap: wrap; column-gap: 10px; row-gap: 2px; min-width: 0; }
-  .course .panel-head .l h3 { line-height: 1.35; }
+  .course .panel-head .l h3 { line-height: 1.35; white-space: normal; }
   .course .panel-head .l > span { white-space: nowrap; font-size: var(--t-13); }
   .course-body { padding: 8px 8px 6px; gap: 6px; }
   .course .cd .hide-m { display: none; }

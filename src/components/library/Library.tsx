@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useAllCourses } from "@/components/providers";
 import { AppFrame } from "@/components/shell/AppFrame";
-import { MobileHead } from "@/components/shell/MobileHead";
+import { MobileHead, SearchAction } from "@/components/shell/MobileHead";
 import { Icon } from "@/components/icons";
 import { CourseMap } from "@/components/map/CourseMap";
 import { useHydrated } from "@/lib/store/hooks";
@@ -13,6 +13,7 @@ import type { CourseMeta } from "@/lib/content/schema";
 import { FILTERS, matches, ordered, parseFilter, useLibrary, type Entry, type Filter, type Sort } from "./useLibrary";
 import { HeroTile, Tile } from "./Tiles";
 import { SortMenu } from "./SortMenu";
+import { CreateTile } from "./CreateTile";
 import { LibrarySkeletonBody, LibrarySkeletonHead } from "./LibrarySkeleton";
 
 const n = (k: number, one: string) => `${one}${k === 1 ? "" : "s"}`;
@@ -40,16 +41,16 @@ function Seg({ filter, counts, onFilter }: { filter: Filter; counts: Record<Filt
 
 const noop = () => {};
 
-/** Opens the import page: the way to add a course written with your own AI. */
-const ImportLink = ({ compact }: { compact?: boolean }) => compact
-  ? <Link className="btn btn-ghost btn-icon" href="/import" aria-label="Import a course"><Icon name="plus" /></Link>
-  : <Link className="btn" href="/import"><Icon name="plus" className="ic-sm" />Import</Link>;
+/** Opens the course generator, the main way to add a course. Importing a file lives on that page and at the foot of the library. */
+const CreateLink = ({ compact }: { compact?: boolean }) => compact
+  ? <Link className="btn btn-ghost btn-icon" href="/create" aria-label="Create a course"><Icon name="plus" /></Link>
+  : <Link className="btn" href="/create"><Icon name="plus" className="ic-sm" />Create course</Link>;
 
 /** Library while loading: the Suspense fallback (search params unknown) and the pre-hydration render. */
 export function LibraryLoading({ count, mobileHead }: { count: number; mobileHead?: ReactNode }) {
   return (
     <AppFrame active="library" mainClassName="lib" head={<LibrarySkeletonHead />}
-      mobileHead={mobileHead ?? <MobileHead title="Library" actions={count > 0 ? <SortMenu sort="recent" onSort={noop} compact /> : undefined} />}>
+      mobileHead={mobileHead ?? <MobileHead title="Library" actions={<>{count > 0 && <SortMenu sort="recent" onSort={noop} compact />}<SearchAction /></>} />}>
       <LibrarySkeletonBody count={count} />
     </AppFrame>
   );
@@ -82,7 +83,7 @@ export function Library({ courses: given }: { courses?: CourseMeta[] }) {
     window.history.replaceState(null, "", s ? `${pathname}?${s}` : pathname);
   };
 
-  const mobileHead = <MobileHead title="Library" actions={<>{courses.length > 0 && <SortMenu sort={sort} onSort={setSort} compact />}<ImportLink compact /></>} />;
+  const mobileHead = <MobileHead title="Library" actions={<>{courses.length > 0 && <SortMenu sort={sort} onSort={setSort} compact />}<CreateLink compact /><SearchAction /></>} />;
   if (!hydrated) return <LibraryLoading count={courses.length} mobileHead={mobileHead} />;
 
   if (courses.length === 0) {
@@ -105,7 +106,7 @@ export function Library({ courses: given }: { courses?: CourseMeta[] }) {
       <div className="tools">
         <Seg filter={filter} counts={counts} onFilter={setFilter} />
         <SortMenu sort={sort} onSort={setSort} />
-        <ImportLink />
+        <CreateLink />
       </div>
     </header>
   );
@@ -114,7 +115,7 @@ export function Library({ courses: given }: { courses?: CourseMeta[] }) {
     <AppFrame active="library" mainClassName="lib" mobileHead={mobileHead} head={head}>
       <div className="filters"><Seg filter={filter} counts={counts} onFilter={setFilter} /></div>
       <Grid list={ordered(entries, hero, sort).filter(e => matches(e, filter))} hero={hero} filter={filter} />
-      <p className="end">New courses are designed with Claude and appear here. <Link className="end-link" href="/import">Import one you made with your own AI.</Link></p>
+      <p className="end">Made a course file with your own AI? <Link className="end-link" href="/import">Import it.</Link></p>
     </AppFrame>
   );
 }
@@ -122,13 +123,18 @@ export function Library({ courses: given }: { courses?: CourseMeta[] }) {
 /** The tiles. Mounts after hydration, so `introAt` marks the first paint: maps mounted then draw in once. */
 function Grid({ list, hero, filter }: { list: Entry[]; hero: Entry | null; filter: Filter }) {
   const [introAt] = useState(() => performance.now());
+  // The create tile rides in the grid on All and Not started: right after the course you're on, or first.
+  const make = filter === "all" || filter === "new";
+  const at = make ? (list[0] && list[0] === hero ? 1 : 0) : -1;
+  const tiles: ReactNode[] = list.map((e, i) =>
+    e === hero
+      ? <HeroTile key={e.view.meta.id} e={e} order={i} introAt={introAt} solo={list.length === 1 && !make} />
+      : <Tile key={e.view.meta.id} e={e} order={i + (make && i >= at ? 1 : 0)} introAt={introAt} />,
+  );
+  if (make) tiles.splice(at, 0, <CreateTile key="create" order={at} introAt={introAt} />);
   return (
     <section className="grid" aria-label="Courses" aria-live="polite">
-      {list.length ? list.map((e, i) =>
-        e === hero
-          ? <HeroTile key={e.view.meta.id} e={e} order={i} introAt={introAt} solo={list.length === 1} />
-          : <Tile key={e.view.meta.id} e={e} order={i} introAt={introAt} />,
-      ) : <p className="none">{filter === "archived" ? "Nothing archived." : "No courses here yet."}</p>}
+      {tiles.length ? tiles : <p className="none">{filter === "archived" ? "Nothing archived." : "No courses here yet."}</p>}
     </section>
   );
 }
@@ -152,9 +158,10 @@ function FirstRun() {
     <section className="first" aria-label="No courses yet">
       <div className="first-in">
         <div className="sample"><CourseMap view={SAMPLE} w={400} h={200} numerals showHere={false} pad={30} /></div>
-        <h2>Your first course will appear here</h2>
-        <p>Courses are designed with Claude in Claude Code and land here automatically. Or write one with your own AI and import it.</p>
-        <p><Link className="btn btn-primary" href="/import"><Icon name="plus" className="ic-sm" />Import a course</Link></p>
+        <h2>Make your first course</h2>
+        <p>Tell CourseHub what you want to learn. A few questions later, AI plans the sections and writes every lesson, with checks and practice built in.</p>
+        <p className="first-go"><Link className="btn btn-primary btn-lg" href="/create"><Icon name="plus" className="ic-sm" />Create a course</Link></p>
+        <p className="first-alt">Have a course file already? <Link className="end-link" href="/import">Import it</Link></p>
       </div>
     </section>
   );

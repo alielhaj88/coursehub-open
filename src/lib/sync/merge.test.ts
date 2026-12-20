@@ -5,7 +5,7 @@ import { createCourseStore, completedLessons, nextStamp } from "@/lib/store/stor
 import { fixture } from "@/lib/domain/test-fixtures";
 import type { Records } from "@/lib/store/types";
 
-const empty = (): Records => ({ completion: {}, note: {}, override: {}, certificate: {}, work: {}, profile: {} });
+const empty = (): Records => ({ completion: {}, note: {}, override: {}, certificate: {}, work: {}, profile: {}, attempt: {}, review: {}, saved: {}, item: {}, chat: {} });
 const T0 = "2026-01-01T00:00:00.000Z", T1 = "2026-01-02T00:00:00.000Z", T2 = "2026-01-03T00:00:00.000Z";
 
 describe("sync merge helpers", () => {

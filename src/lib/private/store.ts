@@ -4,16 +4,33 @@ import { useStore } from "zustand";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { uniqueCourseId } from "@/lib/import/parse";
 import { parseCourseRow, type PrivateCourse } from "./row";
+import { deleteDeviceCourse, deviceCourses } from "./device";
 
 /** Courses that live in the database: all of the signed-in owner's, and for everyone the ones made public.
     `pending` until we know what there is to show. Starts empty so hydration matches the server. */
-export type DbCourse = PrivateCourse & { isPublic: boolean; mine: boolean; /** added by the person through Import: plain Markdown, never public */ imported: boolean };
+export type DbCourse = PrivateCourse & {
+  isPublic: boolean; mine: boolean;
+  /** added by the person through Import or Create: plain Markdown, never public */ imported: boolean;
+  /** created in the app by a visitor: kept on this device only (see device.ts) */ device?: boolean;
+};
 export type PrivateState = { status: "pending" | "ready"; userId: string | null; items: DbCourse[] };
 
 export const privateStore = createStore<PrivateState>(() => ({ status: "pending", userId: null, items: [] }));
 export const usePrivate = <T,>(sel: (s: PrivateState) => T) => useStore(privateStore, sel);
 
 export const CACHE_KEY = "coursehub:private";
+
+/** The database's courses plus the ones created on this device. */
+function withDevice(items: DbCourse[]): DbCourse[] {
+  let mine: DbCourse[] = [];
+  try { mine = deviceCourses().map(c => ({ meta: c.meta, bodies: c.bodies, isPublic: false, mine: true, imported: true, device: true })); } catch { /* storage blocked */ }
+  const db = items.filter(i => !i.device);
+  return [...db, ...mine.filter(d => !db.some(i => i.meta.id === d.meta.id))];
+}
+/** Re-reads this device's created courses (after one is saved or deleted). */
+export function refreshDeviceCourses() {
+  privateStore.setState(s => ({ items: withDevice(s.items) }));
+}
 type Row = { data: unknown; is_public?: unknown; mine?: unknown; imported?: unknown };
 const parseAll = (rows: Row[]): DbCourse[] => rows.flatMap(r => {
   const imported = r?.imported === true;
@@ -33,7 +50,7 @@ function writeCache(userId: string | null, rows: Row[]) {
 }
 function clear() {
   try { localStorage.removeItem(CACHE_KEY); } catch { /* storage blocked: nothing was cached either */ }
-  privateStore.setState({ userId: null, items: [] });
+  privateStore.setState({ userId: null, items: withDevice([]) });
 }
 
 let change: ((id: string, isPublic: boolean) => Promise<boolean>) | null = null;
@@ -47,7 +64,14 @@ const NOT_SIGNED_IN: ImportOutcome = { ok: false, reason: "signin", message: "Si
 /** Saves a checked course to the signed-in person's account under a fresh id. */
 export const importCourse = (c: PrivateCourse): Promise<ImportOutcome> => adder?.(c) ?? Promise.resolve(NOT_SIGNED_IN);
 /** Deletes one of the person's imported courses. Resolves to whether it happened. */
-export const deleteImportedCourse = (id: string) => remover?.(id) ?? Promise.resolve(false);
+export const deleteImportedCourse = (id: string): Promise<boolean> => {
+  if (privateStore.getState().items.some(i => i.meta.id === id && i.device)) {
+    const done = deleteDeviceCourse(id);
+    refreshDeviceCourses();
+    return Promise.resolve(done);
+  }
+  return remover?.(id) ?? Promise.resolve(false);
+};
 /** Show a course to visitors, or stop. Only the signed-in owner can; resolves to whether it happened. */
 export const setCoursePublic = (id: string, isPublic: boolean) => change?.(id, isPublic) ?? Promise.resolve(false);
 
@@ -57,7 +81,7 @@ export const setCoursePublic = (id: string, isPublic: boolean) => change?.(id, i
  */
 export function startPrivateCourses(db: SupabaseClient | null, onChange: () => void = () => {}): () => void {
   const cache = readCache();
-  if (cache) privateStore.setState({ userId: cache.userId, items: cache.items });
+  privateStore.setState(cache ? { userId: cache.userId, items: withDevice(cache.items) } : { items: withDevice([]) });
   if (!db) { privateStore.setState({ status: "ready" }); return () => {}; }
 
   /** undefined until the session is known; null for a visitor */
@@ -80,7 +104,7 @@ export function startPrivateCourses(db: SupabaseClient | null, onChange: () => v
     if (stopped || g !== gen) return;
     if (!rows) { privateStore.setState({ status: "ready" }); return; }
     writeCache(user, rows);
-    privateStore.setState({ status: "ready", userId: user, items: parseAll(rows) });
+    privateStore.setState({ status: "ready", userId: user, items: withDevice(parseAll(rows)) });
     onChange();
   }
 
@@ -95,7 +119,7 @@ export function startPrivateCourses(db: SupabaseClient | null, onChange: () => v
       gen++; uid = next;
       const held = privateStore.getState();
       if (held.userId && held.userId !== uid) clear();
-      if (!privateStore.getState().items.length) privateStore.setState({ status: "pending" });
+      if (!privateStore.getState().items.some(i => !i.device)) privateStore.setState({ status: "pending" });
       void load();
     }, 0);
   });

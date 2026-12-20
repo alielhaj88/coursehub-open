@@ -9,7 +9,7 @@ export type Row = { kind: Kind; key: string; data: Data; updated_at: string; del
 /** A row as selected from `records` during a pull. */
 export type RemoteRow = { kind: string; key: string; data: unknown; synced_at: string };
 
-export const KINDS: readonly Kind[] = ["completion", "note", "override", "certificate", "work", "profile"];
+export const KINDS: readonly Kind[] = ["completion", "note", "override", "certificate", "work", "profile", "attempt", "review", "saved", "item", "chat"];
 const isKind = (k: string): k is Kind => (KINDS as readonly string[]).includes(k);
 
 const split = (dirtyKey: string) => {

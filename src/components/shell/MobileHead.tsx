@@ -32,11 +32,12 @@ export function MobileHead({ title, back, backLabel, actions }: { title?: ReactN
   );
 }
 
-/** The m-head's search button (home.html, trophies.html): opens the palette sheet. */
+/** The m-head's search button, the way into search on iPhone (the tab bar has no Search tab): opens the palette sheet. */
 export function SearchAction() {
   const open = usePalette(s => s.open);
+  const isOpen = usePalette(s => s.isOpen);
   return (
-    <button type="button" className="btn btn-ghost btn-icon" aria-label="Search" onClick={open}>
+    <button type="button" className="btn btn-ghost btn-icon" aria-label="Search" aria-haspopup="dialog" aria-expanded={isOpen} onClick={open}>
       <Icon name="search" />
     </button>
   );

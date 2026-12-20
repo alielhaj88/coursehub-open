@@ -8,6 +8,8 @@ import { figures } from "./figures";
 import { Lab } from "./Lab";
 import { Commit } from "./Commit";
 import { Video } from "./Video";
+import { Stepper, Step } from "@/components/practice/Stepper";
+import { Code } from "@/components/practice/Code";
 
 export function Callout({ title = "Key result", children }: { title?: string; children: ReactNode }) {
   return (
@@ -63,7 +65,7 @@ function A({ href = "", ...rest }: ComponentProps<"a">) {
   return <a href={href} {...rest} {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} />;
 }
 
-export const mdxComponents = { Callout, Figure, Formula, SourceCard, Lab, Commit, Video, p: P, a: A };
+export const mdxComponents = { Callout, Figure, Formula, SourceCard, Lab, Commit, Video, Stepper, Step, Code, p: P, a: A };
 
 /** Server-side MDX: GFM, math via KaTeX. Class names come from the lesson CSS. */
 export function LessonMdx({ source }: { source: string }) {

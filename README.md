@@ -236,7 +236,12 @@ Every lesson has an "Ask about this lesson" chat. It is off until you add a key,
 | `TUTOR_ALLOWED_EMAILS` | Comma-separated emails that get the Claude tutor |
 | `GEMINI_API_KEY` | Everyone else, including visitors who never sign in, with Gemini's free tier |
 | `GEMINI_MODEL` | Optional: override the default Gemini model |
-| `GUEST_TUTOR_PER_IP_PER_DAY` / `GUEST_TUTOR_PER_DAY` | Optional: daily questions per visitor (default 15) and in total (default 300) |
+| `GUEST_TUTOR_PER_IP_PER_DAY` | Optional: tutor questions a day per visitor (default 15) |
+| `GUEST_AI_PER_DAY` | Optional: all guest AI requests a day in total: tutor, grading and Teach me (default 500; the older `GUEST_TUTOR_PER_DAY` still works) |
+| `GRADE_MODEL` | Optional: the Claude model for grading written answers and Teach me |
+| `CREATE_SECRET` | Optional: the key that signs courses made with Create a course (falls back to the AI keys) |
+
+The same keys power AI grading of written answers, Teach me in Practice, and Create a course in the Library, which plans and writes a full course from a topic. Signed-in people on the list use Claude; visitors use Gemini's free tier, and a visitor's created courses stay on their device. Each guest feature has its own daily allowance per visitor (see `src/lib/tutor/guest.ts` for the variable names).
 
 Set either key, or both. The free guest tutor is limited per visitor and per day so one person can't use up the shared quota; the daily counters live in Supabase and need `supabase/migrations/0005_guest_tutor.sql` (without it, they are counted in memory per server instead). Addresses are never stored, only keyed hashes. The server loads the lesson text itself, so the browser can't change what the model is told.
 
@@ -244,7 +249,7 @@ Set either key, or both. The free guest tutor is limited per visitor and per day
 
 Do these once, in order. You need a Supabase project and a Vercel account.
 
-For private courses, also run `supabase/migrations/0002_private_courses.sql` and `0003_course_visibility.sql` after the first migration, `0004_user_imports.sql` to let people import their own, and `0005_guest_tutor.sql` for the guest tutor's daily limits.
+For private courses, also run `supabase/migrations/0002_private_courses.sql` and `0003_course_visibility.sql` after the first migration, `0004_user_imports.sql` to let people import their own, `0005_guest_tutor.sql` for the guest tutor's daily limits, then `0006_practice_records.sql` and `0007_tutor_chats.sql` so practice progress and saved tutor chats sync.
 
 ### 1. Run the SQL migration
 

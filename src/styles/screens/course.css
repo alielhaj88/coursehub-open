@@ -12,6 +12,9 @@
   .course-pg .hero{ display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: stretch; }
   .course-pg .map-panel .panel-head .l{ display: flex; align-items: baseline; gap: 12px; min-width: 0; }
   .course-pg .map-panel .panel-head .l span{ color: var(--ink-2); white-space: nowrap; }
+  /* long AI-made section titles: the heading keeps its line, the section name shortens with an ellipsis */
+  .course-pg .map-panel .panel-head .l h3{ white-space: nowrap; flex: none; }
+  .course-pg .map-panel .panel-head .l span.leg-of{ overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .course-pg .legend{ display: flex; align-items: center; gap: 16px; color: var(--ink-3); font-size: var(--t-12); }
   .course-pg .legend span{ display: inline-flex; align-items: center; gap: 6px; }
   .course-pg .legend .ic{ width: 14px; height: 14px; }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense, useCallback, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { AppFrame } from "@/components/shell/AppFrame";
-import { MobileHead } from "@/components/shell/MobileHead";
+import { MobileHead, SearchAction } from "@/components/shell/MobileHead";
 import { Icon } from "@/components/icons";
 import { CourseMap } from "@/components/map/CourseMap";
 import { useCourse } from "@/components/providers";
@@ -15,6 +15,7 @@ import { fmtDate } from "@/lib/domain/format";
 import { Finish } from "./Finish";
 import { Syllabus } from "./Syllabus";
 import { CourseSkeleton } from "./CourseSkeleton";
+import { ConceptsPanel } from "@/components/practice/ConceptsPanel";
 
 const glyph = {
   start: <svg className="ic" viewBox="0 0 16 16"><path d="M8 3 13.2 12H2.8z" /></svg>,
@@ -50,7 +51,7 @@ export function Course({ courseId }: { courseId: string }) {
     <>
       <AppFrame
         active={courseId} className="course-pg"
-        mobileHead={<MobileHead back="/library" backLabel="Library" actions={editBtn("btn btn-ghost btn-icon", "Edit course")} />}
+        mobileHead={<MobileHead back="/library" backLabel="Library" actions={<>{editBtn("btn btn-ghost btn-icon", "Edit course")}<SearchAction /></>} />}
       >
         <nav className="crumbs" aria-label="Breadcrumb"><Link href="/library">Library</Link><span className="sep">/</span><span className="here">{meta.title}</span></nav>
         <header className="c-head">
@@ -97,6 +98,7 @@ export function Course({ courseId }: { courseId: string }) {
               <Finish view={view} reward={reward} why={rewardWhy} onEditReward={() => setEdit("reward")} />
             </div>
             <Syllabus view={view} reward={reward} lessonHref={lessonHref} />
+            <ConceptsPanel meta={meta} />
           </>
         )}
       </AppFrame>

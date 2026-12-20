@@ -27,7 +27,7 @@ describe("the example in the prompt", () => {
   });
   it("reads the questions", () => {
     const check = r.course.meta.sections[0].lessons[1];
-    expect(check.type === "check" && check.questions.map(q => q.answer)).toEqual([1, 2]);
+    expect(check.type === "check" && check.questions.map(q => (q.kind === "written" ? null : q.answer))).toEqual([1, 2]);
   });
   it("survives the shape a stored course row takes", () => {
     const row = parseCourseRow({ meta: r.course.meta, bodies: r.course.bodies });
