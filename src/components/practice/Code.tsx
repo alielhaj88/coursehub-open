@@ -4,6 +4,7 @@ import { Children, isValidElement, useContext, useEffect, useRef, useState, useS
 import { Icon } from "@/components/icons";
 import { LessonActions } from "@/components/lesson/LessonActions";
 import { useApp } from "@/lib/store/hooks";
+import { baseName, formatSize, MAX_FILE_BYTES, MAX_FILES, mimeOf } from "@/lib/practice/files";
 import { checkScore, onPyStatus, pyStatus, restart, runPython, warm, type RunResult } from "@/lib/practice/pyodide";
 import { recordAnswer } from "@/lib/practice/record";
 
@@ -11,6 +12,9 @@ import { recordAnswer } from "@/lib/practice/record";
 const textOf = (n: ReactNode): string => Children.toArray(n).map(c => (typeof c === "string" ? c : isValidElement(c) ? textOf((c.props as { children?: ReactNode }).children) : "")).join("");
 
 type Saved = { code?: string; out?: string; best?: number };
+/** A file the last run wrote, ready to download from an object URL. */
+type FileLink = { name: string; file: string; size: number; url: string };
+type Shown = RunResult & { links: FileLink[] };
 
 /**
  * A runnable Python cell. Starter code comes from `starter` or a fenced block inside. `checks` are
@@ -25,8 +29,17 @@ export function Code({ id, title, starter, checks, concepts, children }: { id: s
   const saveState = useApp(s => s.saveState);
   const [code, setCode] = useState(() => saved?.code ?? start);
   const [busy, setBusy] = useState(false);
-  const [res, setRes] = useState<RunResult | null>(null);
+  const [res, setShown] = useState<Shown | null>(null);
   const ran = useRef(false);
+  // Object URLs for the files on show; revoked when a new result replaces them and when the cell goes away.
+  const urls = useRef<string[]>([]);
+  const setRes = (r: RunResult | null) => {
+    urls.current.forEach(u => URL.revokeObjectURL(u));
+    const links = (r?.files ?? []).map(f => ({ name: f.name, file: baseName(f.name), size: f.size, url: URL.createObjectURL(new Blob([f.data as BlobPart], { type: mimeOf(f.name) })) }));
+    urls.current = links.map(l => l.url);
+    setShown(r ? { ...r, links } : null);
+  };
+  useEffect(() => () => { urls.current.forEach(u => URL.revokeObjectURL(u)); urls.current = []; }, []);
   const st = useSyncExternalStore(onPyStatus, () => pyStatus(sessionKey), () => undefined);
   const lines = code.split("\n").length;
 
@@ -89,6 +102,19 @@ export function Code({ id, title, starter, checks, concepts, children }: { id: s
           {res.error && <pre className="err">{res.error}</pre>}
           {/* eslint-disable-next-line @next/next/no-img-element -- data URLs from the Python run */}
           {res.figures.map((f, i) => <img key={i} src={`data:image/png;base64,${f}`} alt={`Figure ${i + 1} from this cell`} />)}
+        </div>
+      )}
+      {res && (res.links.length > 0 || res.filesOmitted > 0) && (
+        <div className="cell-files" role="group" aria-label="Files this run wrote" aria-live="polite">
+          <span className="cell-files-k">Files</span>
+          {res.links.map(l => (
+            <a key={l.url} className="cell-file" href={l.url} download={l.file} title={`Download ${l.name}`} aria-label={`Download ${l.name}, ${formatSize(l.size)}`}>
+              <Icon name="download" />
+              <span className="cell-file-n">{l.name}</span>
+              <span className="cell-file-s num">{formatSize(l.size)}</span>
+            </a>
+          ))}
+          {res.filesOmitted > 0 && <span className="cell-files-more"><span className="num">{res.filesOmitted}</span> {res.links.length ? "more " : ""}{res.filesOmitted === 1 ? "file" : "files"} not offered: over <span className="num">{MAX_FILE_BYTES / (1024 * 1024)}</span> MB, or past the first <span className="num">{MAX_FILES}</span></span>}
         </div>
       )}
       {checks && checks.length > 0 && res && (

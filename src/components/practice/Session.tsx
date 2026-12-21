@@ -11,7 +11,8 @@ import { masteryByConcept, band, bandLabel, type Mastery } from "@/lib/practice/
 import { recordAnswer } from "@/lib/practice/record";
 import { findLesson, type PracticeItem } from "@/lib/practice/items";
 import { QuestionItem, type AnswerResult } from "./QuestionItem";
-import { CardItem, RATINGS, type CardRating } from "./CardItem";
+import { ratingScore, type CardRating } from "@/lib/practice/ratings";
+import { CardItem } from "./CardItem";
 import { ConceptRing } from "./ConceptRing";
 import { usePunch } from "./Punch";
 
@@ -35,7 +36,7 @@ export function Session({ meta, title, items, focus, onExit }: { meta: CourseMet
   }, [cur, i, meta.id, punch]);
   const onRate = useCallback((rating: CardRating) => {
     if (!cur || cur.type !== "card") return;
-    const score = RATINGS.find(x => x.r === rating)!.score;
+    const score = ratingScore(rating);
     setDone(d => ({ ...d, [i]: score }));
     punch(recordAnswer({ courseId: meta.id, lessonId: cur.lessonId, itemId: cur.id, kind: "card", concepts: cur.concepts, score, first: true, source: "review", reviewable: true, grade: rating }));
     next();

@@ -1,9 +1,12 @@
 "use client";
+import { FILES_JS, MAX_DEPTH, MAX_ENTRIES, MAX_FILE_BYTES, MAX_FILES, type RunFile } from "./files";
 
 /*
  * Python in the browser: Pyodide in a worker made from a blob, so the page never freezes and no build step is
  * needed. One worker per lesson page; cells on the page share its globals and files, like a notebook.
  * Packages load from the imports a cell uses (numpy, pandas, matplotlib, scikit-learn are in the distribution).
+ * Files a run creates or changes in the working directory come back with the result, so a cell can offer them as
+ * downloads (lib/practice/files).
  */
 
 export const PYODIDE_VERSION = "0.29.5";
@@ -12,11 +15,14 @@ const BASE = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 export const RUN_LIMIT_MS = 45_000;
 
 export type CheckResult = { label: string; ok: boolean; error?: string };
-export type RunResult = { stdout: string; error?: string; figures: string[]; checks: CheckResult[] };
+export type { RunFile } from "./files";
+/** `files`: what the run wrote (new or changed), even when it ended in an error. `filesOmitted`: changed files left out for size or count. */
+export type RunResult = { stdout: string; error?: string; figures: string[]; checks: CheckResult[]; files: RunFile[]; filesOmitted: number };
 
 const WORKER = `
 importScripts("${BASE}pyodide.js");
 let py = null, out = [];
+${FILES_JS}
 const ready = (async () => {
   py = await loadPyodide({ indexURL: "${BASE}" });
   py.setStdout({ batched: s => out.push(s) });
@@ -36,7 +42,8 @@ onmessage = async (e) => {
   const { id, code, checks } = e.data;
   await ready;
   out = [];
-  let error, figures = [], results = [];
+  let error, figures = [], results = [], files = [], filesOmitted = 0, transfer = [], root = null, before = {};
+  try { root = py.FS.cwd(); before = snapshotFiles(py.FS, root, ${MAX_ENTRIES}, ${MAX_DEPTH}); } catch (_) { root = null; }
   try {
     await py.loadPackagesFromImports(code);
     if (/matplotlib/.test(code)) await py.runPythonAsync("import matplotlib\\nmatplotlib.use('Agg')");
@@ -53,7 +60,20 @@ onmessage = async (e) => {
     try { const v = await py.runPythonAsync("bool(" + expr + ")"); results.push({ label, ok: v === true }); }
     catch (err) { results.push({ label, ok: false, error: String(err && err.message || err).trim().split("\\n").pop() }); }
   }
-  postMessage({ type: "done", id, result: { stdout: out.join("\\n"), error, figures, checks: results } });
+  if (root) {
+    try {
+      const pick = changedFiles(before, snapshotFiles(py.FS, root, ${MAX_ENTRIES}, ${MAX_DEPTH}), ${MAX_FILE_BYTES}, ${MAX_FILES});
+      filesOmitted = pick.omitted;
+      for (const f of pick.files) {
+        try {
+          const b = py.FS.readFile(root + "/" + f.path);
+          const own = b.byteOffset === 0 && b.byteLength === b.buffer.byteLength ? b : b.slice();
+          files.push({ name: f.path, size: own.byteLength, data: own }); transfer.push(own.buffer);
+        } catch (_) { filesOmitted++; }
+      }
+    } catch (_) {}
+  }
+  postMessage({ type: "done", id, result: { stdout: out.join("\\n"), error, figures, checks: results, files, filesOmitted } }, transfer);
 };
 `;
 
@@ -98,13 +118,13 @@ export async function runPython(key: string, code: string, checks: [string, stri
   const s = sessions.get(key) ?? start(key);
   try { await s.ready; } catch {
     sessions.delete(key);
-    return { stdout: "", error: "Python couldn’t load. Check your connection, then run again.", figures: [], checks: checks.map(([label]) => ({ label, ok: false })) };
+    return { stdout: "", error: "Python couldn’t load. Check your connection, then run again.", figures: [], checks: checks.map(([label]) => ({ label, ok: false })), files: [], filesOmitted: 0 };
   }
   const id = ++s.seq;
   return new Promise<RunResult>(resolve => {
     const timer = setTimeout(() => {
       s.worker.terminate(); sessions.delete(key); setStatus(key, "loading"); status.delete(key);
-      resolve({ stdout: "", error: "The run went on too long and was stopped. The Python session restarted, so run earlier cells again first.", figures: [], checks: checks.map(([label]) => ({ label, ok: false })) });
+      resolve({ stdout: "", error: "The run went on too long and was stopped. The Python session restarted, so run earlier cells again first.", figures: [], checks: checks.map(([label]) => ({ label, ok: false })), files: [], filesOmitted: 0 });
     }, RUN_LIMIT_MS);
     s.pending.set(id, { resolve, timer });
     s.worker.postMessage({ id, code, checks });
