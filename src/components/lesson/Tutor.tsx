@@ -1,5 +1,6 @@
 "use client";
 import { localPayload } from "@/lib/private/device";
+import { STATUS_MARK } from "@/lib/tutor/course";
 import "@/styles/screens/tutor.css";
 import { useEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type RefObject, type FormEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
@@ -169,6 +170,8 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
   const saved = useRef({ key: start.key, json: JSON.stringify(start.messages) });
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  /** What the tutor is reading from elsewhere in the course, while it reads. */
+  const [reading, setReading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [md, setMd] = useState<Render | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -234,7 +237,7 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
     if (!q || busy) return;
     const sent: Msg[] = [...history.filter(m => m.content.trim()), { role: "user", content: q }];
     setMsgs([...sent, { role: "assistant", content: "" }]);
-    setInput(""); setError(null); setBusy(true); pinned.current = true;
+    setInput(""); setError(null); setBusy(true); setReading(null); pinned.current = true;
     const ctrl = new AbortController();
     abort.current = ctrl;
     const append = (chunk: string) => setMsgs(ms => {
@@ -248,7 +251,7 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
       const res = await fetch("/api/tutor", {
         method: "POST", signal: ctrl.signal,
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ courseId, lessonId, messages: sent, local: localPayload(courseId, [lessonId]) }),
+        body: JSON.stringify({ courseId, lessonId, messages: sent, local: localPayload(courseId, "all") }),
       });
       if (!res.ok || !res.body) {
         const code = res.status === 429 ? ((await res.json().catch(() => null)) as { error?: string } | null)?.error : undefined;
@@ -256,11 +259,26 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
         return;
       }
       const reader = res.body.getReader(), dec = new TextDecoder();
+      // status lines ("Reading section 1…") arrive between marks; everything else is the answer
+      let pending = "";
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        const chunk = dec.decode(value, { stream: true });
-        if (chunk) { got = true; append(chunk); }
+        pending += dec.decode(value, { stream: true });
+        let text = "";
+        for (;;) {
+          const a = pending.indexOf(STATUS_MARK);
+          if (a < 0) { text += pending; pending = ""; break; }
+          text += pending.slice(0, a);
+          const b = pending.indexOf(STATUS_MARK, a + 1);
+          if (b < 0) { pending = pending.slice(a); break; }
+          try {
+            const s = JSON.parse(pending.slice(a + 1, b)) as { reading?: unknown };
+            if (typeof s.reading === "string") setReading(s.reading);
+          } catch { /* not a status line */ }
+          pending = pending.slice(b + 1);
+        }
+        if (text) { got = true; setReading(null); append(text); }
       }
     } catch {
       if (ctrl.signal.aborted) return;
@@ -268,7 +286,7 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
       else setError(errorText(0));
     } finally {
       if (abort.current === ctrl) abort.current = null;
-      setBusy(false);
+      setBusy(false); setReading(null);
       // a failed question keeps its text but drops the empty answer
       setMsgs(ms => (ms.at(-1)?.role === "assistant" && !ms.at(-1)!.content ? ms.slice(0, -1) : ms));
     }
@@ -310,7 +328,7 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
         <div className="tutor-body" ref={body} onScroll={onScroll} aria-live="polite" aria-busy={busy}>
           {msgs.length === 0 && !error ? (
             <div className="tutor-empty">
-              <p>Ask anything about this lesson. Answers are based on the lesson’s own text.</p>
+              <p>Ask anything about this lesson, or about any part of the course. Answers are based on the course’s own text.</p>
               <div className="tutor-sugg">
                 {SUGGEST.map(s => <button key={s} type="button" className="tutor-chip" onClick={() => void ask([], s)}>{s}</button>)}
                 {teachHref && <Link className="tutor-chip tutor-teach" href={teachHref} onClick={onClose}><Icon name="practice" />Teach me: questions that adapt as I answer</Link>}
@@ -319,7 +337,11 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
           ) : msgs.map((m, i) => m.role === "user"
             ? <div key={i} className="tutor-msg user"><p>{m.content}</p></div>
             : m.content ? <div key={i} className="tutor-msg bot"><Reply text={m.content} md={md} /></div> : null)}
-          {waiting && <div className="tutor-wait" aria-label="Thinking"><i /><i /><i /></div>}
+          {busy && (waiting || reading) && (
+            <div className="tutor-wait" role="status" aria-label={reading ? undefined : "Thinking"}>
+              <i /><i /><i />{reading && <span>{reading}…</span>}
+            </div>
+          )}
           {error && (
             <div className="tutor-err" role="alert">
               <p>{error}</p>

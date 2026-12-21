@@ -98,7 +98,9 @@
 .tutor-md hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 .tutor-md .katex-display { margin: 12px 0; padding: 4px 0; overflow-x: auto; overflow-y: hidden; }
 
-.tutor-wait { display: flex; gap: 5px; padding: 8px 0; }
+.tutor-wait { display: flex; align-items: center; gap: 5px; padding: 8px 0; }
+.tutor-wait span { min-width: 0; margin-left: 5px; color: var(--ink-3); font-size: var(--t-13); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: tutor-fade 0.24s var(--ease-out) both; }
+@keyframes tutor-fade { from { opacity: 0; transform: translateY(2px); } }
 .tutor-wait i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); animation: tutor-dot 1.2s var(--ease-out) infinite; }
 .tutor-wait i:nth-child(2) { animation-delay: 0.15s; }
 .tutor-wait i:nth-child(3) { animation-delay: 0.3s; }
@@ -147,6 +149,7 @@
   .tutor-fab, .tutor-fab::after { animation: none; }
   .tutor-fab:hover { transform: translateZ(0); }
   .tutor-wait i { animation: none; opacity: 0.6; }
+  .tutor-wait span { animation: none; }
 }
 .tutor-teach { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
 .tutor-teach svg { width: 16px; height: 16px; color: var(--ink-3); flex: none; }

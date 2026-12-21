@@ -44,7 +44,7 @@ describe("systemPrompt", () => {
   it("holds the rules and the lesson", () => {
     const p = systemPrompt(meta, lesson.id, bodies[lesson.id])!;
     expect(p).toContain("<lesson>");
-    expect(p).toContain(`Lesson: ${lesson.title}`);
+    expect(p).toContain(`Lesson: 1.1 ${lesson.title}`);
     expect(p).toContain(`Course: ${meta.title}`);
   });
 

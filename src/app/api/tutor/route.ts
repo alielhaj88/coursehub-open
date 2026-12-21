@@ -1,12 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { hasCourse, loadCourse } from "@/lib/content/load";
-import { parseCourseRow } from "@/lib/private/row";
-import { openLocal } from "@/lib/ai/server";
-import type { LocalCourse } from "@/lib/create/local";
+import { readableCourse } from "@/lib/ai/server";
 import { systemPrompt, trimHistory, TutorRequest } from "@/lib/tutor/prompt";
-import { geminiChunks, streamGemini } from "@/lib/tutor/gemini";
+import { geminiChunks, geminiContents, streamGemini, type GeminiContent, type GeminiPart } from "@/lib/tutor/gemini";
 import { clientIp, takeGuestQuota } from "@/lib/tutor/guest";
+import { CLAUDE_TOOLS, GEMINI_TOOLS, runTool, statusLine, type TutorCourse } from "@/lib/tutor/course";
 
 /*
  * The lesson tutor. Both API keys are read here, on the server, and never reach the browser.
@@ -17,7 +15,9 @@ import { clientIp, takeGuestQuota } from "@/lib/tutor/guest";
  *    GEMINI_API_KEY, limited per visitor and per day (see lib/tutor/guest). Guests only get the built-in
  *    courses, plus their own imports if they are signed in.
  *
- * The lesson text is loaded here too, so the browser can't put anything else in the system prompt.
+ * The course is loaded here too, so the browser can't put anything else in the system prompt. Every question
+ * carries the current lesson and an outline of the whole course; the tutor reads other lessons in full only
+ * when a question needs them, through the read_section and read_lessons tools (lib/tutor/course).
  */
 
 export const maxDuration = 60;
@@ -67,24 +67,19 @@ async function signedIn(request: Request): Promise<{ db: SupabaseClient; id: str
   return { db, id: data.user.id, email: data.user.email };
 }
 
-/** The lesson's system prompt: a built-in course, or one in the database this person may read. */
-async function lessonPrompt(db: SupabaseClient | null, courseId: string, lessonId: string, local?: LocalCourse): Promise<string | null> {
-  if (hasCourse(courseId)) {
-    const { meta, bodies } = loadCourse(courseId);
-    return systemPrompt(meta, lessonId, bodies[lessonId] ?? "");
-  }
-  if (local) {
-    const course = openLocal(local, courseId);
-    return course ? systemPrompt(course.meta, lessonId, course.bodies[lessonId] ?? "") : null;
-  }
-  if (!db) return null;
-  let res = await db.from("courses").select("data,imported").eq("id", courseId).maybeSingle();
-  // before migration 0004 the `imported` column doesn't exist
-  if (res.error?.code === "42703") res = await db.from("courses").select("data").eq("id", courseId).maybeSingle();
-  if (res.error || !res.data) return null;
-  const row = res.data as { data: unknown; imported?: boolean };
-  const course = parseCourseRow(row.data, row.imported === true);
-  return course ? systemPrompt(course.meta, lessonId, course.bodies[lessonId] ?? "") : null;
+/** Rounds of reading the tutor may do for one question before it has to answer. */
+const MAX_READ_ROUNDS = 3;
+/** Most course text one question may read in total (about 60K tokens). */
+const MAX_READ_TOTAL = 250_000;
+
+/** Runs the tool calls of one round, within the question's reading budget. */
+function readFor(course: TutorCourse, calls: { name: string; input: unknown }[], used: { chars: number }) {
+  return calls.map(c => {
+    if (used.chars >= MAX_READ_TOTAL) return { ok: false, text: "You have read as much of the course as one answer allows. Answer from what you have read.", label: "" };
+    const r = runTool(course, c.name, c.input);
+    used.chars += r.text.length;
+    return r;
+  });
 }
 
 export async function POST(request: Request) {
@@ -114,20 +109,26 @@ export async function POST(request: Request) {
     if (quota === "total") return fail(429, "daily-limit-all");
   }
 
-  const system = await lessonPrompt(user?.db ?? null, courseId, lessonId, local).catch(() => null);
-  if (!system) return fail(404, "lesson-not-found");
-  if (!member && geminiKey) return guestAnswer(request, geminiKey, system, history);
+  const course = await readableCourse(user?.db ?? null, courseId, local).catch(() => null);
+  const system = course && systemPrompt(course.meta, lessonId, course.bodies[lessonId] ?? "", course);
+  if (!course || !system) return fail(404, "lesson-not-found");
+  if (!member && geminiKey) return guestAnswer(request, geminiKey, system, history, course);
   if (!member) return fail(503, "not-configured");
 
   const client = new Anthropic();
-  const stream = client.messages.stream({
+  const convo: Anthropic.MessageParam[] = history.map(t => ({ role: t.role, content: t.content }));
+  const ask = (round: number) => client.messages.stream({
     model: MODEL,
     max_tokens: MAX_TOKENS,
     output_config: { effort: "low" },
+    tools: CLAUDE_TOOLS,
+    // after the last reading round the tutor has to answer
+    tool_choice: { type: round < MAX_READ_ROUNDS ? "auto" : "none" },
     system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-    messages: history,
+    messages: convo,
     metadata: { user_id: member.id },
   }, { signal: request.signal });
+  let stream = ask(0);
 
   // Wait for the first event so a bad key or an overloaded API returns a status, not a broken stream.
   const events = stream[Symbol.asyncIterator]();
@@ -143,15 +144,38 @@ export async function POST(request: Request) {
   const enc = new TextEncoder();
   const out = new ReadableStream<Uint8Array>({
     async start(controller) {
+      let wrote = false, gap = false;
       const send = (ev: Anthropic.MessageStreamEvent) => {
-        if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") controller.enqueue(enc.encode(ev.delta.text));
+        if (ev.type !== "content_block_delta" || ev.delta.type !== "text_delta" || !ev.delta.text) return;
+        // text written before a reading round stays apart from the answer that follows it
+        controller.enqueue(enc.encode(gap ? `\n\n${ev.delta.text}` : ev.delta.text));
+        wrote = true; gap = false;
       };
+      const used = { chars: 0 };
       try {
-        if (!first.done) send(first.value);
-        for (let r = await events.next(); !r.done; r = await events.next()) send(r.value);
-        const final = await stream.finalMessage();
-        if (final.stop_reason === "refusal") controller.enqueue(enc.encode("\n\n*I can't help with that one. Try asking about the lesson another way.*"));
-        else if (final.stop_reason === "max_tokens") controller.enqueue(enc.encode("\n\n*The answer was cut short. Ask me to continue.*"));
+        let it = events, head: IteratorResult<Anthropic.MessageStreamEvent> | null = first;
+        for (let round = 0; ; round++) {
+          if (head && !head.done) send(head.value);
+          for (let r = await it.next(); !r.done; r = await it.next()) send(r.value);
+          const final = await stream.finalMessage();
+          const calls = final.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
+          if (final.stop_reason === "tool_use" && calls.length && round < MAX_READ_ROUNDS) {
+            const runs = readFor(course, calls, used);
+            const labels = [...new Set(runs.map(r => r.label).filter(Boolean))];
+            if (labels.length) controller.enqueue(enc.encode(statusLine(labels.join(" and "))));
+            convo.push({ role: "assistant", content: final.content });
+            convo.push({ role: "user", content: calls.map((c, i) => ({ type: "tool_result" as const, tool_use_id: c.id, content: runs[i].text, ...(runs[i].ok ? {} : { is_error: true }) })) });
+            gap = wrote;
+            stream = ask(round + 1);
+            it = stream[Symbol.asyncIterator]();
+            head = null;
+            continue;
+          }
+          if (final.stop_reason === "refusal") controller.enqueue(enc.encode("\n\n*I can't help with that one. Try asking about the lesson another way.*"));
+          else if (final.stop_reason === "max_tokens") controller.enqueue(enc.encode("\n\n*The answer was cut short. Ask me to continue.*"));
+          else if (!wrote) controller.enqueue(enc.encode("*I couldn't come up with an answer. Try asking again.*"));
+          break;
+        }
       } catch (e) {
         if (!request.signal.aborted) {
           console.error("Tutor: stream failed", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e);
@@ -167,11 +191,16 @@ export async function POST(request: Request) {
   });
 }
 
-/** The free tutor: Gemini's streamed answer, passed on as plain text like Claude's. */
-async function guestAnswer(request: Request, key: string, system: string, history: NonNullable<ReturnType<typeof trimHistory>>) {
+/**
+ * The free tutor: Gemini's streamed answer, passed on as plain text like Claude's. Gemini may ask to read other
+ * lessons once per question; that second request comes out of the visitor's daily allowance like a question.
+ */
+async function guestAnswer(request: Request, key: string, system: string, history: NonNullable<ReturnType<typeof trimHistory>>, course: TutorCourse) {
   const ctrl = new AbortController();
   request.signal.addEventListener("abort", () => ctrl.abort());
-  const res = await streamGemini({ key, model: process.env.GEMINI_MODEL, system, history, signal: ctrl.signal });
+  const model = process.env.GEMINI_MODEL;
+  const contents: GeminiContent[] = geminiContents(history);
+  const res = await streamGemini({ key, model, system, history: contents, tools: GEMINI_TOOLS, signal: ctrl.signal });
   if (!res.ok) return fail(res.status, res.error);
 
   const enc = new TextEncoder();
@@ -180,11 +209,37 @@ async function guestAnswer(request: Request, key: string, system: string, histor
     async start(controller) {
       const note = (t: string) => controller.enqueue(enc.encode(t));
       let any = false, finish: string | null = null, blocked = false;
-      try {
-        for await (const c of geminiChunks(res.body)) {
-          if (c.text) { any = true; note(c.text); }
+      const read = async (body: ReadableStream<Uint8Array>, gap: boolean) => {
+        const parts: GeminiPart[] = [];
+        for await (const c of geminiChunks(body)) {
+          if (c.text) { note(gap && !any ? `\n\n${c.text}` : c.text); gap = false; any = true; }
           if (c.finish) finish = c.finish;
           if (c.blocked) blocked = true;
+          parts.push(...c.parts);
+        }
+        return parts;
+      };
+      try {
+        const parts = await read(res.body, false);
+        const calls = parts.filter(p => p.functionCall?.name);
+        if (calls.length && !blocked) {
+          const quota = await takeGuestQuota(clientIp(request.headers), key);
+          if (quota !== "ok") {
+            note(`${any ? "\n\n" : ""}*To answer this I'd need to read other parts of the course, and the free tutor has reached its limit for now. Try again later, or ask about this lesson.*`);
+            controller.close();
+            return;
+          }
+          const runs = readFor(course, calls.map(c => ({ name: c.functionCall!.name, input: c.functionCall!.args })), { chars: 0 });
+          const labels = [...new Set(runs.map(r => r.label).filter(Boolean))];
+          if (labels.length) note(statusLine(labels.join(" and ")));
+          contents.push({ role: "model", parts });
+          contents.push({ role: "user", parts: calls.map((c, i) => ({ functionResponse: { ...(c.functionCall!.id ? { id: c.functionCall!.id } : {}), name: c.functionCall!.name, response: { content: runs[i].text } } })) });
+          const gap = any;
+          any = false; finish = null;
+          // no tools on the second request: it has to answer
+          const next = await streamGemini({ key, model, system, history: contents, signal: ctrl.signal });
+          if (!next.ok) { note(`${gap ? "\n\n" : ""}*I couldn't read the rest of the course just now. Try asking again.*`); controller.close(); return; }
+          await read(next.body, gap);
         }
         if (finish === "MAX_TOKENS") note("\n\n*The answer was cut short. Ask me to continue.*");
         else if (blocked || (finish && REFUSED.has(finish))) note("\n\n*I can't help with that one. Try asking about the lesson another way.*");

@@ -93,3 +93,112 @@ describe("without a Gemini key", () => {
     expect((await post({ probe: true })).status).toBe(503);
   });
 });
+
+describe("reading the rest of the course", () => {
+  const meta = loadCourse(courseId).meta;
+  const firstOfSection1 = meta.sections[0].lessons[0];
+  const lastLesson = meta.sections.at(-1)!.lessons.at(-1)!;
+  const summarize = { courseId, lessonId: lastLesson.id, messages: [{ role: "user", content: "Summarize section 1" }] };
+  const MARK = "\u001e";
+
+  it("lets the guest tutor read a section once, then answer without tools", async () => {
+    const call = `data: ${JSON.stringify({ candidates: [{ content: { role: "model", parts: [{ functionCall: { name: "read_section", args: { section: 1 } }, thoughtSignature: "sig-1" }] }, finishReason: "STOP" }] })}\n\n`;
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(call, { status: 200 }))
+      .mockResolvedValueOnce(new Response(sse("Section 1 ", "covers feedback."), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await post(summarize);
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).toContain(`${MARK}{"reading":"Reading section 1: ${meta.sections[0].title}"}${MARK}`);
+    expect(text.split(MARK).at(-1)).toBe("Section 1 covers feedback.");
+
+    const first = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(first.tools[0].functionDeclarations.map((f: { name: string }) => f.name)).toEqual(["read_section", "read_lessons"]);
+    expect(first.systemInstruction.parts[0].text).toContain("<course_outline>");
+    const second = JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body));
+    expect(second.tools).toBeUndefined();
+    expect(second.contents.at(-2)).toEqual({ role: "model", parts: [{ functionCall: { name: "read_section", args: { section: 1 } }, thoughtSignature: "sig-1" }] });
+    const reply = second.contents.at(-1).parts[0].functionResponse;
+    expect(reply.name).toBe("read_section");
+    expect(reply.response.content).toContain(`<lesson id="${firstOfSection1.id}"`);
+  });
+
+  it("answers ordinary questions in one request, with no status line", async () => {
+    const fetchMock = vi.fn(async () => new Response(sse("Just this lesson."), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await post(ask);
+    expect(await res.text()).toBe("Just this lesson.");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Claude tutor", () => {
+  const meta = loadCourse(courseId).meta;
+  const target = meta.sections[0].lessons.at(-1)!;
+  const here = meta.sections.at(-1)!.lessons.at(-1)!;
+  const anthropicSse = (blocks: ({ type: "text"; text: string } | { type: "tool_use"; id: string; name: string; input: unknown })[], stop: string) => {
+    const ev = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+    let out = ev("message_start", { message: { id: "msg_1", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 0 } } });
+    blocks.forEach((b, index) => {
+      if (b.type === "text") {
+        out += ev("content_block_start", { index, content_block: { type: "text", text: "" } });
+        out += ev("content_block_delta", { index, delta: { type: "text_delta", text: b.text } });
+      } else {
+        out += ev("content_block_start", { index, content_block: { type: "tool_use", id: b.id, name: b.name, input: {} } });
+        out += ev("content_block_delta", { index, delta: { type: "input_json_delta", partial_json: JSON.stringify(b.input) } });
+      }
+      out += ev("content_block_stop", { index });
+    });
+    out += ev("message_delta", { delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: 5 } });
+    out += ev("message_stop", {});
+    return new Response(out, { status: 200, headers: { "content-type": "text/event-stream" } });
+  };
+
+  beforeEach(() => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-test");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://db.example.test");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "pk-test");
+    vi.doMock("@supabase/supabase-js", () => ({
+      createClient: () => ({ auth: { getUser: async () => ({ data: { user: { id: "user-1", email: "learner@example.test" } }, error: null }) } }),
+    }));
+  });
+  afterEach(() => { vi.doUnmock("@supabase/supabase-js"); });
+
+  it("reads another lesson with a tool, then answers, passing the whole assistant turn back", async () => {
+    const bodies: { tools?: { name: string }[]; tool_choice?: { type: string }; messages: { role: string; content: unknown }[]; system: { text: string }[] }[] = [];
+    const fetchMock = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return bodies.length === 1
+        ? anthropicSse([{ type: "tool_use", id: "tu_1", name: "read_lessons", input: { lesson_ids: [target.id] } }], "tool_use")
+        : anthropicSse([{ type: "text", text: "That lesson explains it." }], "end_turn");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await post({ courseId, lessonId: here.id, messages: [{ role: "user", content: `What did ${target.title} say?` }] }, { authorization: "Bearer token" });
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).toContain(`"reading":"Reading ${target.title}"`);
+    expect(text.split("\u001e").at(-1)).toBe("That lesson explains it.");
+    expect(bodies).toHaveLength(2);
+    expect(bodies[0].tools!.map(t => t.name)).toEqual(["read_section", "read_lessons"]);
+    expect(bodies[0].tool_choice).toEqual({ type: "auto" });
+    expect(bodies[0].system[0].text).toContain("<course_outline>");
+    const [, assistant, results] = bodies[1].messages;
+    expect(assistant).toEqual({ role: "assistant", content: [{ type: "tool_use", id: "tu_1", name: "read_lessons", input: { lesson_ids: [target.id] } }] });
+    expect(results.role).toBe("user");
+    expect(JSON.stringify(results.content)).toContain(`<lesson id=\\"${target.id}\\"`);
+  });
+
+  it("has to answer after three rounds of reading", async () => {
+    const bodies: { tool_choice?: { type: string } }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: unknown, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return bodies.length <= 3
+        ? anthropicSse([{ type: "tool_use", id: `tu_${bodies.length}`, name: "read_section", input: { section: 1 } }], "tool_use")
+        : anthropicSse([{ type: "text", text: "Done reading." }], "end_turn");
+    }));
+    const res = await post({ courseId, lessonId: here.id, messages: [{ role: "user", content: "Everything please" }] }, { authorization: "Bearer token" });
+    expect((await res.text()).split("\u001e").at(-1)).toBe("Done reading.");
+    expect(bodies.map(b => b.tool_choice?.type)).toEqual(["auto", "auto", "auto", "none"]);
+  });
+});

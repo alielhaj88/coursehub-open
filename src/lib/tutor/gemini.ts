@@ -10,12 +10,20 @@ export const GEMINI_MODEL = "gemini-3.5-flash-lite";
 /** Guests get shorter answers than signed-in people: it stretches the free quota. */
 export const GEMINI_MAX_TOKENS = 2500;
 
-export type GeminiChunk = { text: string; finish: string | null; blocked: boolean };
+/** One part of a Gemini message, kept whole so a function call's thought signature goes back unchanged. */
+export type GeminiPart = { text?: string; thought?: boolean; thoughtSignature?: string; functionCall?: { id?: string; name: string; args?: Record<string, unknown> }; functionResponse?: unknown };
+export type GeminiContent = { role: "user" | "model"; parts: GeminiPart[] };
+export type GeminiChunk = { text: string; finish: string | null; blocked: boolean; parts: GeminiPart[] };
 
-export function geminiRequestBody(system: string, history: Turn[]) {
+export const geminiContents = (history: Turn[]): GeminiContent[] =>
+  history.map(t => ({ role: t.role === "assistant" ? "model" : "user", parts: [{ text: t.content }] }));
+
+export function geminiRequestBody(system: string, history: Turn[] | GeminiContent[], tools?: unknown[]) {
+  const contents = history.length && "parts" in history[0] ? history as GeminiContent[] : geminiContents(history as Turn[]);
   return {
     systemInstruction: { parts: [{ text: system }] },
-    contents: history.map(t => ({ role: t.role === "assistant" ? "model" : "user", parts: [{ text: t.content }] })),
+    contents,
+    ...(tools?.length ? { tools } : {}),
     generationConfig: { maxOutputTokens: GEMINI_MAX_TOKENS, temperature: 0.4 },
   };
 }
@@ -24,11 +32,12 @@ export function geminiRequestBody(system: string, history: Turn[]) {
 function chunkOf(block: string): GeminiChunk | null {
   const data = block.split(/\r?\n/).filter(l => l.startsWith("data:")).map(l => l.slice(5).trimStart()).join("\n");
   if (!data || data === "[DONE]") return null;
-  let json: { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] }; finishReason?: string }[]; promptFeedback?: { blockReason?: string } };
+  let json: { candidates?: { content?: { parts?: GeminiPart[] }; finishReason?: string }[]; promptFeedback?: { blockReason?: string } };
   try { json = JSON.parse(data); } catch { return null; }
   const cand = json.candidates?.[0];
-  const text = (cand?.content?.parts ?? []).filter(p => !p.thought && typeof p.text === "string").map(p => p.text).join("");
-  return { text, finish: cand?.finishReason ?? null, blocked: !!json.promptFeedback?.blockReason };
+  const parts = (cand?.content?.parts ?? []).filter(p => p && typeof p === "object");
+  const text = parts.filter(p => !p.thought && typeof p.text === "string").map(p => p.text).join("");
+  return { text, finish: cand?.finishReason ?? null, blocked: !!json.promptFeedback?.blockReason, parts };
 }
 
 /** Reads Gemini's `alt=sse` stream and yields each event. */
@@ -54,14 +63,14 @@ export async function* geminiChunks(body: ReadableStream<Uint8Array>): AsyncGene
 export type GeminiResult = { ok: true; body: ReadableStream<Uint8Array> } | { ok: false; status: 429 | 502 | 503; error: "busy" | "upstream" | "not-configured" };
 
 /** Starts a streamed answer. Maps Google's errors to the codes the tutor route returns. */
-export async function streamGemini(opts: { key: string; model?: string; system: string; history: Turn[]; signal: AbortSignal }): Promise<GeminiResult> {
+export async function streamGemini(opts: { key: string; model?: string; system: string; history: Turn[] | GeminiContent[]; tools?: unknown[]; signal: AbortSignal }): Promise<GeminiResult> {
   const model = opts.model || GEMINI_MODEL;
   let res: Response;
   try {
     res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
       method: "POST", signal: opts.signal,
       headers: { "Content-Type": "application/json", "x-goog-api-key": opts.key },
-      body: JSON.stringify(geminiRequestBody(opts.system, opts.history)),
+      body: JSON.stringify(geminiRequestBody(opts.system, opts.history, opts.tools)),
     });
   } catch (e) {
     if (!opts.signal.aborted) console.error("Guest tutor: Gemini request failed", e instanceof Error ? e.message : e);
