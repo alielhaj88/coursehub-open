@@ -7,6 +7,7 @@ import { useApp } from "@/lib/store/hooks";
 import { privateStore, startPrivateCourses, usePrivate } from "@/lib/private/store";
 import { Toasts } from "@/components/shell/Toasts";
 import { Palette } from "@/components/palette/Palette";
+import { SidebarShortcut } from "@/components/shell/sidebarPref";
 import { CelebrationHost } from "@/components/celebrate/CelebrationHost";
 import { SmoothDetails } from "@/components/motion/SmoothDetails";
 import { Pip } from "@/components/pip/Pip";
@@ -45,6 +46,7 @@ export function Providers({ courses, children }: { courses: CourseMeta[]; childr
     <CoursesContext value={all}>
       {children}
       <Palette />
+      <SidebarShortcut />
       <Toasts />
       <CelebrationHost />
       <SmoothDetails />

@@ -15,7 +15,7 @@ export const themeScript = `(() => {
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", t === "light" ? "#FBFBFA" : "#0A0A0B"));
   };
   apply();
-  // lesson outline hidden on this device: set before paint so the page never flashes the sidebar
+  // sidebar (app sidebar and lesson outline) hidden on this device: set before paint so it never flashes
   try { if (localStorage.getItem("coursehub:outline") === "hidden") document.documentElement.dataset.outline = "hidden"; } catch (e) {}
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", apply);
   window.addEventListener("storage", (e) => { if (e.key === k) apply(); });

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import { LogoMark } from "@/components/logo";
@@ -11,6 +11,7 @@ import { deriveCourse } from "@/lib/domain/derive";
 import { activeFromPath } from "./active";
 import { useMe } from "./useMe";
 import { Sk } from "./Skeleton";
+import { SIDEBAR_KEYS, setSidebarHidden, useSidebarHidden } from "./sidebarPref";
 
 const SK_WIDTHS = [108, 92, 100];
 
@@ -23,6 +24,12 @@ export function Sidebar({ active }: { active?: string }) {
   const completion = useApp(s => s.records.completion);
   const openPalette = usePalette(s => s.open);
   const me = useMe();
+  const hidden = useSidebarHidden();
+  const hideRef = useRef<HTMLButtonElement>(null);
+  const showRef = useRef<HTMLButtonElement>(null);
+  // Clicking moves focus to the button that undoes it, so keyboard users never land on a hidden control.
+  const hide = () => { setSidebarHidden(true); showRef.current?.focus(); };
+  const show = () => { setSidebarHidden(false); hideRef.current?.focus(); };
 
   const inProgress = useMemo(() => {
     const done = new Map<string, Set<string>>();
@@ -42,8 +49,15 @@ export function Sidebar({ active }: { active?: string }) {
   );
 
   return (
-    <nav className="nav" aria-label="Primary">
-      <div className="brand"><LogoMark />CourseHub</div>
+    <>
+    <nav className="nav" id="app-sidebar" aria-label="Primary">
+      <div className="brand">
+        <LogoMark />CourseHub
+        <button type="button" ref={hideRef} className="btn btn-ghost btn-icon nav-toggle nav-hide" onClick={hide}
+          aria-label="Hide sidebar" aria-controls="app-sidebar" aria-expanded={!hidden} title={`Hide sidebar (${SIDEBAR_KEYS})`}>
+          <Icon name="sidebar" />
+        </button>
+      </div>
       <button type="button" className="nav-item nav-search" onClick={openPalette}>
         <Icon name="search" />Search<kbd>⌘K</kbd>
       </button>
@@ -80,5 +94,11 @@ export function Sidebar({ active }: { active?: string }) {
         {me.name || "Guest"}
       </div>
     </nav>
+    {/* Desktop only, while the sidebar is hidden: pinned in the top-left corner, where the hide button was. */}
+    <button type="button" ref={showRef} className="btn btn-ghost btn-icon nav-toggle nav-show" onClick={show}
+      aria-label="Show sidebar" aria-controls="app-sidebar" aria-expanded={!hidden} title={`Show sidebar (${SIDEBAR_KEYS})`}>
+      <Icon name="sidebar" />
+    </button>
+    </>
   );
 }

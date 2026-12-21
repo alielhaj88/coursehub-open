@@ -11,7 +11,7 @@ describe("OutlineToggle", () => {
     expect(html).toContain('aria-label="Hide outline"');
     expect(html).toContain('aria-expanded="true"');
     expect(html).toContain('aria-controls="lesson-outline"');
-    expect(html).toContain("(\\)");
+    expect(html).toContain("(⌘B)");
     expect(html).toContain("ol-hide");
   });
 

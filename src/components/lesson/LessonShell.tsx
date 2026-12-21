@@ -99,7 +99,7 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
     celebrate(events);
   }, [done, current.n, sec, complete, uncomplete, meta, courseId, lessonId]);
 
-  // Keyboard: ⌘↵ mark complete, ] next, [ previous, \ hide or show the outline, Esc closes sheets.
+  // Keyboard: ⌘↵ mark complete, ] next, [ previous, \ hide or show the outline (⌘B does too, app-wide), Esc closes sheets.
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
