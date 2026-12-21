@@ -76,6 +76,9 @@ describe("guest tutor", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("quota", { status: 429 })));
     const busy = await post(ask);
     expect([busy.status, (await busy.json()).error]).toEqual([429, "busy"]);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("high demand", { status: 503 })));
+    const overloaded = await post(ask);
+    expect([overloaded.status, (await overloaded.json()).error]).toEqual([429, "busy"]);
     vi.stubGlobal("fetch", vi.fn(async () => new Response("API key not valid", { status: 400 })));
     vi.spyOn(console, "error").mockImplementation(() => {});
     const bad = await post(ask);

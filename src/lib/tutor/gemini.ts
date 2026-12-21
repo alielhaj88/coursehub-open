@@ -78,7 +78,8 @@ export async function streamGemini(opts: { key: string; model?: string; system: 
   }
   if (res.ok && res.body) return { ok: true, body: res.body };
   const detail = await res.text().then(t => t.slice(0, 300), () => "");
-  if (res.status === 429) return { ok: false, status: 429, error: "busy" };
+  // 503 is Google's "model overloaded": a busy tutor, not a broken one
+  if (res.status === 429 || res.status === 503) return { ok: false, status: 429, error: "busy" };
   if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) {
     console.error("Guest tutor: Gemini refused the request", res.status, detail);
     return { ok: false, status: 503, error: "not-configured" };
