@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadCourse, listCourseIds } from "@/lib/content/load";
-import { MAX_LESSON_CHARS, MAX_TURN_CHARS, MAX_TURNS, systemPrompt, trimHistory, TutorRequest } from "./prompt";
+import { MAX_LESSON_CHARS, MAX_SENT_TURNS, MAX_TURN_CHARS, MAX_TURNS, systemPrompt, trimHistory, turnsToSend, TutorRequest } from "./prompt";
 
 describe("trimHistory", () => {
   it("needs a question last", () => {
@@ -22,7 +22,29 @@ describe("trimHistory", () => {
   });
 });
 
+describe("turnsToSend", () => {
+  const chat = (n: number) => Array.from({ length: n }, (_, i) => ({ role: i % 2 ? "assistant" as const : "user" as const, content: `t${i}` }));
+
+  it("sends only the latest turns of a long saved chat, ending with the new question", () => {
+    const sent = turnsToSend(chat(61));
+    expect(sent).toHaveLength(MAX_SENT_TURNS);
+    expect(sent.at(-1)!.content).toBe("t60");
+    expect(TutorRequest.safeParse({ courseId: "a", lessonId: "b", messages: sent }).success).toBe(true);
+  });
+
+  it("drops empty turns and cuts long ones", () => {
+    const sent = turnsToSend([{ role: "user", content: "x".repeat(MAX_TURN_CHARS + 10) }, { role: "assistant", content: " " }, { role: "user", content: "next" }]);
+    expect(sent).toHaveLength(2);
+    expect(sent[0].content).toHaveLength(MAX_TURN_CHARS);
+  });
+});
+
 describe("TutorRequest", () => {
+  it("accepts a long chat from an older page (the route keeps only the latest turns)", () => {
+    const turns = Array.from({ length: 61 }, (_, i) => ({ role: i % 2 ? "assistant" as const : "user" as const, content: `t${i}` }));
+    expect(TutorRequest.safeParse({ courseId: "a", lessonId: "b", messages: turns }).success).toBe(true);
+  });
+
   it("accepts a probe or a question", () => {
     expect(TutorRequest.safeParse({ probe: true }).success).toBe(true);
     expect(TutorRequest.safeParse({ courseId: "a", lessonId: "b", messages: [{ role: "user", content: "hi" }] }).success).toBe(true);

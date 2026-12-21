@@ -1,6 +1,7 @@
 "use client";
 import { localPayload } from "@/lib/private/device";
 import { STATUS_MARK } from "@/lib/tutor/course";
+import { turnsToSend } from "@/lib/tutor/prompt";
 import "@/styles/screens/tutor.css";
 import { useEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type RefObject, type FormEvent, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
@@ -26,6 +27,7 @@ type Render = typeof import("@/lib/import/render");
 
 const SUGGEST = ["Summarize this lesson in a few points", "Explain the hardest idea more simply", "Quiz me on this lesson"];
 const ERRORS: Record<number, string> = {
+  400: "The tutor couldn’t read that question. Try asking again, or start a new chat.",
   401: "Your session has ended. Sign in again from Settings to keep asking.",
   403: "The tutor isn’t turned on for this account.",
   404: "The tutor couldn’t find this lesson’s text.",
@@ -37,9 +39,12 @@ const LIMITS: Record<string, string> = {
   "daily-limit-all": "The free tutor has reached its limit for today. Try again tomorrow.",
   busy: "The tutor is busy right now. Try again in a minute.",
 };
-const errorText = (status: number, code?: string) => (status === 429 && code && LIMITS[code]) || ERRORS[status] || (typeof navigator !== "undefined" && !navigator.onLine
-  ? "You’re offline. Connect to ask the tutor."
-  : "Couldn’t reach the tutor. Check your connection and try again.");
+const errorText = (status: number, code?: string) => (status === 429 && code && LIMITS[code]) || ERRORS[status]
+  // the server answered with an error of its own: the connection is fine
+  || (status >= 500 ? "The tutor ran into a problem on its side. Try again in a moment." : null)
+  || (typeof navigator !== "undefined" && !navigator.onLine
+    ? "You’re offline. Connect to ask the tutor."
+    : "Couldn’t reach the tutor. Check your connection and try again.");
 
 async function accessToken(): Promise<string | null> {
   const db = supabase();
@@ -251,7 +256,7 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
       const res = await fetch("/api/tutor", {
         method: "POST", signal: ctrl.signal,
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ courseId, lessonId, messages: sent, local: localPayload(courseId, "all") }),
+        body: JSON.stringify({ courseId, lessonId, messages: turnsToSend(sent), local: localPayload(courseId, "all") }),
       });
       if (!res.ok || !res.body) {
         const code = res.status === 429 ? ((await res.json().catch(() => null)) as { error?: string } | null)?.error : undefined;

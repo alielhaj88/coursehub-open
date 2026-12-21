@@ -9,6 +9,10 @@ import { courseOutline, type TutorCourse } from "./course";
 export const MAX_TURN_CHARS = 4000;
 /** Only the latest turns go to the model, so a long chat doesn't grow the bill without end. */
 export const MAX_TURNS = 12;
+/** Most turns the browser sends: comfortably more than MAX_TURNS, so a long saved chat never grows the request. */
+export const MAX_SENT_TURNS = 2 * MAX_TURNS;
+/** Most turns the route accepts. Generous on purpose: older pages send the whole saved chat, and trimHistory keeps only the latest anyway. */
+export const MAX_REQUEST_TURNS = 500;
 /** Lesson text beyond this is cut (about 15K tokens). */
 export const MAX_LESSON_CHARS = 60_000;
 
@@ -17,10 +21,15 @@ const Id = z.string().regex(/^[a-z0-9-]+$/).max(120);
 
 export const TutorRequest = z.union([
   z.object({ probe: z.literal(true) }).strict(),
-  z.object({ courseId: Id, lessonId: Id, messages: z.array(Turn).min(1).max(60), local: LocalCourse.optional() }).strict(),
+  z.object({ courseId: Id, lessonId: Id, messages: z.array(Turn).min(1).max(MAX_REQUEST_TURNS), local: LocalCourse.optional() }).strict(),
 ]);
 export type TutorRequest = z.infer<typeof TutorRequest>;
 export type Turn = z.infer<typeof Turn>;
+
+/** The part of a chat the browser sends with a new question: the latest turns, each cut to MAX_TURN_CHARS. */
+export function turnsToSend<T extends { role: "user" | "assistant"; content: string }>(turns: T[]): T[] {
+  return turns.filter(t => t.content.trim()).slice(-MAX_SENT_TURNS).map(t => (t.content.length > MAX_TURN_CHARS ? { ...t, content: t.content.slice(0, MAX_TURN_CHARS) } : t));
+}
 
 /**
  * The turns to send: the latest MAX_TURNS, each cut to MAX_TURN_CHARS, starting with a question and
