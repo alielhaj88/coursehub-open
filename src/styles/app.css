@@ -301,7 +301,7 @@ dl.facts dd { color: var(--ink); text-align: right; }
   }
   :root[data-outline="hidden"] .app > .main { padding-left: 72px; }
   :root[data-outline="hidden"] .nav-show {
-    display: inline-flex; position: fixed; z-index: 6; top: 22px; left: 22px;
+    display: inline-flex; position: fixed; z-index: 6; top: 29px; left: 22px;
     animation: nav-show-in var(--d-base) var(--ease-out) var(--d-fast) both;
   }
 }
