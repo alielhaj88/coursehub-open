@@ -13,14 +13,18 @@ export type GradeResult = z.infer<typeof GradeResult> & { score: number };
 export const scoreOf = (points: { mark: z.infer<typeof Mark> }[]) =>
   points.length ? Math.round((points.reduce((n, p) => n + (p.mark === "met" ? 1 : p.mark === "partial" ? 0.5 : 0), 0) / points.length) * 100) / 100 : 0;
 
-/** JSON Schema for the model's structured output (same shape as GradeResult). */
-export const gradeJsonSchema = (n: number) => ({
+/**
+ * JSON Schema for the model's structured output (same shape as GradeResult).
+ * The Claude API only accepts minItems 0 or 1 on arrays (and no maxItems), so the schema can't pin the
+ * rubric length. The prompt asks for exactly n points and parseGrade checks the count.
+ */
+export const gradeJsonSchema = () => ({
   type: "object",
   additionalProperties: false,
   required: ["points", "feedback", "misconception"],
   properties: {
     points: {
-      type: "array", minItems: n, maxItems: n,
+      type: "array", minItems: 1,
       items: { type: "object", additionalProperties: false, required: ["mark", "note"], properties: { mark: { type: "string", enum: ["met", "partial", "missed"] }, note: { type: "string" } } },
     },
     feedback: { type: "string" },

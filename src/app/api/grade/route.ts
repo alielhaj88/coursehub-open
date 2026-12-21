@@ -79,7 +79,7 @@ export async function POST(request: Request) {
     const res = await client.beta.messages.create({
       model: SMART_MODEL(), max_tokens: 4000,
       betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-      output_config: { effort: "low", format: { type: "json_schema", schema: gradeJsonSchema(n) } },
+      output_config: { effort: "low", format: { type: "json_schema", schema: gradeJsonSchema() } },
       system: GRADE_RULES,
       messages: [{ role: "user", content: text }],
       metadata: { user_id: member.id },
