@@ -16,7 +16,7 @@ export function ImportedNote({ courseId }: { courseId: string }) {
   const [busy, setBusy] = useState(false);
   if (!course?.mine || !course.imported) return null;
   const made = madeInApp(course.meta);
-  const note = course.device ? "Made by you in CourseHub. It’s saved in this browser only." : made ? "Made by you in CourseHub. Only you can see this course." : "Imported by you. Only you can see this course.";
+  const note = course.device ? "Made by you in CourseHub. It’s saved in this browser only." : made ? "Made by you in CourseHub. It isn't public." : "Imported by you. It isn't public.";
   const where = course.device ? "this browser" : "your account and your devices";
   const remove = async () => {
     setBusy(true);

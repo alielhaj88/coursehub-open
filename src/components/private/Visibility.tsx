@@ -23,7 +23,7 @@ export function Visibility({ courseId }: { courseId: string }) {
         <Icon name={on ? "external" : "lock"} className="ic-sm" />
         <span>{asking
           ? "Visitors will see every lesson, the quiz answers and your reward. Your progress, notes and photos stay yours."
-          : on ? "Public. Anyone with your app’s link can see this course." : "Private. Only you can see this course."}</span>
+          : on ? "Public. Anyone with your app’s link can see this course." : "Private. Visitors can't see this course."}</span>
       </p>
       <span className="c-vis-b">
         {asking ? (

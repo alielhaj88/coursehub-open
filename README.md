@@ -204,7 +204,7 @@ Put the course in `content/private/<course-id>/` instead, in the same format. Th
 
 No redeploy is needed. Sign in and the course appears; sign out and it leaves the device. Your progress, notes and photos stay as they do today. To remove a course, delete its row: `delete from public.courses where id = '<course-id>';`.
 
-- New courses are private: only your account can read them. Publishing needs the project to have exactly one account.
+- New courses are private: only your account can read them. With more than one account in the project, publish with `OWNER_EMAIL=you@example.com`.
 - To show one to visitors, open it while signed in and choose "Make public"; "Make private" takes it back (anything already seen or copied can't be). Republishing keeps the setting.
 - Its certificate has no public link until you choose "Create public link" on the certificate page. The public page then shows your name, the course title and subtitle, section titles and dates.
 - A new figure component in `src/components/lesson/figures` is part of the public app. Keep private material in the lesson files.
@@ -225,6 +225,23 @@ Files: the format and limits are in `src/lib/import/parse.ts`, the prompt and it
 Needs `supabase/migrations/0004_user_imports.sql` (run it once in the SQL editor). Until then the app keeps working and Import says the database needs the update.
 
 Once more than one account exists, publish your own private courses with `OWNER_EMAIL=you@example.com npm run publish:private`.
+
+## Sharing a course with particular people
+
+A private course can be shared with named accounts, without making it public.
+
+1. Make each person an account: in Supabase, go to Authentication, then Users, then Add user, then Create new user. Enter their email and a temporary password and tick Auto Confirm User. This works with sign-ups switched off.
+2. In the SQL editor, share the course by its id (the last part of its address):
+
+   ```sql
+   select public.share_course('your-course-id', array['friend@example.com']);
+   ```
+
+3. They open your app, go to Settings, choose "Use a password instead", sign in, then change the password. Each person keeps their own progress and certificate.
+
+`public.unshare_course` with the same arguments takes access away. To reset a forgotten password, run `update auth.users set encrypted_password = extensions.crypt('a-new-password', extensions.gen_salt('bf')) where email = 'friend@example.com';`.
+
+Needs `supabase/migrations/0008_course_sharing.sql`. `supabase/tests/run.sh` checks its access rules on a local PostgreSQL.
 
 ## The lesson tutor
 
@@ -249,7 +266,7 @@ Set either key, or both. The free guest tutor is limited per visitor and per day
 
 Do these once, in order. You need a Supabase project and a Vercel account.
 
-For private courses, also run `supabase/migrations/0002_private_courses.sql` and `0003_course_visibility.sql` after the first migration, `0004_user_imports.sql` to let people import their own, `0005_guest_tutor.sql` for the guest tutor's daily limits, then `0006_practice_records.sql` and `0007_tutor_chats.sql` so practice progress and saved tutor chats sync.
+For private courses, also run `supabase/migrations/0002_private_courses.sql` and `0003_course_visibility.sql` after the first migration, `0004_user_imports.sql` to let people import their own, `0005_guest_tutor.sql` for the guest tutor's daily limits, then `0006_practice_records.sql` and `0007_tutor_chats.sql` so practice progress and saved tutor chats sync, and `0008_course_sharing.sql` to share a private course with particular people.
 
 ### 1. Run the SQL migration
 
@@ -300,7 +317,7 @@ The app sends the link to `/auth/callback` on whichever origin you are using, so
 
 ### 5. Sign in, set a password, close signups
 
-No custom SMTP is needed. Supabase's built-in email only reaches the project owner, which is all this app needs: only you have an account. Visitors who open your link use the app without an account, and their progress stays in their own browser.
+No custom SMTP is needed. Supabase's built-in email only reaches the project owner, so anyone else you give an account signs in with a password (see [Sharing a course](#sharing-a-course-with-particular-people)). Visitors who open your link use the app without an account, and their progress stays in their own browser.
 
 1. Open the deployed app in your browser, go to Settings, enter the email you use for Supabase and choose "Email me a link".
 2. Open the link from the email in that same browser.

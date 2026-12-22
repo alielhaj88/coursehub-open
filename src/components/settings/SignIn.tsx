@@ -7,8 +7,8 @@ import { writePasswordFlag } from "@/lib/sync/passwordFlag";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COOLDOWN = 30;
 
-/** Email, then a magic link (/auth/callback), the default. The owner can use a password instead, which is the way
-    into an installed app. There is no password sign-up: accounts only come from the link flow. */
+/** Email, then a magic link (/auth/callback), the default. A password works instead: it is how an installed app and
+    invited people sign in. There is no password sign-up: accounts come from the link flow or the Supabase dashboard. */
 export function SignIn() {
   const [mode, setMode] = useState<"link" | "password">("link");
   const [password, setPassword] = useState("");
@@ -71,10 +71,10 @@ export function SignIn() {
       <form className="set-line set-signin" onSubmit={onPassword} noValidate>
         <div className="set-l">
           <label htmlFor="set-pw-email">Sign in with a password</label>
-          <span className="set-help" id="set-pw-help">For the account you already signed in to with an email link.</span>
+          <span className="set-help" id="set-pw-help">For an account you were given, or one you set a password on.</span>
           {error && <span className="set-err" role="alert">{error}</span>}
           <span className="set-again">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => switchMode("link")}>Forgot password? Email me a link</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => switchMode("link")}>Email me a link instead</button>
           </span>
         </div>
         <div className="set-c set-col">
@@ -97,7 +97,7 @@ export function SignIn() {
       <form className="set-line set-signin" onSubmit={onEmail} noValidate>
         <div className="set-l">
           <label htmlFor="set-email">Sync across devices</label>
-          <span className="set-help" id="set-signin-help">Signing in is optional. Without it, your progress stays on this device. The app&apos;s owner signs in with an emailed link, opened in this browser. In the installed app, use a password.</span>
+          <span className="set-help" id="set-signin-help">Signing in is optional. Without it, your progress stays on this device. If you were given an account, use its password. Email links are for the app&apos;s owner.</span>
           {error && <span className="set-err" role="alert">{error}</span>}
           <span className="set-again">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => switchMode("password")}>Use a password instead</button>

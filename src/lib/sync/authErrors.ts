@@ -13,13 +13,14 @@ export const isSignupsDisabled = (e: AuthErr) =>
 const NETWORK = "Can't reach the server. Check your connection and try again.";
 const RATE = "Too many attempts. Wait a minute and try again.";
 
-export const SIGNUPS_OFF = "Sign-in is private to this app's owner. Your progress is saved in this browser.";
+export const SIGNUPS_OFF = "Sign-in is by invitation. Your progress is saved in this browser.";
 
 /** Sending the sign-in link. */
 export function sendLinkMessage(e: AuthErr): string {
   if (isSignupsDisabled(e)) return SIGNUPS_OFF;
   if (isRateLimit(e)) return RATE;
   if (isNetwork(e)) return NETWORK;
+  if (e?.code === "email_address_not_authorized" || /address not authorized/i.test(text(e))) return "Email links don't reach this address. If you were given a password, use it instead.";
   return "Couldn't send the link. Try again in a moment.";
 }
 

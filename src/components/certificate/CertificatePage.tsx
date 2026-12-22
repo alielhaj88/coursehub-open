@@ -28,7 +28,7 @@ type LinkState = { ok: boolean; hint?: { text: string; cta: string } };
 function useLinkState(): LinkState {
   const state = useSyncStatus(s => s.state), certError = useSyncStatus(s => s.certError);
   if (!SYNC_CONFIGURED) return { ok: false, hint: { text: "Shared links verify once sync is set up.", cta: "Set up sync" } };
-  if (state === "signed-out") return { ok: false, hint: { text: "A shared link needs sync, which is private to this app's owner. You can still download the image.", cta: "Settings" } };
+  if (state === "signed-out") return { ok: false, hint: { text: "A shared link needs you to be signed in. You can still download the image.", cta: "Settings" } };
   if (state === "needs-setup") return { ok: false, hint: { text: "Finish setting up sync so a shared link can verify.", cta: "Finish setup" } };
   // "local" here is the moment before the session is known: don't flash a warning.
   if (certError) return { ok: true, hint: { text: "The public copy hasn't uploaded yet. The link verifies after the next sync.", cta: "Open Settings" } };
