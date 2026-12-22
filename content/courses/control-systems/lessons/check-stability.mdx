@@ -6,6 +6,7 @@ source:
   name: "CourseHub"
 questions:
   - prompt: "A closed loop has characteristic polynomial s³ + 2s² + s + 5. What can you say about it?"
+    hint: "All the coefficients are positive, but a cubic needs one more test: compare a₂a₁ with a₃a₀, or build the Routh array."
     options:
       - "It is stable"
       - "It is unstable, with two right-half-plane poles"
@@ -14,6 +15,7 @@ questions:
     answer: 1
     explanation: "For a cubic, stability needs a₂a₁ > a₃a₀, here 2 · 1 > 1 · 5, which fails. The Routh first column is 1, 2, −1.5, 5: two sign changes, so two right-half-plane poles."
   - prompt: "Unity feedback around K/(s + 1)³ gives s³ + 3s² + 3s + 1 + K. For which gains is the loop stable?"
+    hint: "Build the Routh array for the cubic and require every entry in the first column to be positive. That gives two limits on K."
     options:
       - "−1 < K < 8"
       - "Every K > 0"
@@ -22,6 +24,7 @@ questions:
     answer: 0
     explanation: "The Routh first column is 1, 3, (8 − K)/3, 1 + K. All positive needs K < 8 and K > −1. At K = 8 the loop oscillates at √3 rad/s."
   - prompt: "A second-order system with no zeros has damping ratio ζ = 0.5. What overshoot does its step response show?"
+    hint: "Use Mp = exp(−πζ / √(1 − ζ²)). The exponent comes out a little under 2 in size."
     options:
       - "About 5%"
       - "About 16%"
@@ -30,6 +33,7 @@ questions:
     answer: 1
     explanation: "Mp = exp(−πζ / √(1 − ζ²)) = exp(−π · 0.5 / 0.866) = exp(−1.81) ≈ 0.163, or about 16%."
   - prompt: "A unity-feedback loop has L(s) = 10 / ((s + 1)(s + 5)). What is the steady-state error for a unit step reference?"
+    hint: "There is no integrator in L(s). Find Kp = L(0), then use e_ss = 1/(1 + Kp)."
     options:
       - "0"
       - "1/3"
@@ -38,6 +42,7 @@ questions:
     answer: 1
     explanation: "The loop is type 0 with Kp = L(0) = 10/5 = 2, so e_ss = 1/(1 + Kp) = 1/3. An error of 1/11 would need Kp = 10."
   - prompt: "The dominant closed-loop poles are at −2 ± 4j. Roughly how long does the step response take to settle within 2%?"
+    hint: "The decay is set by the real part of the poles, not the imaginary part. The 2% rule uses about four time constants."
     options:
       - "0.5 s"
       - "1 s"

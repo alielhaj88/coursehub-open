@@ -153,24 +153,28 @@ function parseQuestions(body: string[], where: string, errors: ImportIssue[], wa
   const out: Q[] = [];
   blocks.forEach((b, qi) => {
     const at = `${where}, question ${qi + 1}`;
-    const prompt: string[] = [], options: string[] = [], expl: string[] = [];
-    let correct = -1, state: "prompt" | "options" | "expl" = "prompt";
+    const prompt: string[] = [], options: string[] = [], expl: string[] = [], hint: string[] = [];
+    let correct = -1, state: "prompt" | "options" | "expl" | "hint" = "prompt";
     for (const l of b) {
       const opt = /^\s*[-*]\s+\[( |x|X)\]\s+(.*)$/.exec(l);
       const ex = /^\s*\**\s*explanation\s*:?\**\s*:?\s*(.*)$/i.exec(l);
+      const hi = /^\s*\**\s*hint\s*\**\s*:\**\s*(.*)$/i.exec(l);
       if (opt && state !== "expl") { state = "options"; options.push(opt[2].trim()); if (opt[1] !== " ") { if (correct >= 0) correct = -2; else correct = options.length - 1; } }
       else if (ex) { state = "expl"; if (ex[1].trim()) expl.push(ex[1].trim()); }
+      else if (hi && options.length) { state = "hint"; if (hi[1].trim()) hint.push(hi[1].trim()); }
       else if (state === "prompt") prompt.push(l);
       else if (state === "expl") expl.push(l);
+      else if (state === "hint") hint.push(l);
       else if (l.trim() && options.length) options[options.length - 1] += " " + l.trim();
     }
-    const p = prompt.join(" ").replace(/\s+/g, " ").trim(), e = expl.join(" ").replace(/\s+/g, " ").trim();
+    const p = prompt.join(" ").replace(/\s+/g, " ").trim(), e = expl.join(" ").replace(/\s+/g, " ").trim(), h = hint.join(" ").replace(/\s+/g, " ").trim();
     if (!p) return errors.push({ where: at, message: "has no question text above its options." });
     if (options.length < 2 || options.length > 5) return errors.push({ where: at, message: `needs 2 to 5 options, written as “- [ ] text” and “- [x] text” (found ${options.length}).` });
     if (correct === -1) return errors.push({ where: at, message: "has no correct option. Mark exactly one with “- [x]”." });
     if (correct === -2) return errors.push({ where: at, message: "has more than one correct option. Mark exactly one with “- [x]”." });
     if (!e) { warn("has no explanation, so a generic one was added.", at); }
-    out.push({ prompt: p, options, answer: correct, explanation: e || "This is the correct answer." });
+    if (h.length > 300) warn("has a hint longer than 300 characters, so it was left out.", at);
+    out.push({ prompt: p, ...(h && h.length <= 300 ? { hint: h } : {}), options, answer: correct, explanation: e || "This is the correct answer." });
   });
   return out;
 }

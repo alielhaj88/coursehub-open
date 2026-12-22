@@ -6,6 +6,7 @@ source:
   name: "CourseHub"
 questions:
   - prompt: "A mass–spring–damper has m = 2 kg, c = 4 N·s/m and k = 50 N/m. What is its undamped natural frequency?"
+    hint: "Undamped means the damper plays no part. Use the ratio of stiffness to mass, and watch the units: is it ω or ω²?"
     options:
       - "5 rad/s"
       - "25 rad/s"
@@ -14,6 +15,7 @@ questions:
     answer: 0
     explanation: "ωₙ = √(k/m) = √(50/2) = √25 = 5 rad/s. 25 is ωₙ², not ωₙ. (Its damping ratio is ζ = c / (2√(km)) = 4 / (2 · 10) = 0.2.)"
   - prompt: "In the force–voltage analogy, which electrical element plays the role of a mass?"
+    hint: "Match the energy stored: a mass holds energy in its velocity, and velocity maps to current in this analogy."
     options:
       - "A capacitor"
       - "An inductor"
@@ -22,6 +24,7 @@ questions:
     answer: 1
     explanation: "A mass stores kinetic energy ½mv² in its velocity; an inductor stores magnetic energy ½Li² in its current, and velocity maps to current. Both resist sudden changes in that flow variable."
   - prompt: "How many first-order state equations does a series RLC circuit driven by a voltage source need?"
+    hint: "Count the elements that store energy independently. The resistor only dissipates it."
     options:
       - "1"
       - "2"
@@ -30,6 +33,7 @@ questions:
     answer: 1
     explanation: "There are two independent energy stores: the inductor (its current) and the capacitor (its voltage or charge). One state per independent energy store gives a second-order model, or two first-order equations."
   - prompt: "A pendulum linearized about the upright position gives δθ̈ = (g/L)·δθ. What does this tell you?"
+    hint: "Try a solution of the form e^(st) and look at the sign of the roots you get."
     options:
       - "It oscillates at √(g/L) rad/s"
       - "The upright position is unstable: a small tilt grows exponentially"
@@ -38,6 +42,7 @@ questions:
     answer: 1
     explanation: "The characteristic equation s² − g/L = 0 has roots ±√(g/L). The positive real root gives a mode e^(√(g/L)·t) that grows, so any small tilt runs away. The hanging position has a minus sign instead and oscillates."
   - prompt: "A static plant P and a proportional controller K have loop gain PK = 100. If the plant gain drops by 10%, roughly how much does the closed-loop gain PK/(1 + PK) change?"
+    hint: "The sensitivity of the closed loop to the plant is 1/(1 + PK). You can also work out PK/(1 + PK) for 100 and for 90."
     options:
       - "About 10%"
       - "About 1%"

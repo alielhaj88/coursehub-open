@@ -5,7 +5,21 @@
   .qprog > span .num { color: var(--ink); }
   .segs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; max-width: 220px; }
   .segs i { height: 4px; border-radius: 2px; background: var(--line-2); }
-  .segs i.on { background: var(--course); }
+  .segs i.on, .segs .on i { background: var(--course); }
+
+  /* a check: segments jump to a question, Back and Next step through them */
+  .chk:not([data-ready]) { visibility: hidden; }
+  .qprog.has-nav { scroll-margin-top: 72px; }
+  .qprog.has-nav > span:first-child { min-width: 116px; }
+  .segs button { height: 28px; display: grid; align-items: center; border-radius: var(--r-sm); }
+  .segs button i { transition: background var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out); }
+  .segs button:hover i { background: var(--ink-3); }
+  .segs button.on:hover i { background: color-mix(in oklab, var(--course) 75%, var(--ink)); }
+  .segs button.cur i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink-2); }
+  .segs button:focus-visible { outline: 2px solid var(--course); outline-offset: 2px; }
+  .q-nav { display: flex; gap: 4px; margin-left: auto; margin-right: -8px; }
+  .q-nav .btn[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+  .q-nav .btn[aria-disabled="true"]:hover { background: none; color: var(--ink-2); }
 
   :where(.lx) .q { margin-top: 28px; }
   .q-text { font-size: var(--t-18); line-height: 1.5; font-weight: 500; letter-spacing: -0.012em; text-wrap: pretty; }
@@ -49,12 +63,18 @@
   .fb p .m { color: var(--ink); }
 
   .q-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }
+  .q-hint > .ic { color: var(--ink-2); stroke-width: 1.5; }
+  .q-foot .q-hint-b { margin-left: -12px; margin-right: auto; }
   .q-foot .hint { color: var(--ink-3); font-size: var(--t-12); display: inline-flex; align-items: center; gap: 6px; }
 
 
   @media (max-width: 760px) {
     .qprog { margin-top: 20px; }
     .segs { max-width: none; }
+    .qprog.has-nav { flex-wrap: wrap; gap: 0 14px; }
+    .qprog.has-nav .segs { order: 3; flex: 1 0 100%; }
+    .segs button { height: 40px; }
+    .q-nav .btn { height: 40px; padding: 0 12px; font-size: var(--t-14); }
     :where(.lx) .q { margin-top: 22px; }
     .q-text { font-size: 17px; }
     .q-plot { padding: 12px 10px 6px; }
@@ -63,6 +83,8 @@
     .q-foot .hint { display: none; }
     .q-foot .btn { flex: 1; height: 44px; }
     .q-foot .btn kbd { display: none; }
+    .q-foot .q-hint-b { margin: 0; box-shadow: inset 0 0 0 1px var(--line-2); }
+    .q-foot:has(.q-hint-b) > span:empty { display: none; }
   }
 
   .lc-in.ex { max-width: 720px; }
@@ -149,6 +171,12 @@
   .q-sum p { margin-top: 8px; color: var(--ink-2); line-height: 1.6; text-wrap: pretty; }
   .q-sum .q-foot { margin-top: 20px; }
   .q-sum .acts { display: flex; gap: 8px; margin-left: auto; }
+  @media (max-width: 760px) {
+    .q-sum .q-foot { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+    .q-sum .q-foot > .btn { flex: none; }
+    .q-sum .acts { margin-left: 0; }
+    .q-sum .acts .btn { padding: 0 8px; }
+  }
   .opts .opt:focus-visible, .step:focus-visible, :where(.lx) .drop:focus-visible, .rate button:focus-visible, .att-thumb:focus-visible { outline: 2px solid var(--course); outline-offset: 2px; }
   .opts .opt[aria-disabled="true"] { cursor: default; }
   .att-thumb { padding: 0; cursor: zoom-in; background: var(--surface-2); display: block; }

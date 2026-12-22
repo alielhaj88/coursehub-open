@@ -6,7 +6,7 @@ import "@/styles/screens/practice.css";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import type { ChoiceQ, NumericQ, Question, WrittenQ } from "@/lib/content/schema";
-import { optionForKey, optionLetter } from "@/lib/quiz";
+import { optionForKey, optionLetter, type AnswerState } from "@/lib/quiz";
 import { numericRight, parseNumber } from "@/lib/practice/attempts";
 import { aiErrorText, postAi } from "@/lib/ai/client";
 import type { GradeResult } from "@/lib/practice/grade";
@@ -20,12 +20,29 @@ type Common = {
   onNext: () => void; nextLabel: string;
   /** listen for answer keys on the window (one question on screen at a time) */
   keys?: boolean;
+  /** put the cursor in a number field when the question opens (defaults to `keys`) */
+  focusField?: boolean;
+  /** where the question stands, when the caller keeps it (checks save it). Without `onState` the question keeps its own. */
+  state?: AnswerState;
+  onState?: (patch: AnswerState) => void;
   /** a question made by the tutor: the grader gets the rubric with the answer */
   inline?: boolean;
   extra?: ReactNode;
 };
 
 const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
+
+/** The question's state: the caller's when it keeps one, else local. Also whether the learner has acted since it opened:
+    a question opened already answered must not pull focus to its button. */
+function useAnswerState({ state, onState }: Common) {
+  const [local, setLocal] = useState<AnswerState>({});
+  const [touched, setTouched] = useState(false);
+  const patch = useCallback((p: AnswerState) => {
+    setTouched(true);
+    if (onState) onState(p); else setLocal(s => ({ ...s, ...p }));
+  }, [onState]);
+  return { s: (onState ? state : local) ?? {}, patch, touched };
+}
 
 /** One practice question of any kind, in the check lesson's look. Used by checks, review sessions and the tutor. */
 export function QuestionItem(props: Common & { question: Question }) {
@@ -40,35 +57,50 @@ export function QuestionItem(props: Common & { question: Question }) {
   );
 }
 
-function Foot({ hint, children }: { hint?: ReactNode; children?: ReactNode }) {
-  return <div className="q-foot">{hint ? <span className="hint">{hint}</span> : <span />}{children}</div>;
+function Foot({ lead, hint, children }: { lead?: ReactNode; hint?: ReactNode; children?: ReactNode }) {
+  return <div className="q-foot">{lead}{hint ? <span className="hint">{hint}</span> : <span />}{children}</div>;
 }
 
-function Choice({ q, onAnswer, onNext, nextLabel, keys, extra }: Common & { q: ChoiceQ }) {
-  const [picked, setPicked] = useState<number | null>(null);
-  const tries = useRef(0);
+/** The Hint button for an open question, and the hint once asked for. Taking one costs nothing. */
+function useHint(hint: string | undefined, open: boolean, s: AnswerState, patch: (p: AnswerState) => void, key?: boolean) {
+  const shown = open && !!hint && !!s.hinted;
+  return {
+    canHint: open && !!hint && !s.hinted,
+    button: open && hint && !s.hinted ? <button type="button" className="btn btn-ghost q-hint-b" onClick={() => patch({ hinted: true })}><Icon name="hint" />Hint{key && <kbd>H</kbd>}</button> : null,
+    panel: <div role="status">{shown && <div className="fb q-hint"><Icon name="hint" /><div><b>Hint</b><p><MathText text={hint} /></p></div></div>}</div>,
+  };
+}
+
+function Choice(props: Common & { q: ChoiceQ }) {
+  const { q, onAnswer, onNext, nextLabel, keys, extra } = props;
+  const { s, patch, touched } = useAnswerState(props);
+  // kept by text, so an answer survives its options being reordered
+  const at = typeof s.answer === "string" ? q.options.indexOf(s.answer) : -1;
+  const picked = at < 0 ? null : at, first = s.first;
   const answered = picked !== null, right = answered && picked === q.answer;
   const pick = useCallback((i: number) => {
     if (picked !== null) return;
-    setPicked(i);
-    onAnswer({ score: i === q.answer ? 1 : 0, first: tries.current === 0, answer: q.options[i] });
-    tries.current++;
-  }, [picked, q, onAnswer]);
-  const retry = useCallback(() => setPicked(null), []);
+    const score = i === q.answer ? 1 : 0;
+    patch({ first: first ?? score, answer: q.options[i] });
+    onAnswer({ score, first: first === undefined, answer: q.options[i] });
+  }, [picked, first, q, onAnswer, patch]);
+  const retry = useCallback(() => patch({ answer: null }), [patch]);
+  const { canHint, button, panel } = useHint(q.hint, !answered, s, patch, keys);
   useEffect(() => {
     if (!keys) return;
     const on = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
       if (e.key === "Enter") {
-        if (!answered || (e.target as HTMLElement | null)?.closest(".q-foot .btn, a")) return;
+        if (!answered || (e.target as HTMLElement | null)?.closest(".q-foot .btn, .qprog, a")) return;
         e.preventDefault(); if (right) onNext(); else retry(); return;
       }
       const i = optionForKey(e.key, q.options.length);
       if (i !== null) { e.preventDefault(); pick(i); }
+      else if (e.key.toLowerCase() === "h" && canHint) { e.preventDefault(); patch({ hinted: true }); }
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [keys, answered, right, onNext, retry, pick, q.options.length]);
+  }, [keys, answered, right, onNext, retry, pick, patch, canHint, q.options.length]);
   return (
     <>
       <div className="opts" role="radiogroup" aria-label="Answers">
@@ -83,11 +115,12 @@ function Choice({ q, onAnswer, onNext, nextLabel, keys, extra }: Common & { q: C
         })}
       </div>
       {answered && <Feedback ok={right} title={right ? "Correct" : "Not quite"}>{q.explanation ? <MathText text={q.explanation} /> : null}</Feedback>}
+      {panel}
       {extra}
-      <Foot hint={!answered ? (keys ? <><kbd>A</kbd>–<kbd>{optionLetter(q.options.length - 1)}</kbd> to answer</> : undefined) : right ? (keys ? <><kbd>↵</kbd> to continue</> : undefined) : "Retries are free. Only the idea counts."}>
+      <Foot lead={button} hint={!answered ? (keys ? <><kbd>A</kbd>–<kbd>{optionLetter(q.options.length - 1)}</kbd> to answer</> : undefined) : right ? (keys ? <><kbd>↵</kbd> to continue</> : undefined) : "Retries are free. Only the idea counts."}>
         {answered && (right
-          ? <button className="btn btn-primary btn-lg" onClick={onNext} autoFocus>{nextLabel}{keys && <kbd>↵</kbd>}</button>
-          : <button className="btn btn-lg" onClick={retry} autoFocus><Icon name="refresh" />Try again</button>)}
+          ? <button className="btn btn-primary btn-lg" onClick={onNext} autoFocus={touched}>{nextLabel}{keys && <kbd>↵</kbd>}</button>
+          : <button className="btn btn-lg" onClick={retry} autoFocus={touched}><Icon name="refresh" />Try again</button>)}
       </Foot>
     </>
   );
@@ -105,26 +138,28 @@ function Feedback({ ok, half, title, children }: { ok: boolean; half?: boolean; 
 /** A half-filled disc: partial credit. */
 const HalfMark = () => <svg className="ic half-mark" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" className="hm-fill" /></svg>;
 
-function Numeric({ q, onAnswer, onNext, nextLabel, keys, extra }: Common & { q: NumericQ }) {
-  const [text, setText] = useState("");
-  const [state, setState] = useState<"open" | "right" | "wrong" | "shown">("open");
-  const tries = useRef(0);
+function Numeric(props: Common & { q: NumericQ }) {
+  const { q, onAnswer, onNext, nextLabel, keys, focusField = keys, extra } = props;
+  const { s, patch, touched } = useAnswerState(props);
+  const [draft, setText] = useState("");
+  const text = s.answer ?? draft;
+  const state = s.shown ? "shown" : typeof s.answer !== "string" ? "open" : numericRight(parseNumber(s.answer), q) ? "right" : "wrong";
   const field = useRef<HTMLInputElement>(null);
   const value = parseNumber(text);
+  const { button, panel } = useHint(q.hint, state === "open", s, patch);
   const check = () => {
     if (state !== "open" || !Number.isFinite(value)) return;
     const ok = numericRight(value, q);
-    onAnswer({ score: ok ? 1 : 0, first: tries.current === 0, answer: `${text}${q.unit ? ` ${q.unit}` : ""}` });
-    tries.current++;
-    setState(ok ? "right" : "wrong");
+    patch({ first: s.first ?? (ok ? 1 : 0), answer: text });
+    onAnswer({ score: ok ? 1 : 0, first: s.first === undefined, answer: `${text}${q.unit ? ` ${q.unit}` : ""}` });
   };
-  const retry = () => { setState("open"); setText(""); requestAnimationFrame(() => field.current?.focus()); };
+  const retry = () => { patch({ answer: null }); setText(""); requestAnimationFrame(() => field.current?.focus()); };
   const shown = state === "shown";
   return (
     <>
       <form className="num-ans" onSubmit={e => { e.preventDefault(); check(); }}>
         <label className="num-field" data-state={state}>
-          <input ref={field} className="input" inputMode="decimal" autoComplete="off" placeholder="Your answer" value={text} onChange={e => setText(e.target.value)} disabled={state !== "open"} aria-label="Your answer" autoFocus={keys} />
+          <input ref={field} className="input" inputMode="decimal" autoComplete="off" placeholder="Your answer" value={text} onChange={e => setText(e.target.value)} disabled={state !== "open"} aria-label="Your answer" autoFocus={focusField} />
           {q.unit && <span className="unit">{q.unit}</span>}
           {state === "right" && <Icon name="check" className="nf-mark" />}
           {state === "wrong" && <Icon name="x" className="nf-mark" />}
@@ -135,46 +170,53 @@ function Numeric({ q, onAnswer, onNext, nextLabel, keys, extra }: Common & { q: 
       {state === "right" && <Feedback ok title="Correct">{q.explanation ? <MathText text={q.explanation} /> : null}</Feedback>}
       {state === "wrong" && <Feedback ok={false} title="Not quite">Check the units and the formula, then try again, or show the answer.</Feedback>}
       {shown && <Feedback ok={false} title={`The answer is ${q.answer}${q.unit ? ` ${q.unit}` : ""}`}>{q.explanation ? <MathText text={q.explanation} /> : null}</Feedback>}
+      {panel}
       {extra}
-      <Foot hint={state === "open" && keys ? <><kbd>↵</kbd> to check</> : undefined}>
-        {state === "wrong" && <span className="acts"><button className="btn btn-ghost btn-lg" onClick={() => setState("shown")}>Show answer</button><button className="btn btn-lg" onClick={retry} autoFocus><Icon name="refresh" />Try again</button></span>}
-        {(state === "right" || shown) && <button className="btn btn-primary btn-lg" onClick={onNext} autoFocus>{nextLabel}</button>}
+      <Foot lead={button} hint={state === "open" && keys ? <><kbd>↵</kbd> to check</> : undefined}>
+        {state === "wrong" && <span className="acts"><button className="btn btn-ghost btn-lg" onClick={() => patch({ shown: true })}>Show answer</button><button className="btn btn-lg" onClick={retry} autoFocus={touched}><Icon name="refresh" />Try again</button></span>}
+        {(state === "right" || shown) && <button className="btn btn-primary btn-lg" onClick={onNext} autoFocus={touched}>{nextLabel}</button>}
       </Foot>
     </>
   );
 }
 
-type Graded = GradeResult & { self?: boolean };
+/** The answer a written question's grade records. Its first grade counts once the learner moves on. */
+export const gradedAnswer = (s: AnswerState): AnswerResult | null =>
+  s.grade && s.first === undefined ? { score: s.grade.score, first: true, answer: s.answer ?? "", note: s.grade.self ? "Self-graded" : s.grade.feedback } : null;
 
-function Written({ q, itemId, courseId, lessonId, onAnswer, onNext, nextLabel, inline, extra }: Common & { q: WrittenQ }) {
-  const [text, setText] = useState("");
+function Written(props: Common & { q: WrittenQ }) {
+  const { q, itemId, courseId, lessonId, onAnswer, onNext, nextLabel, inline, extra } = props;
+  const { s, patch, touched } = useAnswerState(props);
+  const [text, setText] = useState(s.answer ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [grade, setGrade] = useState<Graded | null>(null);
   const [selfMarks, setSelfMarks] = useState<boolean[] | null>(null);
   const [dispute, setDispute] = useState<string | null>(null);
-  const [regraded, setRegraded] = useState(false);
-  const [done, setDone] = useState(false);
+  const { button, panel } = useHint(q.hint, !s.grade, s, patch);
+  const { grade, regraded } = s, done = s.first !== undefined;
+  /** keep what is typed, so leaving the question doesn't lose it */
+  const keepDraft = () => { if (text !== (s.answer ?? "")) patch({ answer: text }); };
 
   const ask = async (note?: string) => {
-    setBusy(true); setError(null);
+    setBusy(true); setError(null); keepDraft();
     const local = localPayload(courseId);
     const body = inline ? { courseId, lessonId, item: { prompt: q.prompt, rubric: q.rubric, model: q.model }, answer: text, dispute: note, local } : { courseId, lessonId, itemId, answer: text, dispute: note, local };
     const r = await postAi<GradeResult>("/api/grade", body);
     setBusy(false);
-    if (r.ok) { setGrade(r.data); if (note) setRegraded(true); setDispute(null); }
+    if (r.ok) { patch({ answer: text, grade: r.data, ...(note ? { regraded: true } : {}) }); setDispute(null); }
     else setError(aiErrorText(r.error));
   };
   const finish = (score: number, note?: string) => {
     if (done) return;
-    setDone(true);
-    onAnswer({ score, first: true, answer: text, note });
+    patch({ first: score });
+    onAnswer({ score, first: true, answer: s.answer ?? text, note });
   };
   const next = () => {
-    if (!done && grade) finish(grade.score, grade.self ? "Self-graded" : grade.feedback);
+    const a = gradedAnswer(s);
+    if (a) finish(a.score, a.note);
     onNext();
   };
-  const override = (score: number) => { setGrade(g => g && { ...g, score, feedback: g.feedback }); finish(score, "Grade overridden"); };
+  const override = (score: number) => { if (grade) patch({ grade: { ...grade, score } }); finish(score, "Grade overridden"); };
 
   if (!grade && selfMarks) {
     const score = Math.round((selfMarks.filter(Boolean).length / q.rubric.length) * 100) / 100;
@@ -192,7 +234,7 @@ function Written({ q, itemId, courseId, lessonId, onAnswer, onNext, nextLabel, i
         <details className="model"><summary><Icon name="right" className="chev" />Model answer</summary><p><MathText text={q.model} /></p></details>
         {extra}
         <Foot hint={<>Score <span className="num">{Math.round(score * 100)}</span> percent</>}>
-          <button className="btn btn-primary btn-lg" onClick={() => { setGrade({ points: q.rubric.map((_, i) => ({ mark: selfMarks[i] ? "met" : "missed", note: "" })), feedback: "Self-graded against the rubric.", score, self: true }); }}>Save my score</button>
+          <button className="btn btn-primary btn-lg" onClick={() => { patch({ answer: text, grade: { points: q.rubric.map((_, i) => ({ mark: selfMarks[i] ? "met" : "missed", note: "" })), feedback: "Self-graded against the rubric.", score, self: true } }); }}>Save my score</button>
         </Foot>
       </>
     );
@@ -201,10 +243,11 @@ function Written({ q, itemId, courseId, lessonId, onAnswer, onNext, nextLabel, i
   if (!grade) {
     return (
       <>
-        <textarea className="textarea w-ans" rows={5} maxLength={3000} placeholder="Write your answer in a few sentences" value={text} onChange={e => setText(e.target.value)} disabled={busy} aria-label="Your answer" />
+        <textarea className="textarea w-ans" rows={5} maxLength={3000} placeholder="Write your answer in a few sentences" value={text} onChange={e => setText(e.target.value)} onBlur={keepDraft} disabled={busy} aria-label="Your answer" />
         {error && <div className="fb no" role="alert"><Icon name="x" /><div><b>{error}</b><p>You can grade yourself against the rubric instead.</p></div></div>}
+        {panel}
         {extra}
-        <Foot hint={busy ? <span className="grading"><i /><i /><i />Grading</span> : <><span className="num">{q.rubric.length}</span> points to cover</>}>
+        <Foot lead={button} hint={busy ? <span className="grading"><i /><i /><i />Grading</span> : <><span className="num">{q.rubric.length}</span> points to cover</>}>
           <span className="acts">
             {error && <button className="btn btn-ghost btn-lg" onClick={() => setSelfMarks(q.rubric.map(() => false))}>Grade myself</button>}
             <button className="btn btn-primary btn-lg" disabled={busy || text.trim().length < 3} onClick={() => void ask()}>Check my answer</button>
@@ -217,7 +260,7 @@ function Written({ q, itemId, courseId, lessonId, onAnswer, onNext, nextLabel, i
   const pct = Math.round(grade.score * 100);
   return (
     <>
-      <AnswerEcho text={text} />
+      <AnswerEcho text={s.answer ?? text} />
       <Feedback ok={grade.score >= 0.8} half={grade.score > 0 && grade.score < 0.8} title={`${pct} percent${grade.self ? ", self-graded" : ""}`}>{grade.self ? undefined : grade.feedback}</Feedback>
       <ol className="rubric">
         {q.rubric.map((p, i) => {
@@ -244,7 +287,7 @@ function Written({ q, itemId, courseId, lessonId, onAnswer, onNext, nextLabel, i
         <span className="acts">
           {!grade.self && !done && dispute === null && !regraded && <button className="btn btn-ghost btn-lg" onClick={() => setDispute("")}>I disagree</button>}
           {!grade.self && !done && regraded && grade.score < 1 && <button className="btn btn-ghost btn-lg" onClick={() => override(1)}>Count it as right</button>}
-          <button className="btn btn-primary btn-lg" onClick={next} autoFocus>{nextLabel}</button>
+          <button className="btn btn-primary btn-lg" onClick={next} autoFocus={touched}>{nextLabel}</button>
         </span>
       </Foot>
     </>

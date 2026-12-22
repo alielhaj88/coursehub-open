@@ -137,7 +137,7 @@ const WriteRaw = z.object({
   examples: arr(z.object({ title: str(160), steps: arr(z.object({ title: str(160), text: str(3000), ask: str(300), answer: num, unit: str(24) }), 10) }), 4),
   code: arr(z.object({ title: str(120), starter: str(6000), checks: arr(z.object({ label: str(200), expr: str(400) }), 8) }), 3),
   cards: arr(z.object({ front: str(400), back: str(700), concept: str(60) }), 10),
-  questions: arr(z.object({ kind: str(12), prompt: str(1500), options: arr(str(400), 6), answer_index: num, answer_value: num, tolerance: num, unit: str(24), rubric: arr(str(400), 6), model_answer: str(3000), explanation: str(2000), concept: str(60) }), 10),
+  questions: arr(z.object({ kind: str(12), prompt: str(1500), options: arr(str(400), 6), answer_index: num, answer_value: num, tolerance: num, unit: str(24), rubric: arr(str(400), 6), model_answer: str(3000), hint: str(600), explanation: str(2000), concept: str(60) }), 10),
   exercise: z.preprocess(v => v ?? {}, z.object({ goal: str(500), steps: arr(str(800), 10), hints: arr(str(600), 4), answer_key: str(15_000) })),
   sources: arr(SourceRaw, 8),
 });
@@ -245,7 +245,8 @@ export function buildLesson(planned: PlannedLesson, raw: unknown, outline: Outli
   } else if (planned.type === "check") {
     const qs: Question[] = [];
     w.questions.forEach((q, i) => {
-      const base = { id: `${lid}-q${qs.length + 1}`, prompt: cleanText(q.prompt), ...(tag(q.concept) ? { concepts: tag(q.concept) } : {}) };
+      const hint = cleanText(q.hint);
+      const base = { id: `${lid}-q${qs.length + 1}`, prompt: cleanText(q.prompt), ...(hint && hint.length <= 300 ? { hint } : {}), ...(tag(q.concept) ? { concepts: tag(q.concept) } : {}) };
       const why = cleanText(q.explanation);
       if (!base.prompt) return;
       const kind = q.kind.toLowerCase();

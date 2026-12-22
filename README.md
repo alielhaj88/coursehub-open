@@ -125,6 +125,7 @@ questions:
   - prompt: "The question."
     options: ["A", "B", "C", "D"]   # 2 to 5 options
     answer: 0                        # index of the correct option
+    hint: "A nudge, not the answer."  # shown on request, 300 characters at most
     explanation: "Why it is correct."
     figure: "SineSteadyState"        # optional, a name from src/components/lesson/figures
 ---
@@ -186,7 +187,7 @@ Rules:
 - Video lessons use real YouTube ids from channels you are sure exist.
   If you are not sure, write a reading lesson instead.
 - Every reading and video names the works its material comes from in `sources`. Every source and link must be real; give a book or standard that isn't online without a `url`.
-- Check lessons: 3 to 5 questions, 4 options each, with an explanation.
+- Check lessons: 3 to 5 questions, 4 options each, with a hint and an explanation. A hint points to the idea or first step and never gives the answer.
 - No durations, no "X min", no end times.
 - No emoji.
 

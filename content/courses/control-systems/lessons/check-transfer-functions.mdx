@@ -6,6 +6,7 @@ source:
   name: "CourseHub"
 questions:
   - prompt: "What is the DC gain of G(s) = (s + 4) / ((s + 1)(s + 2))?"
+    hint: "DC means zero frequency. What value of s does that correspond to?"
     options:
       - "4"
       - "2"
@@ -14,6 +15,7 @@ questions:
     answer: 1
     explanation: "The DC gain is G(0) = 4 / (1 · 2) = 2. It is the steady-state output for a unit step input."
   - prompt: "A unity-feedback loop has C(s) = K and P(s) = 1 / (s(s + 2)). What is the closed-loop transfer function Y/R?"
+    hint: "For unity feedback, T = L/(1 + L) with L = C·P. Clear the inner fraction by multiplying top and bottom by s(s + 2)."
     options:
       - "K / (s² + 2s + K)"
       - "K / (s² + 2s)"
@@ -22,6 +24,7 @@ questions:
     answer: 0
     explanation: "T = L / (1 + L) with L = K / (s(s + 2)). Multiply top and bottom by s(s + 2) to get K / (s² + 2s + K)."
   - prompt: "A system has a pair of poles at −1 ± 3j. What does its impulse response look like?"
+    hint: "One part of the pole sets how fast the envelope changes, and the other sets how fast it oscillates. Check the sign of the real part too."
     options:
       - "A smooth decay with no oscillation"
       - "An oscillation at 3 rad/s inside an envelope that decays like e^(−t)"
@@ -30,6 +33,7 @@ questions:
     answer: 1
     explanation: "The imaginary part sets the oscillation frequency (3 rad/s) and the real part sets the decay envelope e^(−1·t). Both poles are in the left half-plane, so it decays."
   - prompt: "Which pole gives the slowest-decaying mode?"
+    hint: "Decay speed depends only on the real part. The slowest mode is the one that takes longest to die out."
     options:
       - "s = −10"
       - "s = −0.5"
@@ -38,6 +42,7 @@ questions:
     answer: 1
     explanation: "Decay speed is set by the real part. The mode from s = −0.5 decays as e^(−0.5t), a time constant of 2 s. The complex pair decays as e^(−2t), faster, even though it oscillates."
   - prompt: "The step response of G(s) = (s − 1) / ((s + 1)(s + 2)) settles at −0.5. What does it do first?"
+    hint: "Look at the sign of the zero. What does a zero in the right half-plane do to the start of a step response?"
     options:
       - "Moves smoothly straight towards −0.5"
       - "Starts moving upward, the wrong way, before heading down to −0.5"

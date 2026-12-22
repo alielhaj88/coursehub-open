@@ -114,6 +114,12 @@ describe("lessons", () => {
     expect(errs(`${head}=== LESSON ===\ntype: check\ntitle: Q\n---\n### Question\nQ?\n- [x] a\n- [x] b\n${end}`).join()).toMatch(/more than one correct/);
     expect(errs(`${head}=== LESSON ===\ntype: check\ntitle: Q\n---\n### Question\nQ?\n- [x] a\n${end}`).join()).toMatch(/2 to 5 options/);
   });
+  it("reads a question's hint, before or after its explanation", () => {
+    for (const tail of ["Hint: Think\nfirst.\nExplanation: Because.", "Explanation: Because.\n**Hint:** Think first."]) {
+      const l = ok(`${head}=== LESSON ===\ntype: check\ntitle: Q\n---\n### Question\nQ?\n- [ ] a\n- [x] b\n${tail}\n${end}`).course.meta.sections[0].lessons[0];
+      expect(l.type === "check" && l.questions[0]).toMatchObject({ hint: "Think first.", explanation: "Because.", answer: 1 });
+    }
+  });
   it("accepts a check with no dashes, and a missing explanation with a warning", () => {
     const r = ok(`${head}=== LESSON ===\ntype: check\ntitle: Q\n### Question 1\nQ?\n- [ ] a\n- [x] b\n${end}`);
     expect(r.warnings.map(w => w.message).join()).toMatch(/no explanation/);

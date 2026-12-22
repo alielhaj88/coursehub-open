@@ -59,6 +59,7 @@ What does \`total = price * quantity\` do when price is 4.5 and quantity is 12?
 - [x] It stores 54.0 under the name total
 - [ ] It prints 54.0 to the screen
 - [ ] It raises an error because the types differ
+Hint: Work out the value on the right of the equals sign first. Does this line show anything on screen?
 Explanation: Assignment attaches the name total to the product. Nothing is printed, and an int and a float multiply without error.
 
 ### Question
@@ -66,6 +67,7 @@ Which of these is a str?
 - [ ] 12
 - [ ] 4.5
 - [x] "12"
+Hint: Look for the one written the way Python writes text.
 Explanation: Quotation marks make the value text, even if it looks like a number.
 
 === LESSON ===
@@ -133,9 +135,10 @@ The file is plain text made of these parts, in this order.
        - [ ] a wrong option
        - [x] the one correct option
        - [ ] another wrong option
+       Hint: one or two sentences that point to the idea or first step without giving the answer away.
        Explanation: why the answer is right and what the tempting wrong ones get wrong.
-     Rules: 2 to 5 options per question (4 is best), exactly one marked "[x]", an Explanation for every question.
-     Write questions, options and explanations as plain text: no Markdown, no LaTeX (use Unicode such as x², ≤, π, √).
+     Rules: 2 to 5 options per question (4 is best), exactly one marked "[x]", a Hint (300 characters at most) and an Explanation for every question.
+     Write questions, options, hints and explanations as plain text: no Markdown, no LaTeX (use Unicode such as x², ≤, π, √).
 
    type: exercise
      title:   required.
@@ -219,7 +222,7 @@ QUALITY BAR (this is what makes the course good, so follow it carefully)
 
 BEFORE YOU SEND EACH BLOCK, CHECK
 - Every lesson starts with "=== LESSON ===", has a "type:" and "title:", and has the "---" line after its settings.
-- Every check question has exactly one "[x]" and an "Explanation:". Every exercise has "goal:", "steps:" and an "=== ANSWER KEY ===".
+- Every check question has exactly one "[x]", a "Hint:" and an "Explanation:". Every exercise has "goal:", "steps:" and an "=== ANSWER KEY ===".
 - No HTML, images or {curly-brace} expressions in any text, and no text line starts with "===".
 - The final block ends with "=== END ===".
 

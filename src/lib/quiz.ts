@@ -1,17 +1,49 @@
-/** Pure quiz helpers. Quiz state lives in the component and is never persisted. */
+/** Pure check helpers. A run (every answer of one go through a check) is saved with the learner's progress. */
+import type { GradeResult } from "@/lib/practice/grade";
 
-/** firstTry[i]: null until question i is answered, then whether the first pick was right. */
-export type FirstTry = (boolean | null)[];
+export type Graded = GradeResult & { self?: boolean };
 
-export const newRun = (n: number): FirstTry => Array.from({ length: n }, () => null);
+/** Where one question stands. */
+export type AnswerState = {
+  /** the first try's score, 0 to 1; missing until the question counts as answered */
+  first?: number;
+  /** the option picked, the number typed or the text written; null after Try again */
+  answer?: string | null;
+  /** a numeric question whose answer was shown */
+  shown?: boolean;
+  /** a written answer's grade, final once `first` is set */
+  grade?: Graded;
+  regraded?: boolean;
+  /** the hint was opened */
+  hinted?: boolean;
+};
 
-/** Record the first pick for a question; later picks (after Try again) never change it. */
-export function recordFirstTry(run: FirstTry, q: number, correct: boolean): FirstTry {
-  if (run[q] !== null) return run;
-  const next = run.slice(); next[q] = correct; return next;
+/** One go through a check. `id` changes on a retake, so a late grade can't land in the next run. */
+export type CheckRun = { id: string; answers: Record<string, AnswerState> };
+
+/** The part name a check's run is saved under. */
+export const RUN_PART = "check";
+
+/** Reads a saved run; anything unreadable is a fresh one. */
+export function readRun(data: Record<string, unknown> | undefined): CheckRun {
+  const a = data?.answers;
+  return { id: typeof data?.id === "string" ? data.id : "", answers: a && typeof a === "object" && !Array.isArray(a) ? a as CheckRun["answers"] : {} };
 }
 
-export const score = (run: FirstTry) => run.filter(v => v === true).length;
+export const isAnswered = (s: AnswerState | undefined) => typeof s?.first === "number";
+
+/** The question to go to after q: the next open one, wrapping round to skipped ones. Null when all are answered. */
+export function nextOpen(answered: boolean[], q: number): number | null {
+  for (let k = 1; k < answered.length; k++) {
+    const i = (q + k) % answered.length;
+    if (!answered[i]) return i;
+  }
+  return null;
+}
+
+/** First-try score, to one decimal: written answers can earn part of a point. */
+export const runScore = (states: (AnswerState | undefined)[]) =>
+  Math.round(states.reduce((n, s) => n + (s?.first ?? 0), 0) * 10) / 10;
 
 /** Maps a key press to an option index: 1-9 or a-i. Null when the key is not an answer for n options. */
 export function optionForKey(key: string, n: number): number | null {

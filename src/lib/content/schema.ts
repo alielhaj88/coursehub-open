@@ -11,7 +11,10 @@ const Concepts = z.array(Slug).max(8).optional();
 /** A stable id for a practice item (question or card). Unique within the course. */
 const ItemId = z.string().regex(/^[a-z0-9-]+$/).max(80).optional();
 
-const QBase = { id: ItemId, concepts: Concepts, prompt: z.string().min(1), figure: z.string().optional() /* a component in src/components/lesson/figures */ };
+const QBase = { id: ItemId, concepts: Concepts, prompt: z.string().min(1),
+  /** a nudge shown on request before answering: points at the idea or first step, never the answer */
+  hint: z.string().min(1).max(300).optional(),
+  figure: z.string().optional() /* a component in src/components/lesson/figures */ };
 export const ChoiceQuestion = z.object({
   ...QBase,
   kind: z.literal("choice").optional(),

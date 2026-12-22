@@ -1,23 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { newRun, optionForKey, optionLetter, recordFirstTry, score } from "./quiz";
+import { isAnswered, nextOpen, optionForKey, optionLetter, readRun, runScore } from "./quiz";
 
-describe("quiz scoring", () => {
-  it("counts only first-try correct answers", () => {
-    let run = newRun(3);
-    run = recordFirstTry(run, 0, true);
-    run = recordFirstTry(run, 1, false);
-    run = recordFirstTry(run, 1, true); // retry after a miss does not count
-    run = recordFirstTry(run, 2, true);
-    expect(run).toEqual([true, false, true]);
-    expect(score(run)).toBe(2);
+describe("check runs", () => {
+  it("scores first tries, with part marks and open questions", () => {
+    expect(runScore([{ first: 1 }, { first: 0, answer: "right on the retry" }, { first: 0.67 }, undefined])).toBe(1.7);
+    expect(runScore([])).toBe(0);
   });
-  it("starts unanswered", () => {
-    expect(score(newRun(4))).toBe(0);
-    expect(newRun(2)).toEqual([null, null]);
+  it("counts a question as answered from its first try, even a wrong one", () => {
+    expect(isAnswered({ first: 0, answer: null })).toBe(true);
+    expect(isAnswered({ answer: "a draft" })).toBe(false);
+    expect(isAnswered(undefined)).toBe(false);
   });
-  it("does not change a recorded first try", () => {
-    const run = recordFirstTry(newRun(1), 0, true);
-    expect(recordFirstTry(run, 0, false)).toBe(run);
+  it("goes to the next open question, wrapping to skipped ones", () => {
+    expect(nextOpen([true, false, false], 0)).toBe(1);
+    expect(nextOpen([true, true, false, true], 0)).toBe(2);
+    expect(nextOpen([true, false, true], 2)).toBe(1);
+  });
+  it("has nowhere to go once every other question is answered", () => {
+    expect(nextOpen([true, true, true], 2)).toBeNull();
+    expect(nextOpen([true], 0)).toBeNull();
+  });
+  it("reads a saved run, and starts fresh from anything else", () => {
+    const run = { id: "r1", answers: { a: { first: 1, answer: "x" } } };
+    expect(readRun(run)).toEqual(run);
+    expect(readRun(undefined)).toEqual({ id: "", answers: {} });
+    expect(readRun({ id: 3, answers: [] })).toEqual({ id: "", answers: {} });
   });
 });
 

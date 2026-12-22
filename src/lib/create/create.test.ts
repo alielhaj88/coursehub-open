@@ -117,7 +117,7 @@ describe("buildLesson", () => {
     const check = outline.sections[1].lessons.find(l => l.type === "check")!;
     const q = (o: object) => ({ kind: "choice", prompt: "", options: [], answer_index: 0, answer_value: 0, tolerance: 0, unit: "", rubric: [], model_answer: "", explanation: "", concept: "ntu", ...o });
     const r = buildLesson(check, { body: "", examples: [], code: [], cards: [], exercise: {}, sources: [], questions: [
-      q({ prompt: "Which?", options: ["A", "B", "C", "D"], answer_index: 2, explanation: "C because." }),
+      q({ prompt: "Which?", options: ["A", "B", "C", "D"], answer_index: 2, hint: "Think of C.", explanation: "C because." }),
       q({ prompt: "Dupes", options: ["A", "A"], answer_index: 0 }),
       q({ kind: "numeric", prompt: "NTU?", answer_value: 1.5, tolerance: 0, unit: "" }),
       q({ kind: "written", prompt: "Explain", rubric: ["Mentions capacity ratio"], model_answer: "Because..." }),
@@ -127,6 +127,7 @@ describe("buildLesson", () => {
     if (!r.ok || r.lesson.fm.type !== "check") return;
     expect(r.lesson.fm.questions).toHaveLength(3);
     expect(r.lesson.fm.questions.map(x => x.id)).toEqual([`${check.id}-q1`, `${check.id}-q2`, `${check.id}-q3`]);
+    expect(r.lesson.fm.questions.map(x => x.hint)).toEqual(["Think of C.", undefined, undefined]);
     expect(r.lesson.body).toBe("");
   });
 
