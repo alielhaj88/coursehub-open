@@ -5,6 +5,7 @@ import { Icon, typeIcon, typeLabel } from "@/components/icons";
 import type { CourseView, FlatLesson } from "@/lib/domain/derive";
 import { LegStrip } from "./LegStrip";
 import { OutlineToggle } from "./OutlineToggle";
+import { TO_COURSE } from "@/components/motion/RouteTransition";
 
 const lessonHref = (courseId: string, l: { id: string }) => `/courses/${courseId}/${l.id}`;
 
@@ -33,7 +34,7 @@ export function Outline({ view, current, reward, onClose }: { view: CourseView; 
     <aside className="lo" id="lesson-outline" aria-label="Course outline">
       <span className="lo-grab" aria-hidden="true" />
       <div className="lo-head">
-        <Link className="lo-back" href={`/courses/${meta.id}`} title={`Back to ${meta.title}`}><Icon name="left" /><span>{meta.title}</span></Link>
+        <Link className="lo-back" href={`/courses/${meta.id}`} prefetch transitionTypes={TO_COURSE} title={`Back to ${meta.title}`}><Icon name="left" /><span>{meta.title}</span></Link>
         <span className="lo-count num">{view.done}/{view.total}</span>
         <OutlineToggle className="ol-hide" />
         <button className="btn btn-ghost btn-icon lo-close" onClick={onClose} aria-label="Close outline"><Icon name="x" /></button>
@@ -83,7 +84,7 @@ export function Outline({ view, current, reward, onClose }: { view: CourseView; 
           );
         })}
         <div className="lo-row">
-          <Link className="lo-sec lo-fin is-ahead" href={`/courses/${meta.id}`}>
+          <Link className="lo-sec lo-fin is-ahead" href={`/courses/${meta.id}`} transitionTypes={TO_COURSE}>
             <span className="k">F</span><span className="t">Finish · {reward}</span><span className="r"><Icon name="lock" className="ic-sm" /></span>
           </Link>
           <span className="lo-tog-gap" aria-hidden="true" />

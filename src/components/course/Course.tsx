@@ -15,6 +15,7 @@ import { fmtDate } from "@/lib/domain/format";
 import { Finish } from "./Finish";
 import { Syllabus } from "./Syllabus";
 import { CourseSkeleton } from "./CourseSkeleton";
+import { ScreenTransition, TO_LESSON, useCameFromLesson } from "@/components/motion/RouteTransition";
 import { ConceptsPanel } from "@/components/practice/ConceptsPanel";
 
 const glyph = {
@@ -27,6 +28,8 @@ const glyph = {
 export function Course({ courseId }: { courseId: string }) {
   const meta = useCourse(courseId)!;
   const hydrated = useHydrated();
+  // the map draws itself when you arrive, but not each time you step out of a lesson
+  const draw = !useCameFromLesson();
   const { view, reward, rewardWhy, override } = useCourseView(meta);
   // Opened from the Edit buttons. `?edit=` (the palette's "Edit reward…") opens it from the URL instead.
   const [edit, setEdit] = useState<false | "reward" | "top">(false);
@@ -42,13 +45,14 @@ export function Course({ courseId }: { courseId: string }) {
   const lessonHref = (id: string) => `/courses/${courseId}/${id}`;
   const primary = view.complete
     ? <Link className="btn btn-primary btn-lg" href={`/trophies/${courseId}`}><Icon name="cert" /><span>View certificate</span></Link>
-    : next && <Link className="btn btn-primary btn-lg" href={lessonHref(next.id)}><Icon name="play" /><span>{view.started ? <>Resume lesson <span className="num">{next.n}</span></> : "Start course"}</span></Link>;
+    : next && <Link className="btn btn-primary btn-lg" href={lessonHref(next.id)} prefetch transitionTypes={TO_LESSON}><Icon name="play" /><span>{view.started ? <>Resume lesson <span className="num">{next.n}</span></> : "Start course"}</span></Link>;
   const editBtn = (cls: string, label?: string) => (
     <button type="button" className={cls} aria-label={label} onClick={() => setEdit("top")}><Icon name="edit" />{!label && "Edit"}</button>
   );
 
   return (
     <>
+      <ScreenTransition>
       <AppFrame
         active={courseId} className="course-pg"
         mobileHead={<MobileHead back="/library" backLabel="Library" actions={<>{editBtn("btn btn-ghost btn-icon", "Edit course")}<SearchAction /></>} />}
@@ -91,8 +95,8 @@ export function Course({ courseId }: { courseId: string }) {
                   </div>
                 </header>
                 <div className="map-body">
-                  <div className="map-d"><CourseMap view={view} w={760} h={400} radius={15} hereLabel={next && view.started ? "L" + next.n : undefined} draw /></div>
-                  <div className="show-m map-m"><CourseMap view={view} w={360} h={260} hereLabel={next && view.started ? "L" + next.n : undefined} draw /></div>
+                  <div className="map-d"><CourseMap view={view} w={760} h={400} radius={15} hereLabel={next && view.started ? "L" + next.n : undefined} draw={draw} /></div>
+                  <div className="show-m map-m"><CourseMap view={view} w={360} h={260} hereLabel={next && view.started ? "L" + next.n : undefined} draw={draw} /></div>
                 </div>
               </section>
               <Finish view={view} reward={reward} why={rewardWhy} onEditReward={() => setEdit("reward")} />
@@ -102,6 +106,7 @@ export function Course({ courseId }: { courseId: string }) {
           </>
         )}
       </AppFrame>
+      </ScreenTransition>
       {hydrated && (edit ? sheet(edit) : <Suspense fallback={null}><EditFromQuery sheet={sheet} /></Suspense>)}
     </>
   );

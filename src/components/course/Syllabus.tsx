@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { LessonLink } from "@/components/motion/RouteTransition";
 import { Icon, typeIcon, typeLabel } from "@/components/icons";
 import { useApp } from "@/lib/store/hooks";
 import type { CourseView, SectionView } from "@/lib/domain/derive";
@@ -53,7 +53,7 @@ export function Syllabus({ view, reward, lessonHref }: { view: CourseView; rewar
                     const ty = <><Icon name={typeIcon[l.type]} />{typeLabel[l.type]}</>;
                     return (
                       <li key={l.id}>
-                        <Link className={`ls is-${st}`} href={lessonHref(l.id)}>
+                        <LessonLink className={`ls is-${st}`} href={lessonHref(l.id)}>
                           <span className="sp" /><span className="leg" aria-hidden="true" />
                           <span className="n num">{l.n}</span>
                           <span className="body">
@@ -67,7 +67,7 @@ export function Syllabus({ view, reward, lessonHref }: { view: CourseView; rewar
                           <span className="state">
                             {st === "done" ? <span aria-label="Done"><Icon name="check" /></span> : st === "current" ? <span className="chip chip-course">Up next</span> : null}
                           </span>
-                        </Link>
+                        </LessonLink>
                       </li>
                     );
                   })}

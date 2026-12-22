@@ -16,6 +16,7 @@ import { toggleOutline } from "./outlinePref";
 import { NotesPanel } from "./NotesPanel";
 import { LessonActions } from "./LessonActions";
 import { Tutor } from "./Tutor";
+import { ScreenTransition, TO_COURSE, useLessonOnScreen } from "@/components/motion/RouteTransition";
 import { ReadingProgress } from "./ReadingProgress";
 import { revealWhenReady } from "./reveal";
 
@@ -26,6 +27,7 @@ const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isCo
 export function LessonShell({ courseId, lessonId, children }: { courseId: string; lessonId: string; children: ReactNode }) {
   const meta = useCourse(courseId)!;
   const router = useRouter();
+  useLessonOnScreen();
   const hydrated = useHydrated();
   const { view: live, reward } = useCourseView(meta);
   const empty = useMemo(() => deriveCourse(meta, new Set()), [meta]);
@@ -136,13 +138,14 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
 
   return (
     <LessonActions.Provider value={{ courseId, lessonId, done, markComplete }}>
+    <ScreenTransition>
     <div className={cls} id="app">
       <Outline view={view} current={current} reward={reward} onClose={() => setSheet(null)} />
       <div className="lm">
         <header className="lbar">
           <ReadingProgress lessonId={lessonId} />
           <OutlineToggle className="ol-show" />
-          <Link className="btn btn-ghost btn-icon show-m" href={`/courses/${courseId}`} aria-label={`Back to ${meta.title}`}><Icon name="left" /></Link>
+          <Link className="btn btn-ghost btn-icon show-m" href={`/courses/${courseId}`} prefetch transitionTypes={TO_COURSE} aria-label={`Back to ${meta.title}`}><Icon name="left" /></Link>
           <span className="lbar-pos">Lesson {N(current.n)} of {N(view.total)}<span className="sep">·</span>Section {N(sec.index + 1)}</span>
           <span className="lbar-nav">{navBtn(prev, "left")}{navBtn(next, "right")}</span>
           <button className="lbar-pill" onClick={() => setSheet("outline")} aria-label="Open course outline">Section {sec.index + 1}<span className="sep">·</span>{N(`${current.inSection + 1} of ${sec.count}`)}<Icon name="down" className="ic-sm" /></button>
@@ -169,6 +172,7 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
         {next ? <Link className="btn nx" href={href(next.id)}>Next<Icon name="arrowRight" /></Link> : <span className="btn nx" aria-disabled="true">Next<Icon name="arrowRight" /></span>}
       </div>
     </div>
+    </ScreenTransition>
     </LessonActions.Provider>
   );
 }

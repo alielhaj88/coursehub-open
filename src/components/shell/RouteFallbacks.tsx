@@ -1,5 +1,6 @@
 import { AppFrame } from "./AppFrame";
 import { MobileHead } from "./MobileHead";
+import { ScreenTransition } from "@/components/motion/RouteTransition";
 import { Sk } from "./Skeleton";
 import { CourseSkeleton } from "@/components/course/CourseSkeleton";
 
@@ -9,6 +10,7 @@ import { CourseSkeleton } from "@/components/course/CourseSkeleton";
 
 export function CourseFallback() {
   return (
+    <ScreenTransition>
     <AppFrame className="course-pg" mobileHead={<MobileHead back="/library" backLabel="Library" />}>
       <nav className="crumbs" aria-hidden="true"><Sk w={150} h={12} /></nav>
       <header className="c-head" aria-busy="true">
@@ -16,6 +18,7 @@ export function CourseFallback() {
       </header>
       <CourseSkeleton />
     </AppFrame>
+    </ScreenTransition>
   );
 }
 
@@ -33,6 +36,7 @@ export function CertificateFallback() {
 
 export function LessonFallback() {
   return (
+    <ScreenTransition>
     <div className="lx" aria-busy="true">
       <div className="lm">
         <header className="lbar"><Sk w={180} h={12} /></header>
@@ -47,5 +51,6 @@ export function LessonFallback() {
         </main>
       </div>
     </div>
+    </ScreenTransition>
   );
 }

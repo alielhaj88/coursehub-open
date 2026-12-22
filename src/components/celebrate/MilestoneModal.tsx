@@ -182,7 +182,7 @@ function Moment({ course, ev, onClosed }: { course: CourseMeta; ev: Celebration;
             </p>
             <Facts ev={ev} view={view} />
             <div className="cel-actions seq" style={dl(1480, 980)}>
-              <Link className="btn btn-lg" href={`/courses/${course.id}`} onClick={close}>Back to course</Link>
+              <Link className="btn btn-lg" href={`/courses/${course.id}`} transitionTypes={["to-course"]} onClick={close}>Back to course</Link>
               <Link className="btn btn-primary btn-lg" href={nextHref} onClick={close}>
                 <span className="cel-go" ref={go}>{sec && nextSec ? (shortGo ? <>Continue to section <span className="num">{nextSec.index + 1}</span></> : <>Continue to {nextSec.title}</>) : sec && !view.next ? "Go to the finish" : "Continue"}</span>
                 <Icon name="arrowRight" />

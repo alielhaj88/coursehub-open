@@ -298,6 +298,9 @@ A 20-week by 7-day SVG grid of 10px cells (3px gap, 2px radius) with 10px month 
 ### Toasts
 Centred under the content column (clear of sidebar and rail), 24px from the bottom, at most three stacked. 46px tall, 10px radius on surface-3 with the pop shadow: an ink check disc, 500-weight message, ink-2 sub-text, a hairline separator, then a small action button with its key hint (`⌘Z` for undo). They auto-dismiss after five seconds, pause on hover or focus, enter by rising 8px (200ms expo-out) and leave by sinking 4px (120ms). On iPhone they stretch full width above the tab bar and wrap.
 
+### Stepping In and Out of a Lesson
+The course page and its lessons are one place at two depths. Going either way takes about 360ms: the course name glides between the outline's header and the page title, the left panel's edge glides between 224px and 280px while its contents cross-fade, and the rest fades with a 20px slide (lessons lie to the right). The course map is already drawn when you come from a lesson. On iPhone, and with the panel hidden, only the fade and slide play. Moving between lessons, and the browser's Back button, switch at once.
+
 ### The Selection Toolbar and Tutor Quotes
 Selecting text in a lesson shows a small surface-3 toolbar (10px radius, pop shadow, 30px ink buttons, no indigo) 8px above the selection, or below it when the top bar is in the way: Explain, Quiz me, Ask tutor. It fades in over 120ms and hides while the mouse is still choosing text. On iPhone it sits at the bottom beside the tutor button, clear of the system's copy menu. The selected text appears in the tutor as a quote: ink-2 13px text with a 2px `line-3` rule, above the question box until sent, then inside the question.
 
