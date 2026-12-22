@@ -1,6 +1,6 @@
   /* ---------- header ---------- */
   .course-pg .c-head{ display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 24px; }
-  .course-pg .c-head h1{ width: fit-content; font-size: var(--t-28); line-height: 1.15; font-weight: 600; letter-spacing: -0.028em; }
+  .course-pg .c-head h1{ font-size: var(--t-28); line-height: 1.15; font-weight: 600; letter-spacing: -0.028em; }
   .course-pg .c-head .sub{ margin-top: 6px; color: var(--ink-2); font-size: var(--t-14); max-width: 560px; }
   .course-pg .c-head .meta{ margin-top: 14px; }
   .course-pg .c-head .meta .num{ color: var(--ink); }
@@ -146,7 +146,7 @@
     .course-pg .m-head .btn-icon{ width: 40px; color: var(--ink-2); }
     .course-pg .crumbs{ display: none; }
     .course-pg .c-head{ display: block; margin: 6px 0 20px; }
-    .course-pg .c-head h1{ width: fit-content; font-size: var(--t-28); }
+    .course-pg .c-head h1{ font-size: var(--t-28); }
     .course-pg .c-head .sub{ font-size: var(--t-14); }
     .course-pg .c-head .meta{ gap: 6px 16px; }
     .course-pg .c-actions{ margin-top: 18px; }

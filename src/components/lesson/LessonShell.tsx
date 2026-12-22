@@ -139,7 +139,7 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
 
   return (
     <LessonActions.Provider value={{ courseId, lessonId, done, markComplete }}>
-    <ScreenTransition>
+    <ScreenTransition of="lesson">
     <div className={cls} id="app">
       <Outline view={view} current={current} reward={reward} onClose={() => setSheet(null)} />
       <div className="lm">

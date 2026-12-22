@@ -240,7 +240,7 @@ A neutral graphite (or paper) field with one indigo channel and three single-pur
 
 ## Layout
 
-Desktop is a three-column grid: a 224px sticky sidebar, a fluid main column (`30px 40px 64px` padding, 1040px max on narrow pages), and an optional 320px right rail separated by a hairline. Rows are 32px in tables and the sidebar, 56px in lists, 52px in panel heads. Spacing follows a 4px base scale (`s-1` to `s-16`); page heads sit 28px above content.
+Desktop is a three-column grid: a 280px sticky sidebar (the same width as the lesson outline; both are 224px from 761 to 1100px), a fluid main column (`30px 40px 64px` padding, 1040px max on narrow pages), and an optional 320px right rail separated by a hairline. Rows are 32px in tables and the sidebar, 56px in lists, 52px in panel heads. Spacing follows a 4px base scale (`s-1` to `s-16`); page heads sit 28px above content.
 
 At 760px and below the sidebar is replaced by a sticky, translucent 52px mobile header and a fixed four-tab bar (22px icons, 10px labels), both blurred (`saturate(1.4) blur(16 to 20px)`) over `bg` at 84 to 88%. Main padding drops to 16px, buttons grow to 40px, and every inset respects `env(safe-area-inset-*)`. The command palette becomes a full-screen search sheet.
 
@@ -299,7 +299,7 @@ A 20-week by 7-day SVG grid of 10px cells (3px gap, 2px radius) with 10px month 
 Centred under the content column (clear of sidebar and rail), 24px from the bottom, at most three stacked. 46px tall, 10px radius on surface-3 with the pop shadow: an ink check disc, 500-weight message, ink-2 sub-text, a hairline separator, then a small action button with its key hint (`⌘Z` for undo). They auto-dismiss after five seconds, pause on hover or focus, enter by rising 8px (200ms expo-out) and leave by sinking 4px (120ms). On iPhone they stretch full width above the tab bar and wrap.
 
 ### Stepping In and Out of a Lesson
-The course page and its lessons are one place at two depths. Going either way takes about 360ms: the course name glides between the outline's header and the page title, the left panel's edge glides between 224px and 280px while its contents cross-fade, and the rest fades with a 20px slide (lessons lie to the right). The course map is already drawn when you come from a lesson. On iPhone, and with the panel hidden, only the fade and slide play. Moving between lessons, and the browser's Back button, switch at once.
+The course page and its lessons share one left panel, 280px wide, which stays put and swaps its contents with a fade. The lesson is a sheet to its right: it slides in over the course page, and slides away to the right on the way out, in 580ms. The course map is already drawn when you come from a lesson. On iPhone, and with the panel hidden, the lesson slides across the full width. Moving between lessons, and the browser's Back button, switch at once.
 
 ### The Selection Toolbar and Tutor Quotes
 Selecting text in a lesson shows a small surface-3 toolbar (10px radius, pop shadow, 30px ink buttons, no indigo) 8px above the selection, or below it when the top bar is in the way: Explain, Quiz me, Ask tutor. It fades in over 120ms and hides while the mouse is still choosing text. On iPhone it sits at the bottom beside the tutor button, clear of the system's copy menu. The selected text appears in the tutor as a quote: ink-2 13px text with a 2px `line-3` rule, above the question box until sent, then inside the question.

@@ -10,7 +10,7 @@ import { CourseSkeleton } from "@/components/course/CourseSkeleton";
 
 export function CourseFallback() {
   return (
-    <ScreenTransition>
+    <ScreenTransition of="course">
     <AppFrame className="course-pg" mobileHead={<MobileHead back="/library" backLabel="Library" />}>
       <nav className="crumbs" aria-hidden="true"><Sk w={150} h={12} /></nav>
       <header className="c-head" aria-busy="true">
@@ -36,8 +36,9 @@ export function CertificateFallback() {
 
 export function LessonFallback() {
   return (
-    <ScreenTransition>
+    <ScreenTransition of="lesson">
     <div className="lx" aria-busy="true">
+      <aside className="lo" aria-hidden="true" />
       <div className="lm">
         <header className="lbar"><Sk w={180} h={12} /></header>
         <main className="lc">

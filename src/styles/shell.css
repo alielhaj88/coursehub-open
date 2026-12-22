@@ -24,7 +24,7 @@
 
 /* ---------- (g) toast ---------- */
 /* Centred under the content column: right of the sidebar, left of the rail. */
-:root:has(.app > .nav) { --toast-l: 224px; }
+:root:has(.app > .nav) { --toast-l: var(--panel-w); }
 :root[data-outline="hidden"]:has(.app > .nav) { --toast-l: 0px; }
 :root:has(.app.has-rail > .rail) { --toast-r: 320px; }
 .toasts {

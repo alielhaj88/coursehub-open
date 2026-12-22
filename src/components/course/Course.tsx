@@ -52,7 +52,7 @@ export function Course({ courseId }: { courseId: string }) {
 
   return (
     <>
-      <ScreenTransition>
+      <ScreenTransition of="course">
       <AppFrame
         active={courseId} className="course-pg"
         mobileHead={<MobileHead back="/library" backLabel="Library" actions={<>{editBtn("btn btn-ghost btn-icon", "Edit course")}<SearchAction /></>} />}

@@ -3,19 +3,20 @@ import Link from "next/link";
 import { useEffect, useState, ViewTransition, type ComponentProps, type ReactNode } from "react";
 
 /*
- * The move between a course's page and its lessons: the course name glides between the outline and the page title,
- * the sidebar's edge glides to its new width, and the rest fades with a short slide (deeper is to the right).
+ * The move between a course's page and its lessons: the left panel stays put and swaps its contents, and the lesson
+ * slides in over the course page from the right, then slides away again on the way out.
  * It plays only for links that carry one of these types. The animations are in styles/app.css, "course and lesson",
- * and so are the names that pair up the two shared parts: Next keeps recent screens mounted but hidden, and React's own
- * pairing (<ViewTransition name>) can pick a hidden one, while CSS only ever sees what is on screen.
+ * and so is the panel's name: Next keeps recent screens mounted but hidden, and React's own pairing
+ * (<ViewTransition name>) can pick a hidden one, while CSS only ever sees what is on screen.
  */
 export const TO_LESSON = ["to-lesson"], TO_COURSE = ["to-course"];
 
-const screen = { "to-lesson": "vt-deeper", "to-course": "vt-back", default: "none" };
+const on = (cls: string) => ({ "to-lesson": cls, "to-course": cls, default: "none" });
+const screens = { course: on("vt-course"), lesson: on("vt-lesson") };
 
 /** Wraps a whole course or lesson screen, its loading state included. */
-export function ScreenTransition({ children }: { children: ReactNode }) {
-  return <ViewTransition enter={screen} exit={screen} default="none">{children}</ViewTransition>;
+export function ScreenTransition({ of, children }: { of: keyof typeof screens; children: ReactNode }) {
+  return <ViewTransition enter={screens[of]} exit={screens[of]} default="none">{children}</ViewTransition>;
 }
 /** A link into a lesson from a list of them. It loads the lesson when the pointer, finger or focus reaches it,
     so the screen is ready on click without fetching the whole list. */

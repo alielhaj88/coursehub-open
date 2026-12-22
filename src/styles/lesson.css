@@ -2,8 +2,8 @@
    Depends on tokens.css + app.css. Rendered by lesson.js (window.LX). */
 
 /* ---------- layout ---------- */
-.lx { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
-.lx.notes-open { grid-template-columns: 280px minmax(0, 1fr) 320px; }
+.lx { display: grid; grid-template-columns: var(--panel-w) minmax(0, 1fr); min-height: 100vh; }
+.lx.notes-open { grid-template-columns: var(--panel-w) minmax(0, 1fr) 320px; }
 .lx-scrim { display: none; }
 
 /* ---------- outline (left) ---------- */
@@ -187,7 +187,7 @@
 @media (min-width: 761px) {
   .lx { transition: grid-template-columns var(--d-slow) var(--ease-out); }
   .lo { overflow-x: hidden; transition: opacity var(--d-base) var(--ease-out), border-color var(--d-base) var(--ease-out), visibility 0s; }
-  .lo > * { min-width: 256px; flex-shrink: 0; }
+  .lo > * { min-width: calc(var(--panel-w) - 24px); flex-shrink: 0; }
   :root[data-outline="hidden"] .lx:not(.notes-open) { grid-template-columns: 0px minmax(0, 1fr); }
   :root[data-outline="hidden"] .lo {
     display: flex; opacity: 0; visibility: hidden; pointer-events: none; border-right-color: transparent;
@@ -195,8 +195,8 @@
   }
 }
 @media (min-width: 1181px) {
-  .lx { grid-template-columns: 280px minmax(0, 1fr) 0px; }
-  .lx.notes-open { grid-template-columns: 280px minmax(0, 1fr) 320px; }
+  .lx { grid-template-columns: var(--panel-w) minmax(0, 1fr) 0px; }
+  .lx.notes-open { grid-template-columns: var(--panel-w) minmax(0, 1fr) 320px; }
   :root[data-outline="hidden"] .lx:not(.notes-open) { grid-template-columns: 0px minmax(0, 1fr) 0px; }
   :root[data-outline="hidden"] .lx.notes-open { grid-template-columns: 0px minmax(0, 1fr) 320px; }
   .ln, .lx.notes-open .ln {
@@ -253,7 +253,7 @@
 
 /* ---------- intermediate widths: notes overlay instead of a column ---------- */
 @media (min-width: 761px) and (max-width: 1180px) {
-  .lx.notes-open { grid-template-columns: 280px minmax(0, 1fr); }
+  .lx.notes-open { grid-template-columns: var(--panel-w) minmax(0, 1fr); }
   :root[data-outline="hidden"] .lx.notes-open { grid-template-columns: 0px minmax(0, 1fr); }
   .ln, .lx.notes-open .ln { display: flex; flex-direction: column; position: fixed; right: 0; top: 0; bottom: 0; width: 340px; z-index: 20; box-shadow: var(--shadow-pop); background: var(--surface-1); border-left: 1px solid var(--line); }
   .ln { transform: translateX(104%); visibility: hidden; transition: transform var(--d-slow) var(--ease-out), visibility 0s linear var(--d-slow); }

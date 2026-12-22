@@ -28,8 +28,8 @@ input, textarea { caret-color: var(--course); }
 .ic-lg { width: 20px; height: 20px; }
 
 /* ---------- app shell ---------- */
-.app { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
-.app.has-rail { grid-template-columns: 224px minmax(0, 1fr) 320px; }
+.app { display: grid; grid-template-columns: var(--panel-w) minmax(0, 1fr); min-height: 100vh; }
+.app.has-rail { grid-template-columns: var(--panel-w) minmax(0, 1fr) 320px; }
 .nav {
   position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--line);
   padding: var(--s-4) var(--s-3); display: flex; flex-direction: column; gap: 2px;
@@ -218,8 +218,8 @@ dl.facts dd { color: var(--ink); text-align: right; }
 .collapse > .collapse-in { min-height: 0; overflow: hidden; }
 
 /* ---------- course and lesson: stepping in and out (RouteTransition.tsx) ----------
-   The old screen leaves quickly, the new one follows with a short slide. The course name and the left panel are shared:
-   their boxes glide (the group) while old and new cross-fade inside. Browsers without view transitions switch at once. */
+   The lesson is a sheet to the right of the panel: it slides in over the course page and slides away again. The panel
+   stays put and its new contents fade up. Browsers without view transitions switch at once. */
 ::view-transition { pointer-events: none; }
 /* every other navigation switches at once, as it would without view transitions */
 :root:not(:active-view-transition-type(to-lesson, to-course)) {
@@ -231,34 +231,27 @@ dl.facts dd { color: var(--ink); text-align: right; }
   & .pip { view-transition-name: pip; }
   & .toasts { view-transition-name: toasts; }
 }
-::view-transition-old(.vt-deeper), ::view-transition-old(.vt-back) { animation: vt-out var(--d-fast) ease-out both; }
-::view-transition-new(.vt-deeper) { --vt-x: 20px; animation: vt-in var(--d-slow) var(--ease-out) 60ms both; }
-::view-transition-new(.vt-back) { --vt-x: -20px; animation: vt-in var(--d-slow) var(--ease-out) 60ms both; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; transform: translateX(var(--vt-x)); } }
-@keyframes vt-fade { from { opacity: 0; } }
-/* desktop with the panel open: phones have no panel, and a hidden one has nothing to glide */
+/* --vt-l is where the lesson starts: the panel's edge, or the screen's on phones and with the panel hidden */
+:root { --vt-l: 0px; }
 @media (min-width: 761px) {
-  :root:not([data-outline="hidden"]):active-view-transition-type(to-lesson, to-course) {
-    & :is(.nav, .lo) { view-transition-name: side-panel; }
-    & :is(.course-pg .c-head h1, .lo-back > span) { view-transition-name: course-title; }
-  }
+  :root:not([data-outline="hidden"]) { --vt-l: var(--panel-w); }
+  :root:not([data-outline="hidden"]):active-view-transition-type(to-lesson, to-course) :is(.nav, .lo) { view-transition-name: side-panel; }
 }
-::view-transition-group(side-panel), ::view-transition-group(course-title) { animation-duration: var(--d-slow); animation-timing-function: var(--ease-in-out); }
-::view-transition-group(course-title) { z-index: 1; }
-::view-transition-group(pip), ::view-transition-group(toasts) { z-index: 2; }
-/* the panel's contents keep their own size, so text never stretches while the edge moves */
-::view-transition-group(side-panel) { overflow: hidden; border-right: 1px solid var(--line); }
-::view-transition-old(side-panel), ::view-transition-new(side-panel) { width: auto; height: 100%; object-fit: none; object-position: left top; }
-::view-transition-old(side-panel) { animation: vt-out var(--d-fast) ease-out both; }
-::view-transition-new(side-panel) { animation: vt-fade var(--d-base) ease-out 60ms both; }
-/* the name scales by its height, never squeezed to the other one's width. The large title is what travels both ways:
-   the outline's short, cut version is only seen at the outline's end, so it is never blown up. */
-::view-transition-old(course-title), ::view-transition-new(course-title) { width: auto; height: 100%; }
-::view-transition-old(course-title) { animation: vt-out 80ms linear both; }
-::view-transition-new(course-title) { animation: vt-fade 80ms linear both; }
-:root:active-view-transition-type(to-lesson)::view-transition-old(course-title),
-:root:active-view-transition-type(to-lesson)::view-transition-new(course-title) { animation-delay: 200ms; }
+/* opaque while it moves, so the course page never shows through; clipped so it never covers the panel */
+:root:active-view-transition-type(to-lesson, to-course) .lx { background: var(--bg); }
+::view-transition-group(.vt-lesson) { z-index: 1; }
+::view-transition-old(.vt-lesson), ::view-transition-new(.vt-lesson) { clip-path: inset(0 0 0 var(--vt-l)); }
+::view-transition-new(.vt-lesson) { animation: vt-slide var(--d-slide) var(--ease-out) both; }
+::view-transition-old(.vt-lesson) { animation: vt-slide var(--d-slide) cubic-bezier(0.4, 0, 0.2, 1) reverse both; }
+::view-transition-old(.vt-course), ::view-transition-new(.vt-course) { animation: vt-still var(--d-slide) both; }
+@keyframes vt-slide { from { transform: translateX(calc(100% - var(--vt-l))); } }
+@keyframes vt-still { from { opacity: 1; } to { opacity: 1; } }
+/* the old contents go at once, so two texts never overlap; the edge line is the group's own and doesn't fade */
+::view-transition-group(side-panel) { z-index: 2; border-right: 1px solid var(--line); }
+::view-transition-old(side-panel) { display: none; }
+::view-transition-new(side-panel) { animation: vt-panel var(--d-slide) ease-out both; }
+@keyframes vt-panel { from { opacity: 0.15; } }
+::view-transition-group(pip), ::view-transition-group(toasts) { z-index: 3; }
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -316,7 +309,7 @@ dl.facts dd { color: var(--ink); text-align: right; }
 
 /* Tablet widths: the 320px rail would squeeze the main column to ~270px, so it drops beneath the content. */
 @media (min-width: 761px) and (max-width: 1100px) {
-  .app.has-rail { grid-template-columns: 224px minmax(0, 1fr); }
+  .app.has-rail { grid-template-columns: var(--panel-w) minmax(0, 1fr); }
   .app.has-rail > .nav { grid-row: 1 / span 2; }
   .app.has-rail > .rail { grid-column: 2; border-left: 0; border-top: 1px solid var(--line); margin: 0 40px; padding: 28px 0 48px; }
   .app.has-rail > .rail .blk:first-child { margin-top: 0; }
@@ -334,7 +327,7 @@ dl.facts dd { color: var(--ink); text-align: right; }
   .app { transition: grid-template-columns var(--d-slow) var(--ease-out); }
   .app > .main { transition: padding-left var(--d-slow) var(--ease-out); }
   .nav { overflow-x: hidden; transition: opacity var(--d-base) var(--ease-out), border-color var(--d-base) var(--ease-out), visibility 0s; }
-  .nav > * { min-width: 199px; flex-shrink: 0; }
+  .nav > * { min-width: calc(var(--panel-w) - 25px); flex-shrink: 0; }
   .nav > .nav-spacer { flex-shrink: 1; }
   :root[data-outline="hidden"] .app { grid-template-columns: 0px minmax(0, 1fr); }
   :root[data-outline="hidden"] .app.has-rail { grid-template-columns: 0px minmax(0, 1fr) 320px; }
