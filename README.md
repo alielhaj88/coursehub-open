@@ -261,7 +261,7 @@ Select text in a lesson to have the tutor explain it, quiz you on it, or answer 
 | `GRADE_MODEL` | Optional: the Claude model for grading written answers and Teach me |
 | `CREATE_SECRET` | Optional: the key that signs courses made with Create a course (falls back to the AI keys) |
 
-The same keys power AI grading of written answers, Teach me in Practice, and Create a course in the Library, which plans and writes a full course from a topic. Signed-in people on the list use Claude; visitors use Gemini's free tier, and a visitor's created courses stay on their device. Each guest feature has its own daily allowance per visitor (see `src/lib/tutor/guest.ts` for the variable names).
+The same keys power AI grading of written answers, Teach me in Practice, and Create a course (in the Library, and first on Today for visitors), which plans and writes a full course from a topic. Signed-in people on the list use Claude; visitors use Gemini's free tier, and a visitor's created courses stay on their device. Each guest feature has its own daily allowance per visitor (see `src/lib/tutor/guest.ts` for the variable names).
 
 Set either key, or both. The free guest tutor is limited per visitor and per day so one person can't use up the shared quota; the daily counters live in Supabase and need `supabase/migrations/0005_guest_tutor.sql` (without it, they are counted in memory per server instead). Addresses are never stored, only keyed hashes. The server loads the lesson text itself, so the browser can't change what the model is told.
 

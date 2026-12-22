@@ -9,6 +9,7 @@ import { useTodayCourses } from "@/components/today/useTodayCourses";
 import { useActivityDates, useApp, useHydrated } from "@/lib/store/hooks";
 import { usePrivate } from "@/lib/private/store";
 import { useSyncStatus } from "@/lib/sync/engine";
+import { useVisitor } from "@/lib/sync/visitor";
 import { dueReviews } from "@/lib/practice/review";
 import { greet, type Greeting } from "@/lib/pip/greeting";
 import { boxes, choose, type Place, type Target } from "@/lib/pip/place";
@@ -124,13 +125,15 @@ function useGreeting() {
   const activity = useActivityDates();
   const name = useApp(s => s.records.profile.me);
   const reviews = useApp(s => s.records.review);
+  const visitor = useVisitor();
   return useCallback(() => greet({
     name: name && !name.deleted ? name.recipientName : "",
     now: new Date(),
     courses: items.map(i => ({ view: i.view, lastAt: i.lastAt, reward: i.reward, certified: !!i.cert })),
     activity,
     reviewsDue: id => dueReviews(reviews, id).length,
-  }), [items, activity, name, reviews]);
+    visitor,
+  }), [items, activity, name, reviews, visitor]);
 }
 
 function PipCard({ greeting, leaving, onClose }: { greeting: Greeting; leaving: boolean; onClose: () => void }) {

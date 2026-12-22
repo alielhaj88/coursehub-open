@@ -1,0 +1,70 @@
+/* Today for visitors: the create-a-course spotlight (CreateSpotlight.tsx), above everything else on the page. */
+
+.spot {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 40%); overflow: hidden;
+  border-color: var(--course-faint); border-radius: var(--r-xl);
+}
+.spot-l { container: spot-l / inline-size; display: flex; flex-direction: column; justify-content: center; padding: 36px 32px; }
+.spot h2 { font-size: var(--t-36); line-height: 1.08; font-weight: 600; letter-spacing: -0.034em; text-wrap: balance; }
+.spot-sub { margin-top: 12px; color: var(--ink-2); font-size: var(--t-14); max-width: 46ch; text-wrap: pretty; }
+
+/* one control: the topic and the button that acts on it */
+.spot-form {
+  display: flex; align-items: center; gap: 6px; margin-top: 24px; padding: 6px; border-radius: var(--r-xl);
+  background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-3); transition: box-shadow var(--d-fast);
+}
+.spot-form:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+.spot-form:focus-within { box-shadow: inset 0 0 0 1px var(--course), 0 0 0 4px var(--course-soft); }
+.spot-in { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: var(--t-16); letter-spacing: -0.01em; text-overflow: ellipsis; }
+.spot-in::placeholder { color: var(--ink-3); opacity: 1; }
+.spot-form .btn { height: 44px; border-radius: var(--r-lg); }
+
+/* no room for both side by side: the button goes under the topic at full width */
+@container spot-l (max-width: 330px) {
+  .spot-form { flex-direction: column; align-items: stretch; gap: 0; }
+  .spot-in { flex: none; }
+}
+
+.spot-ideas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.spot-ideas button { height: 28px; padding: 0 11px; border-radius: var(--r-full); color: var(--ink-2); font-size: var(--t-12); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line-2); transition: background var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); }
+.spot-ideas button:hover { background: var(--surface-2); color: var(--ink); }
+.spot-ideas button[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-3); }
+.spot-free { display: flex; align-items: center; gap: 6px; margin-top: 18px; color: var(--ink-2); font-size: var(--t-12); }
+.spot-free .ic { color: var(--ink-3); }
+
+/* the example: a course map over its sections, as a control description */
+.spot-r { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--line); background: radial-gradient(120% 70% at 60% 0%, var(--course-soft), transparent) var(--bg); }
+.spot-map-at { position: relative; flex: 1; min-height: 190px; }
+.spot-map { position: absolute; inset: 0; }
+.spot-map .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spot:not(.is-writing) .spot-map :is(.leg, .control, .finish).ahead { stroke: var(--course); }
+.spot:not(.is-writing) .spot-map .numeral.ahead { fill: var(--course); }
+.spot figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 18px 8px; border-top: 1px solid var(--line); font-size: var(--t-12); color: var(--ink-3); }
+.spot figcaption b { color: var(--ink); font-size: var(--t-13); font-weight: 600; min-width: 0; }
+.spot ol { padding: 0 18px 12px; }
+.spot li { display: flex; align-items: center; gap: 10px; height: 28px; color: var(--ink-2); font-size: var(--t-12); border-top: 1px solid var(--line); animation: spot-row var(--d-slow) var(--ease-out) calc(var(--i) * 60ms) both; }
+.spot li .ctl { width: 12px; font-size: 14px; color: var(--ink-3); }
+.spot li .num { margin-left: auto; color: var(--ink-3); font-size: var(--t-11); }
+@keyframes spot-row { from { opacity: 0; transform: translateY(4px); } }
+
+.spot-bar { margin-top: 24px; }
+.spot-go { margin-top: 24px; }
+.is-writing .spot-map-at { min-height: 240px; }
+
+/* what was on Today before, now second */
+.spot-next { margin: 40px 0 12px; font-size: var(--t-14); font-weight: 600; letter-spacing: -0.01em; }
+
+@media (max-width: 760px) {
+  .spot { grid-template-columns: 1fr; }
+  .spot-l { padding: 24px 20px 20px; }
+  .spot h2 { font-size: 30px; }
+  .spot-form { flex-direction: column; align-items: stretch; gap: 0; margin-top: 20px; }
+  .spot-in { flex: none; height: 48px; }
+  .spot-form .btn { height: 48px; font-size: var(--t-16); }
+  .spot-ideas button { height: 36px; padding: 0 12px; font-size: var(--t-13); }
+  .spot-r { border-left: 0; border-top: 1px solid var(--line); }
+  .spot-map-at { min-height: 170px; }
+  .spot ol { display: none; }
+  .is-writing .spot-map-at { min-height: 180px; }
+  .spot-next { margin-top: 32px; }
+}

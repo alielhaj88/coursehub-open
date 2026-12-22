@@ -5,6 +5,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { postAi, type AiError } from "@/lib/ai/client";
 import { GOALS, LEVELS, PRACTICE, SIZES, STYLES, GUEST_MAX_LESSONS, type AskedQuestion, type Brief, type Goal, type Level, type Practice, type Size, type Style, type Outline, type Ticket } from "@/lib/create/spec";
 import { beginJob } from "@/lib/create/job";
+import { clearDraft, EMPTY_DRAFT as EMPTY, loadDraft, saveDraft, TOPIC_MAX, topicReady, type Draft } from "@/lib/create/draft";
 import { StepTrack } from "./StepTrack";
 import { Review } from "./Review";
 import { Designing } from "./Designing";
@@ -15,28 +16,6 @@ import { Designing } from "./Designing";
  * Then the planner drafts the outline, the learner reviews it (and can ask for changes), and the course is built.
  * Answers are kept on the device as they're given, so a reload or a detour doesn't lose them.
  */
-
-const DRAFT_KEY = "coursehub:create-draft";
-
-type Draft = {
-  step: number;
-  topic: string; goals: Goal[]; outcome: string; level: Level | null; known: string;
-  asked: { key: string; questions: AskedQuestion[] } | null;
-  picks: Record<string, number[]>; other: Record<string, string>;
-  size: Size | null; style: Style; practice: Practice[];
-  include: string; reward: string;
-  plan: { outline: Outline; sig: string; tier: "claude" | "gemini" } | null;
-};
-const EMPTY: Draft = {
-  step: 0, topic: "", goals: [], outcome: "", level: null, known: "", asked: null, picks: {}, other: {},
-  size: null, style: "balanced", practice: ["checks", "examples", "cards"], include: "", reward: "", plan: null,
-};
-
-function load(): Draft {
-  try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null") as Partial<Draft> | null; return d ? { ...EMPTY, ...d } : EMPTY; }
-  catch { return EMPTY; }
-}
-export const clearDraft = () => { try { localStorage.removeItem(DRAFT_KEY); } catch { /* blocked */ } };
 
 const STEPS = ["What to learn", "Why", "Your level", "The details", "Length and style", "Practice", "Final touches"] as const;
 const TOPIC_IDEAS = ["Heat transfer for HVAC design", "Linear algebra for machine learning", "Python for data analysis", "How jet engines work", "Personal finance from scratch", "Music theory for guitarists"];
@@ -57,7 +36,7 @@ const errText = (e: AiError) => (e.code && ERRORS[e.code]) || (e.status === 0 ? 
 
 export function Flow({ signedIn }: { signedIn: boolean }) {
   // Flow mounts only on the client, after the job store has loaded, so the saved draft can be read straight away.
-  const [d, setD] = useState<Draft>(load);
+  const [d, setD] = useState<Draft>(loadDraft);
   const [asking, setAsking] = useState(false);
   const [planning, setPlanning] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -66,7 +45,7 @@ export function Flow({ signedIn }: { signedIn: boolean }) {
   const head = useRef<HTMLHeadingElement>(null);
   const plan = useRef<AbortController | null>(null);
 
-  useEffect(() => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* full or blocked */ } }, [d]);
+  useEffect(() => { saveDraft(d); }, [d]);
   const put = (patch: Partial<Draft>) => setD(x => ({ ...x, ...patch }));
 
   const go = (step: number) => {
@@ -134,7 +113,7 @@ export function Flow({ signedIn }: { signedIn: boolean }) {
     if (step === 2) void fetchAsked(d);
     if (step < STEPS.length - 1) go(step + 1); else void makePlan();
   };
-  const canNext = [d.topic.trim().length >= 2, true, !!d.level, !asking || !!d.asked, !!d.size, true, true][step];
+  const canNext = [topicReady(d.topic), true, !!d.level, !asking || !!d.asked, !!d.size, true, true][step];
   const skip = step === 1 && !d.goals.length && !d.outcome.trim();
   const enter = (e: KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey && !(e.nativeEvent as unknown as { isComposing?: boolean }).isComposing && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); if (canNext) next(); }
@@ -148,7 +127,7 @@ export function Flow({ signedIn }: { signedIn: boolean }) {
         {step === 0 && <>
           <Q head={head} title="What do you want to learn?" sub="A subject, a skill, or something you need for a project. Be as specific as you like." />
           <div className="ct-topic">
-            <textarea className="textarea ct-big" rows={2} maxLength={200} autoFocus value={d.topic} placeholder="For example: heat transfer for HVAC design"
+            <textarea className="textarea ct-big" rows={2} maxLength={TOPIC_MAX} autoFocus value={d.topic} placeholder="For example: heat transfer for HVAC design"
               aria-label="Topic" onChange={e => put({ topic: e.target.value.replace(/\n/g, " ") })}
               onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (canNext) next(); } }} />
           </div>

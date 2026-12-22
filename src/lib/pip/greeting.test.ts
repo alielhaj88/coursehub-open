@@ -70,6 +70,14 @@ describe("greet", () => {
     expect(g.action.href).toBe("/import");
   });
 
+  it("tells a visitor on a first visit that they can create a course", () => {
+    const g = check(greet(base({ name: "", courses: [item(crash, 0)], activity: [], visitor: true })));
+    expect(g.situation).toBe("first-run");
+    expect(g.action.href).toBe("/create");
+    // once they've studied, Pip talks about their progress like anyone else's
+    expect(greet(base({ visitor: true }))).toEqual(greet(base()));
+  });
+
   it("introduces Pip on a first visit and starts lesson 1", () => {
     const g = check(greet(base({ courses: [item(crash, 0)], activity: [] })));
     expect(g.situation).toBe("first-run");

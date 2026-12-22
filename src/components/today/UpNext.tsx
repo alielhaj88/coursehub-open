@@ -4,8 +4,9 @@ import { Icon, typeIcon, typeLabel } from "@/components/icons";
 import { plural } from "@/lib/domain/format";
 import type { CourseView } from "@/lib/domain/derive";
 
-/** The Up next panel (home.html `.up`): the focus course's next lesson, or the all-finished note. */
-export function UpNext({ view, firstRun }: { view: CourseView | null; firstRun: boolean }) {
+/** The Up next panel (home.html `.up`): the focus course's next lesson, or the all-finished note.
+    `second`: something above it holds the page's primary action, so its button is a normal one. */
+export function UpNext({ view, firstRun, second = false }: { view: CourseView | null; firstRun: boolean; second?: boolean }) {
   const next = view?.next;
   const sec = view?.currentSection;
   if (!view || !next || !sec) {
@@ -34,7 +35,7 @@ export function UpNext({ view, firstRun }: { view: CourseView | null; firstRun: 
         </div>
       </div>
       <div className="up-actions">
-        <Link className="btn btn-primary btn-lg" href={`/courses/${view.meta.id}/${next.id}`}>
+        <Link className={second ? "btn btn-lg" : "btn btn-primary btn-lg"} href={`/courses/${view.meta.id}/${next.id}`}>
           <Icon name="play" />{firstRun ? "Start course" : "Resume lesson"}
         </Link>
         <span className="hint"><span className="num">{k}</span> {plural(k, "lesson")} to reach <NextStop view={view} index={sec.index} /></span>

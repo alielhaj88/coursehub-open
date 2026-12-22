@@ -36,6 +36,8 @@ export type GreetInput = {
   activity: Date[];
   /** review items due today for a course */
   reviewsDue?: (courseId: string) => number;
+  /** using the app without an account: the first hello says a course can be made on anything */
+  visitor?: boolean;
 };
 
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -132,6 +134,14 @@ export function greet(input: GreetInput): Greeting {
   const near = nearLine(focus, reviews);
 
   const studiedEver = activity.length > 0;
+  if (!studiedEver && input.visitor) {
+    return {
+      situation: "first-run", mood: "wave",
+      title: first ? `Hi ${first}, I’m Pip.` : "Hi, I’m Pip.",
+      body: `Tell me what you want to learn and you’ll get a course written for you. Or look around ${course} first.`,
+      action: { label: "Create a course", href: "/create" },
+    };
+  }
   if (!studiedEver) {
     return {
       situation: "first-run", mood: "wave",

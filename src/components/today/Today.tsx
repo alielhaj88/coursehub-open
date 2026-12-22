@@ -9,7 +9,9 @@ import { useActivityDates, useHydrated } from "@/lib/store/hooks";
 import { streaks } from "@/lib/domain/streak";
 import { fmtLongDay } from "@/lib/domain/format";
 import { pickFocus } from "./focus";
+import { useVisitor } from "@/lib/sync/visitor";
 import { useTodayCourses } from "./useTodayCourses";
+import { CreateSpotlight } from "./CreateSpotlight";
 import { UpNext } from "./UpNext";
 import { TodayPractice } from "./TodayPractice";
 import { CoursePanel } from "./CoursePanel";
@@ -20,10 +22,12 @@ import { TodaySkeletonHead, TodaySkeletonMain, TodaySkeletonRail } from "./Today
 
 const mobileHead = <MobileHead title="Today" actions={<SearchAction />} />;
 
-/** Today (design/screens/home.html). Skeleton until the store has hydrated; first run without courses. */
+/** Today (design/screens/home.html). Skeleton until the store has hydrated; first run without courses.
+    Visitors (no account) get the create-a-course spotlight above everything else. */
 export function Today() {
   const courses = useCourses();
   const hydrated = useHydrated();
+  const visitor = useVisitor() && hydrated;
 
   if (!courses.length) {
     return (
@@ -31,7 +35,7 @@ export function Today() {
         active="today" className="first" mobileHead={mobileHead}
         head={<header className="page-head">{hydrated ? <h1>{fmtLongDay(new Date())}</h1> : <Sk w={220} h={22} />}<p>Nothing to study yet.</p></header>}
       >
-        <TodayEmpty />
+        {visitor ? <CreateSpotlight /> : <TodayEmpty />}
       </AppFrame>
     );
   }
@@ -42,10 +46,10 @@ export function Today() {
       </AppFrame>
     );
   }
-  return <TodayReady />;
+  return <TodayReady visitor={visitor} />;
 }
 
-function TodayReady() {
+function TodayReady({ visitor }: { visitor: boolean }) {
   const courses = useCourses();
   const [today] = useState(() => new Date());
   const { items, last } = useTodayCourses(courses);
@@ -70,7 +74,11 @@ function TodayReady() {
         </header>
       }
     >
-      <UpNext view={unfinished.length ? focus.view : null} firstRun={firstRun} />
+      {visitor && <>
+        <CreateSpotlight />
+        <h2 className="spot-next">{firstRun ? "Or try a ready-made course first" : "Or carry on learning"}</h2>
+      </>}
+      <UpNext view={unfinished.length ? focus.view : null} firstRun={firstRun} second={visitor} />
       <TodayPractice focus={focus.view?.meta ?? null} />
       <CoursePanel view={focus.view} reward={focus.reward} />
       <OtherCourses items={others} />
