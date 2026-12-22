@@ -2,6 +2,9 @@ import { z } from "zod";
 
 const Source = z.object({ name: z.string().min(1), url: z.string().url().optional() }).strict();
 const Link = z.object({ label: z.string().min(1), url: z.string().url(), kind: z.enum(["article", "pdf", "docs", "video", "book"]).optional() }).strict();
+/** A work the lesson draws on. No `url` for a book or a standard that isn't online. */
+const LessonSource = z.object({ name: z.string().min(1).max(200), url: z.string().url().optional(), kind: z.enum(["article", "pdf", "docs", "video", "book"]).optional() }).strict();
+export type LessonSource = z.infer<typeof LessonSource>;
 const Slug = z.string().regex(/^[a-z0-9-]+$/);
 /** Concept ids an item practices. Untagged items count toward their lesson's concepts, or the lesson itself. */
 const Concepts = z.array(Slug).max(8).optional();
@@ -44,7 +47,7 @@ export type WrittenQ = z.infer<typeof WrittenQuestion>;
 export const Card = z.object({ id: Slug.max(80), front: z.string().min(1), back: z.string().min(1), concepts: Concepts }).strict();
 export type Card = z.infer<typeof Card>;
 
-const Common = { id: Slug, title: z.string().min(1), source: Source, links: z.array(Link).optional(), concepts: Concepts, cards: z.array(Card).max(40).optional() };
+const Common = { id: Slug, title: z.string().min(1), source: Source, sources: z.array(LessonSource).max(12).optional(), links: z.array(Link).optional(), concepts: Concepts, cards: z.array(Card).max(40).optional() };
 
 export const LessonFrontmatterSchema = z.discriminatedUnion("type", [
   z.object({ ...Common, type: z.literal("video"), youtubeId: z.string().regex(/^[A-Za-z0-9_-]{11}$/), start: z.number().int().min(0).optional(), focus: z.array(z.string()).optional() }).strict(),

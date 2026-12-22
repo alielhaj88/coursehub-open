@@ -7,7 +7,7 @@ const ok = (text: string) => { const r = parseMarkdownCourse(text); if (!r.ok) t
 const errs = (text: string) => { const r = parseMarkdownCourse(text); expect(r.ok).toBe(false); return r.ok ? [] : r.errors.map(e => `${e.where ?? ""} ${e.message}`); };
 
 const head = "=== COURSEHUB COURSE v1 ===\ntitle: Test course\nsubtitle: s\n\n=== SECTION: One ===\n\n";
-const reading = "=== LESSON ===\ntype: reading\ntitle: A\n---\nHello.\n\n";
+const reading = "=== LESSON ===\ntype: reading\ntitle: A\nsource: A textbook\n---\nHello.\n\n";
 const end = "=== END ===";
 
 describe("the example in the prompt", () => {
@@ -81,11 +81,20 @@ describe("lessons", () => {
   it("lets a corrected lesson pasted after the file fill the broken one's place", () => {
     const broken = "=== LESSON ===\ntype: check\ntitle: Quiz\n---\n### Question\nQ?\n- [ ] a\n- [ ] b\n\n";
     const fixed = "=== LESSON ===\ntype: check\ntitle: Quiz\n---\n### Question\nQ?\n- [ ] a\n- [x] b\nExplanation: e\n";
-    const file = `${head}${reading}${broken}=== LESSON ===\ntype: reading\ntitle: After\n---\nz\n\n${end}\n\nHere are the fixes:\n\n${fixed}`;
+    const file = `${head}${reading}${broken}=== LESSON ===\ntype: reading\ntitle: After\nsource: A textbook\n---\nz\n\n${end}\n\nHere are the fixes:\n\n${fixed}`;
     expect(parseMarkdownCourse(file.replace(fixed, "")).ok).toBe(false);
     const r = ok(file);
     expect(r.course.meta.sections[0].lessons.map(l => l.title)).toEqual(["A", "Quiz", "After"]);
     expect(r.warnings).toEqual([]);
+  });
+  it("reads a lesson's sources, and names the lessons that credit nothing", () => {
+    const sourced = "=== LESSON ===\ntype: reading\ntitle: B\nsources:\n- NumPy: Broadcasting | https://numpy.org/doc/stable/user/basics.broadcasting.html\n- [Wikipedia: Array](https://en.wikipedia.org/wiki/Array)\n- Knuth, The Art of Computer Programming\n- Bad | javascript:alert(1)\n---\nx\n\n";
+    const r = ok(`${head}${sourced}=== LESSON ===\ntype: reading\ntitle: Bare\n---\ny\n\n${end}`);
+    expect(r.course.meta.sections[0].lessons[0].sources).toEqual([
+      { name: "NumPy: Broadcasting", url: "https://numpy.org/doc/stable/user/basics.broadcasting.html" },
+      { name: "Wikipedia: Array", url: "https://en.wikipedia.org/wiki/Array" }, { name: "Knuth, The Art of Computer Programming" }, { name: "Bad" },
+    ]);
+    expect(r.warnings.map(w => w.message).join()).toMatch(/1 lesson names no source: “Bare”/);
   });
   it("keeps two lessons that merely share a title", () => {
     const r = ok(`${head}${reading}=== SECTION: Two ===\n\n${reading}${end}`);

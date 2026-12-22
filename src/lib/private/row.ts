@@ -17,7 +17,7 @@ const without = <T extends object>(o: T, key: string) => Object.fromEntries(Obje
 /** Every address in an imported course must be a web link: nothing else is ever put in an href. */
 function onlyWebLinks(meta: CourseMeta): boolean {
   const ok = (u: string | undefined) => u === undefined || safeUrl(u) !== undefined;
-  return meta.sections.every(s => s.lessons.every(l => ok(l.source.url) && (l.links ?? []).every(k => ok(k.url))));
+  return meta.sections.every(s => s.lessons.every(l => ok(l.source.url) && (l.links ?? []).every(k => ok(k.url)) && (l.sources ?? []).every(k => ok(k.url))));
 }
 
 /**

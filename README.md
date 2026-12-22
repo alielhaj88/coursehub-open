@@ -78,7 +78,7 @@ The schemas live in `src/lib/content/schema.ts`. The loader is `src/lib/content/
 
 ### Lesson files
 
-A lesson is an MDX file with YAML frontmatter, then the body. Every lesson has `id`, `title`, `type` and `source` (`name` required, `url` optional). `links` is optional: a list of `label`, `url` and optional `kind` (`article`, `pdf`, `docs`, `video` or `book`).
+A lesson is an MDX file with YAML frontmatter, then the body. Every lesson has `id`, `title`, `type` and `source` (`name` required, `url` optional: the byline under the title). `sources` lists every work the lesson's material comes from (`name`, plus `url` and `kind` where there is a page to open); it appears at the end of the lesson, and a check or exercise with none of its own shows its section's. `links` is optional: a list of `label`, `url` and optional `kind` (`article`, `pdf`, `docs`, `video` or `book`).
 
 There are four lesson types.
 
@@ -185,7 +185,7 @@ Rules:
 - Lesson ids are lowercase with hyphens. File names match the ids.
 - Video lessons use real YouTube ids from channels you are sure exist.
   If you are not sure, write a reading lesson instead.
-- Every source and link must be a real URL you are confident about.
+- Every reading and video names the works its material comes from in `sources`. Every source and link must be real; give a book or standard that isn't online without a `url`.
 - Check lessons: 3 to 5 questions, 4 options each, with an explanation.
 - No durations, no "X min", no end times.
 - No emoji.

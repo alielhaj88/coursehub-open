@@ -240,11 +240,11 @@
 .pub-top .brand { margin: 0; padding: 0; height: auto; }
 .pub-top > span { color: var(--ink-3); font-size: var(--t-12); }
 .pub-main { display: grid; align-content: center; justify-items: center; gap: 22px; padding: 40px 28px; }
-.pub-sheet { width: min(100%, 1120px, calc((100dvh - 260px) * 1400 / 990)); min-width: 280px; }
+.pub-sheet { width: min(100%, 1120px, calc((100dvh - 340px) * 1400 / 990)); min-width: 280px; }
 .pub-sheet .cthumb > .art { box-shadow: 0 0 0 1px var(--line-2), 0 30px 60px -24px rgba(0,0,0,.55), 0 8px 18px -8px rgba(0,0,0,.35); }
 :root[data-theme="light"] .pub-sheet .cthumb > .art { box-shadow: 0 0 0 1px rgba(10,10,12,.13), 0 30px 60px -28px rgba(10,10,12,.22), 0 6px 14px -6px rgba(10,10,12,.08); }
 .pub-sheet .cthumb { overflow: visible; }
-.pub-ver { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; color: var(--ink-2); }
+.pub-ver { text-align: center; text-wrap: balance; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; color: var(--ink-2); }
 .pub-ver .chip-success .ic { width: 13px; height: 13px; }
 .pub-msg { display: grid; justify-items: center; text-align: center; gap: 6px; max-width: 420px; }
 .pub-msg h1 { font-size: var(--t-18); font-weight: 600; letter-spacing: -0.016em; }
@@ -254,6 +254,22 @@
   .pub-main { padding: 24px 16px; align-content: start; }
   .pub-sheet { width: 100%; min-width: 0; }
 }
+
+/* What a visitor reads under the certificate: unofficial, what was completed, whose material it is */
+.pub-rec { width: min(100%, 720px); display: grid; gap: 36px; padding-bottom: calc(24px + var(--safe-bottom, 0px)); }
+.pub-rec h2 { font-size: var(--t-16, 16px); font-weight: 600; letter-spacing: -0.012em; color: var(--ink); }
+.pub-rec p { margin-top: 6px; color: var(--ink-2); font-size: var(--t-14); line-height: 1.6; text-wrap: pretty; }
+.pub-rec-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.pub-rec-h > span { color: var(--ink-3); font-size: var(--t-13); }
+.pub-rec ol { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.pub-rec li { display: grid; grid-template-columns: 24px 1fr auto; align-items: baseline; gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: var(--t-14); line-height: 1.45; }
+.pub-rec li > .num { color: var(--ink-3); font-size: var(--t-13); }
+.pub-rec li > .t { color: var(--ink); overflow-wrap: anywhere; }
+.pub-rec li > .n { color: var(--ink-3); font-size: var(--t-13); white-space: nowrap; }
+.pub-rec details { margin-top: 10px; font-size: var(--t-13); }
+.pub-rec details p { font-size: var(--t-12); color: var(--ink-3); }
+.pub-rec summary { width: fit-content; cursor: pointer; color: var(--ink-2); }
+.pub-rec summary:hover { color: var(--ink); }
 
 /* course-complete takeover: the card frames certificate A edge to edge */
 .cert-stage .cert.cert-a { padding: 0; }

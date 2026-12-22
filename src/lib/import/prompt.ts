@@ -20,7 +20,9 @@ pass: 70
 type: reading
 title: What a variable is
 lede: A variable is a name attached to a value, so you can use the value again without retyping it.
-source: Python Tutorial, section 3 | https://docs.python.org/3/tutorial/introduction.html
+sources:
+- The Python Tutorial, section 3: An Informal Introduction to Python | https://docs.python.org/3/tutorial/introduction.html
+- Python documentation: Built-in Types | https://docs.python.org/3/library/stdtypes.html
 links:
 - [The official Python tutorial](https://docs.python.org/3/tutorial/) | docs
 ---
@@ -109,8 +111,8 @@ The file is plain text made of these parts, in this order.
    type: reading
      title:   required.
      lede:    one-sentence summary shown above the text.
-     source:  "Name | https://link" (the link is optional). Who or what the content is based on.
-     links:   optional list, one per line: "- [Label](https://link) | kind" where kind is article, pdf, docs, video or book.
+     sources: required list, one per line: "- Name | https://link". Every work the lesson's facts, formulas, methods and examples come from, named with its author or publisher. Leave the link out only for a book or standard that isn't online.
+     links:   optional further reading, a list, one per line: "- [Label](https://link) | kind" where kind is article, pdf, docs, video or book.
      Text:    the lesson, in Markdown (see "Writing the text").
 
    type: video
@@ -119,10 +121,12 @@ The file is plain text made of these parts, in this order.
      start:    optional, seconds into the video.
      focus:    optional list of things to watch for, one per line starting with "- ".
      source:   "Channel or author | https://link".
+     sources:  list, as for a reading, for anything in your notes that isn't from the video.
      Text:     short notes shown under the video, in Markdown.
 
    type: check   (a quiz; it has no other text)
      title:   required.
+     sources: only if a question uses something the section's lessons don't already credit.
      Then, after the three dashes, 3 to 6 questions, each written as:
        ### Question
        The question text on one or more lines.
@@ -138,6 +142,7 @@ The file is plain text made of these parts, in this order.
      goal:    required. What the learner will have done at the end.
      steps:   required list, one step per line starting with "- ". 3 to 8 concrete steps.
      hints:   optional list.
+     sources: only for data or a method the section's lessons don't already credit.
      Text:    the setup (data, scenario, "Given:"), in Markdown.
      Then, on its own line, "=== ANSWER KEY ===" followed by the worked solution. The learner sees it only after they finish the steps. Always include one.
 
@@ -205,7 +210,8 @@ HOW TO DELIVER THE FILE
 QUALITY BAR (this is what makes the course good, so follow it carefully)
 - Teach, don't summarise. A reading is 500 to 1,000 words of real explanation: define terms when first used, give the intuition, then a worked example with actual numbers or code, then the common mistake.
 - Start each section from what I already know and build up. Don't use a term before it's introduced. Don't pad with introductions like "In this lesson we will...".
-- Be accurate. If you are not sure of a fact, a number, a formula, a quote or a link, leave it out or say it is approximate. Never invent a URL, a book, a statistic or a video. A "source:" or link must be something you are confident exists; otherwise write "source: Written with an AI assistant" with no link.
+- Be accurate. If you are not sure of a fact, a number, a formula, a quote or a link, leave it out or say it is approximate. Never invent a URL, a book, a statistic or a video. A source or link must be something you are confident exists.
+- Credit your sources. Every reading and video lists the works its material comes from under "sources:" (the app shows them at the end of the lesson). If you can browse the web, open each page before you cite it. If you can't name a real source for a lesson, tell me in the outline so we can change the lesson, rather than inventing one.
 - Quizzes test understanding, not recall of wording: use small calculations, "what happens if", and plausible wrong answers that reflect real misconceptions. Spread the correct answer across positions. The explanation says why the right one is right and why the tempting one is wrong.
 - Exercises are real tasks with concrete data or a concrete scenario, steps I can tick off one by one, and an answer key that shows the working. A learner who can't do it should be able to see why from the key.
 - Keep each lesson to one idea. Use tables for comparisons, code blocks for code, and display maths for important formulas.

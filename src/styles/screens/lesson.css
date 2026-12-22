@@ -98,8 +98,7 @@
   :where(.lx) .src > span:nth-child(2) > span { display: block; color: var(--ink-2); font-size: var(--t-13); line-height: 1.5; }
   :where(.lx) .src .go { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--t-13); white-space: nowrap; }
   :where(.lx) .src .go .ic { color: var(--ink-3); }
-  .src-h { margin-top: 48px; font-size: var(--t-13); font-weight: 600; color: var(--ink); }
-  .src-h + .src { margin-top: 10px; }
+  .links h2 + .src { margin-top: 10px; }
 
   .note .m { font-size: 1.05em; }
 
@@ -200,6 +199,15 @@
 .prose .links a > .ic { color: var(--ink-3); flex: none; }
 .prose .links a > span { flex: 1; min-width: 0; }
 .prose .links a > .ic:last-child { width: 12px; height: 12px; }
+.prose .links a > .host { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-size: var(--t-13); }
+.prose .links .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: var(--t-14); color: var(--ink); }
+.prose .links .row > .ic { color: var(--ink-3); flex: none; }
+/* the source card is a link too: keep its own layout inside .links */
+.prose .links a.src { display: grid; gap: 14px; margin: 10px 0 0; padding: 14px 16px; border-radius: var(--r-lg); }
+.prose .links a.src:hover { background: var(--surface-1); }
+.l-refs { margin-top: 48px; }
+.l-refs > .links:first-child { margin-top: 0; }
+@media (max-width: 760px) { .prose .links a > .host { display: none; } }
 
 /* notes panel */
 .note .katex { font-size: 1.02em; }

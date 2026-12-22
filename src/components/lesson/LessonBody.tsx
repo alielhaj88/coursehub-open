@@ -4,10 +4,16 @@ import { ReadingLesson } from "./ReadingLesson";
 import { VideoLesson } from "./VideoLesson";
 import { CheckLesson } from "./CheckLesson";
 import { ExerciseLesson } from "./ExerciseLesson";
+import { LessonSources } from "./LessonSources";
 import { Deck } from "@/components/practice/Deck";
 
+/** A lesson of any type, with its further reading and sources at the end. */
+export function LessonBody(props: { lesson: LessonMeta; children: ReactNode; after?: ReactNode }) {
+  return <><Lesson {...props} /><LessonSources lesson={props.lesson} /></>;
+}
+
 /** Picks the renderer for a lesson type. */
-export function LessonBody({ lesson, children, after }: { lesson: LessonMeta; children: ReactNode; after?: ReactNode }) {
+function Lesson({ lesson, children, after }: { lesson: LessonMeta; children: ReactNode; after?: ReactNode }) {
   switch (lesson.type) {
     case "video": return <><VideoLesson lesson={lesson}>{children}</VideoLesson><Deck lesson={lesson} /></>;
     case "reading":

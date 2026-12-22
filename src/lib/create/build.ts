@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LessonFrontmatterSchema, type CourseMeta, type LessonFrontmatter, type Question } from "@/lib/content/schema";
+import { LessonFrontmatterSchema, type CourseMeta, type LessonFrontmatter, type LessonSource, type Question } from "@/lib/content/schema";
 import { AFTER_STEPS, safeUrl, slug } from "@/lib/import/parse";
 import { parseCourseRow, type PrivateCourse } from "@/lib/private/row";
 import { GUEST_MAX_LESSONS, Outline, SIZES, type Brief, type PlannedLesson } from "./spec";
@@ -131,6 +131,7 @@ export function normalizePlan(raw: unknown, brief: Brief, tier: Tier): Outline |
 
 /* ---------------- lessons ---------------- */
 
+const SourceRaw = z.object({ name: str(300), url: str(500), kind: str(10) });
 const WriteRaw = z.object({
   lede: str(400), body: str(40_000),
   examples: arr(z.object({ title: str(160), steps: arr(z.object({ title: str(160), text: str(3000), ask: str(300), answer: num, unit: str(24) }), 10) }), 4),
@@ -138,7 +139,7 @@ const WriteRaw = z.object({
   cards: arr(z.object({ front: str(400), back: str(700), concept: str(60) }), 10),
   questions: arr(z.object({ kind: str(12), prompt: str(1500), options: arr(str(400), 6), answer_index: num, answer_value: num, tolerance: num, unit: str(24), rubric: arr(str(400), 6), model_answer: str(3000), explanation: str(2000), concept: str(60) }), 10),
   exercise: z.preprocess(v => v ?? {}, z.object({ goal: str(500), steps: arr(str(800), 10), hints: arr(str(600), 4), answer_key: str(15_000) })),
-  links: arr(z.object({ label: str(120), url: str(500), kind: str(10) }), 4),
+  sources: arr(SourceRaw, 8),
 });
 export type WriteRaw = z.infer<typeof WriteRaw>;
 
@@ -166,6 +167,31 @@ function fenced(lang: string, json: unknown): string {
   const run = Math.max(2, ...[...text.matchAll(/`+/g)].map(m => m[0].length));
   const f = "`".repeat(run + 1);
   return `${f}${lang}\n${text}\n${f}`;
+}
+
+/** Sources that can be shown: a named work, with a web address unless it's a book or standard. */
+function tidySources(raw: z.infer<typeof SourceRaw>[]): LessonSource[] {
+  const seen = new Set<string>();
+  return raw.flatMap(k => {
+    const name = cut(cleanText(k.name).replace(/\s+/g, " "), 200), url = safeUrl(k.url), kind = k.kind.toLowerCase();
+    if (!name || (!url && kind !== "book") || (url && /youtube\.com|youtu\.be/i.test(url))) return [];
+    const key = url ?? name.toLowerCase();
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ name, ...(url ? { url } : {}), ...(["article", "pdf", "docs", "book"].includes(kind) ? { kind: kind as "article" } : {}) }];
+  }).slice(0, 5);
+}
+
+/** The sources in the answer to a request for sources alone. */
+export function sourcesFrom(raw: unknown): LessonSource[] {
+  const p = z.object({ sources: arr(SourceRaw, 8) }).safeParse(raw ?? {});
+  return p.success ? tidySources(p.data.sources) : [];
+}
+
+/** Every lesson leads to a source: readings name their own; a check or exercise may rest on its section's readings. */
+export function needsSources(planned: PlannedLesson, outline: Outline): boolean {
+  if (planned.type === "reading") return true;
+  return !outline.sections.some(s => s.lessons.some(l => l.id === planned.id) && s.lessons.some(l => l.type === "reading"));
 }
 
 export type BuiltLesson = { fm: LessonFrontmatter; body: string };
@@ -207,14 +233,10 @@ export function buildLesson(planned: PlannedLesson, raw: unknown, outline: Outli
   }
   body = body.replace(/^[ \t]*\[\[\s*(?:example|code)\s*:\s*\d+\s*\]\][ \t]*$/gim, "").replace(/\n{3,}/g, "\n\n").trim();
 
-  const links = w.links.flatMap(k => {
-    const url = safeUrl(k.url);
-    if (!url || !k.label || /youtube\.com|youtu\.be/i.test(url)) return [];
-    return [{ label: cut(k.label, 120), url, ...(["article", "pdf", "docs", "book"].includes(k.kind) ? { kind: k.kind as "article" } : {}) }];
-  }).slice(0, 3);
+  const sources = tidySources(w.sources);
 
   const cards = w.cards.filter(c => c.front && c.back).slice(0, 8).map((c, i) => ({ id: `${lid}-c${i + 1}`, front: cleanText(c.front), back: cleanText(c.back), ...(tag(c.concept) ? { concepts: tag(c.concept) } : {}) }));
-  const common = { id: lid, title: planned.title, source: { ...SOURCE }, ...(links.length ? { links } : {}), ...(planned.concepts.length ? { concepts: planned.concepts } : {}) };
+  const common = { id: lid, title: planned.title, source: { ...SOURCE }, ...(sources.length ? { sources } : {}), ...(planned.concepts.length ? { concepts: planned.concepts } : {}) };
 
   let fm: unknown;
   if (planned.type === "reading") {
@@ -264,16 +286,18 @@ export function buildLesson(planned: PlannedLesson, raw: unknown, outline: Outli
 /** Web links in a body or in links, for checking that they resolve. */
 export function linksIn(l: BuiltLesson): string[] {
   const inBody = [...l.body.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map(m => m[1]);
-  return [...new Set([...(l.fm.links ?? []).map(k => k.url), ...inBody])].slice(0, 10);
+  return [...new Set([...(l.fm.sources ?? []).flatMap(k => (k.url ? [k.url] : [])), ...(l.fm.links ?? []).map(k => k.url), ...inBody])].slice(0, 12);
 }
 
-/** The lesson without links that didn't resolve: a dead link becomes plain text. */
+/** The lesson without links that didn't resolve: a dead link becomes plain text, a book keeps its name, any other source goes. */
 export function dropLinks(l: BuiltLesson, dead: Set<string>): BuiltLesson {
   if (!dead.size) return l;
   const body = l.body.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, text: string, url: string) => (dead.has(url) ? text : m));
   const links = l.fm.links?.filter(k => !dead.has(k.url));
   const fm = { ...l.fm } as LessonFrontmatter;
   if (links?.length) fm.links = links; else delete fm.links;
+  const sources = l.fm.sources?.flatMap(k => (!k.url || !dead.has(k.url) ? [k] : k.kind === "book" ? [{ name: k.name, kind: k.kind }] : []));
+  if (sources?.length) fm.sources = sources; else delete fm.sources;
   return { fm, body };
 }
 

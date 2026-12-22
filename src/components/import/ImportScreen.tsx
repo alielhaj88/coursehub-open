@@ -196,7 +196,7 @@ const JSON_EXAMPLE = `{
   "passPercent": 70,
   "sections": [{ "id": "basics", "title": "Basics", "lessons": ["variables", "check-variables"] }],
   "lessons": {
-    "variables": { "type": "reading", "title": "Variables", "source": { "name": "Python docs", "url": "https://docs.python.org/3/tutorial/" }, "body": "## Names\\n\\nText in Markdown with $x^2$ maths." },
+    "variables": { "type": "reading", "title": "Variables", "source": { "name": "Python docs" }, "sources": [{ "name": "The Python Tutorial", "url": "https://docs.python.org/3/tutorial/" }], "body": "## Names\\n\\nText in Markdown with $x^2$ maths." },
     "check-variables": { "type": "check", "title": "Check", "source": { "name": "Me" }, "questions": [
       { "prompt": "Question?", "options": ["A", "B"], "answer": 1, "explanation": "Why." } ] }
   }

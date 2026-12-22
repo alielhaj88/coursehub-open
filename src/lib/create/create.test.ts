@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeAll } from "vitest";
-import { assemble, buildLesson, cleanText, dropLinks, linksIn, normalizePlan } from "./build";
+import { assemble, buildLesson, cleanText, dropLinks, linksIn, needsSources, normalizePlan, sourcesFrom } from "./build";
 import { bodyHashes, canonical, setSigningKeyForTests, sign, verify } from "./seal";
 import { parseRich, richToText } from "./rich";
 import { Brief, lessonCount, type Outline } from "./spec";
@@ -78,7 +78,11 @@ describe("buildLesson", () => {
       code: [{ title: "Compute LMTD", starter: "import math\nlmtd = 0  # TODO", checks: [{ label: "lmtd is right", expr: "abs(lmtd-28.85)<0.1" }, { label: "bad", expr: "__import__('os')" }] }],
       cards: [{ front: "LMTD?", back: "Log mean temperature difference", concept: "lmtd" }],
       questions: [], exercise: { goal: "", steps: [], hints: [], answer_key: "" },
-      links: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference", kind: "article" }, { label: "bad", url: "javascript:alert(1)", kind: "docs" }],
+      sources: [
+        { name: "Wikipedia: Logarithmic mean temperature difference", url: "https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference", kind: "article" },
+        { name: "bad", url: "javascript:alert(1)", kind: "docs" }, { name: "A page with no address", url: "", kind: "article" },
+        { name: "Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, Chapter 11", url: "", kind: "book" },
+      ],
     }, outline);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -95,7 +99,8 @@ describe("buildLesson", () => {
     const c = parseRich("coursehub-code", code[2])!;
     expect(c.checks).toHaveLength(1);
     expect(body.indexOf("coursehub-example")).toBeLessThan(body.indexOf("More text"));
-    expect(fm.links).toHaveLength(1);
+    // only a web page or a named book counts as a source
+    expect(fm.sources?.map(s => [s.kind, !!s.url])).toEqual([["article", true], ["book", false]]);
     expect(fm.type === "reading" && fm.cards?.[0].concepts).toEqual(["lmtd"]);
     // search sees words, not JSON
     expect(lessonPlainText(body)).toContain("A counterflow case");
@@ -103,7 +108,7 @@ describe("buildLesson", () => {
   });
 
   it("asks for a rewrite when a reading is thin or maths is unclosed", () => {
-    const r = buildLesson(outline.sections[0].lessons[0], { body: "Too short $$x", examples: [], code: [], cards: [], questions: [], exercise: {}, links: [] }, outline);
+    const r = buildLesson(outline.sections[0].lessons[0], { body: "Too short $$x", examples: [], code: [], cards: [], questions: [], exercise: {}, sources: [] }, outline);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.issues.join(" ")).toMatch(/too short|not closed/);
   });
@@ -111,7 +116,7 @@ describe("buildLesson", () => {
   it("builds a check from mixed questions and drops broken ones", () => {
     const check = outline.sections[1].lessons.find(l => l.type === "check")!;
     const q = (o: object) => ({ kind: "choice", prompt: "", options: [], answer_index: 0, answer_value: 0, tolerance: 0, unit: "", rubric: [], model_answer: "", explanation: "", concept: "ntu", ...o });
-    const r = buildLesson(check, { body: "", examples: [], code: [], cards: [], exercise: {}, links: [], questions: [
+    const r = buildLesson(check, { body: "", examples: [], code: [], cards: [], exercise: {}, sources: [], questions: [
       q({ prompt: "Which?", options: ["A", "B", "C", "D"], answer_index: 2, explanation: "C because." }),
       q({ prompt: "Dupes", options: ["A", "A"], answer_index: 0 }),
       q({ kind: "numeric", prompt: "NTU?", answer_value: 1.5, tolerance: 0, unit: "" }),
@@ -127,7 +132,7 @@ describe("buildLesson", () => {
 
   it("builds an exercise with its answer key after the steps", () => {
     const ex = outline.sections[1].lessons.find(l => l.type === "exercise")!;
-    const r = buildLesson(ex, { body: "Size it for 50 kW.", examples: [], code: [], cards: [], questions: [], links: [], exercise: { goal: "Size an exchanger", steps: ["Find duty", "Find area"], hints: ["Use U = 500"], answer_key: "A = 2 m^2" } }, outline);
+    const r = buildLesson(ex, { body: "Size it for 50 kW.", examples: [], code: [], cards: [], questions: [], sources: [], exercise: { goal: "Size an exchanger", steps: ["Find duty", "Find area"], hints: ["Use U = 500"], answer_key: "A = 2 m^2" } }, outline);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const [before, after] = splitAfterSteps(r.lesson.body);
@@ -152,6 +157,26 @@ describe("links", () => {
     const d = dropLinks(l, new Set(["https://a.com/x"]));
     expect(d.body).toBe("See this and [that](https://b.com/y).");
     expect(d.fm.links).toBeUndefined();
+  });
+});
+
+describe("sources", () => {
+  it("drops a source whose page is gone, but keeps a book by name", () => {
+    const l = { fm: { id: "x", title: "X", type: "reading" as const, source: { name: "s" }, sources: [{ name: "Page", url: "https://a.com/x" }, { name: "Book", url: "https://b.com/y", kind: "book" as const }, { name: "Live", url: "https://c.com" }] }, body: "" };
+    expect(linksIn(l)).toEqual(["https://a.com/x", "https://b.com/y", "https://c.com"]);
+    expect(dropLinks(l, new Set(["https://a.com/x", "https://b.com/y"])).fm.sources).toEqual([{ name: "Book", kind: "book" }, { name: "Live", url: "https://c.com" }]);
+    expect(dropLinks({ ...l, fm: { ...l.fm, sources: [l.fm.sources[0]] } }, new Set(["https://a.com/x"])).fm.sources).toBeUndefined();
+  });
+  it("needs them on every reading, and on practice only when its section has no reading to rest on", () => {
+    const [s1, s2] = outline.sections;
+    expect(needsSources(s1.lessons[0], outline)).toBe(true);
+    expect(needsSources(s2.lessons.find(l => l.type === "check")!, outline)).toBe(false);
+    const bare = { ...outline, sections: [{ ...s2, lessons: s2.lessons.filter(l => l.type !== "reading") }] };
+    expect(needsSources(bare.sections[0].lessons[0], bare)).toBe(true);
+  });
+  it("reads an answer that holds sources alone", () => {
+    expect(sourcesFrom({ sources: [{ name: "NumPy: Broadcasting", url: "https://numpy.org/doc/stable/user/basics.broadcasting.html", kind: "docs" }, { name: "", url: "https://x.org", kind: "docs" }] })).toHaveLength(1);
+    expect(sourcesFrom(null)).toEqual([]);
   });
 });
 

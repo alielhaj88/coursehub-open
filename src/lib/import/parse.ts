@@ -195,7 +195,12 @@ function lessonFrom(raw: RawLesson, n: number, courseSource: string, errors: Imp
     if (!label || !safeUrl(url)) { warn(`link “${x.slice(0, 60)}” isn't “Label | https://…”, so it was left out.`); return []; }
     return [{ label, url: safeUrl(url)!, ...(["article", "pdf", "docs", "video", "book"].includes(kind ?? "") ? { kind: kind as "article" } : {}) }];
   });
-  const common = { id: "x", title: title0, source, ...(links.length ? { links } : {}) };
+  const sources = (l.sources ?? []).map(x => {
+    const md = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(x);
+    const s = nameUrl(md ? `${md[1]} | ${md[2]}` : x, m => warn(m), "source");
+    return { ...s, name: s.name.slice(0, 200) };
+  }).slice(0, 12);
+  const common = { id: "x", title: title0, source: !v.source && sources.length ? { name: sources[0].name } : source, ...(sources.length ? { sources } : {}), ...(links.length ? { links } : {}) };
   const body = trimBlock(raw.body);
   if (body.length > LIMITS.lessonChars) { err(`is ${body.length.toLocaleString()} characters long; the limit is ${LIMITS.lessonChars.toLocaleString()}. Split it into two lessons.`); return null; }
   let fm: unknown, out = body;
@@ -313,7 +318,16 @@ const stats = (c: ParsedCourse): { sections: number; lessons: number; byType: Re
   return { sections: c.meta.sections.length, lessons, byType };
 };
 
+/** Teaching lessons that credit nothing but the AI that wrote them. */
+function unsourced(c: ParsedCourse): ImportIssue[] {
+  const bare = c.meta.sections.flatMap(s => s.lessons).filter(l => l.type !== "check" && l.type !== "exercise" && !l.sources?.length && !l.source.url && /\bAI\b|^Unknown source$/i.test(l.source.name));
+  if (!bare.length) return [];
+  const names = bare.slice(0, 4).map(l => `“${l.title}”`).join(", ");
+  return [{ message: `${bare.length === 1 ? "1 lesson names" : `${bare.length} lessons name`} no source: ${names}${bare.length > 4 ? ` and ${bare.length - 4} more` : ""}. Ask your AI to add a “sources:” list to each if you want them credited.` }];
+}
+
 function finish(course: ParsedCourse | null, errors: ImportIssue[], warnings: ImportIssue[]): ImportResult {
+  if (course && !errors.length) warnings.push(...unsourced(course));
   return course && !errors.length ? { ok: true, course, warnings, stats: stats(course) } : { ok: false, errors, warnings };
 }
 
@@ -356,7 +370,8 @@ export function parseJsonCourse(text: string): ImportResult {
       const fixUrl = (u: unknown) => (typeof u === "string" ? safeUrl(u) : undefined);
       const src = (fmRaw.source ?? { name: "AI-written course" }) as { name?: string; url?: string };
       const links = Array.isArray(fmRaw.links) ? (fmRaw.links as { url?: string }[]).filter(x => fixUrl(x?.url)).map(x => ({ ...x, url: fixUrl(x.url)! })) : undefined;
-      const fm = LessonFrontmatterSchema.safeParse({ ...fmRaw, id: lid, source: { name: src.name ?? "AI-written course", ...(fixUrl(src.url) ? { url: fixUrl(src.url) } : {}) }, ...(links ? { links } : {}) });
+      const sources = Array.isArray(fmRaw.sources) ? (fmRaw.sources as { url?: string }[]).map(x => { const { url, ...o } = x ?? {}; return { ...o, ...(fixUrl(url) ? { url: fixUrl(url) } : {}) }; }) : undefined;
+      const fm = LessonFrontmatterSchema.safeParse({ ...fmRaw, ...(sources ? { sources } : {}), id: lid, source: { name: src.name ?? "AI-written course", ...(fixUrl(src.url) ? { url: fixUrl(src.url) } : {}) }, ...(links ? { links } : {}) });
       if (!fm.success) { errors.push({ where, message: fm.error.issues.map(i => `${i.path.join(".") || "settings"}: ${i.message}`).join("; ") }); continue; }
       const text = typeof body === "string" ? body.trim() : "";
       if (fm.data.type === "reading" && !text) { errors.push({ where, message: "is a reading with no “body”." }); continue; }

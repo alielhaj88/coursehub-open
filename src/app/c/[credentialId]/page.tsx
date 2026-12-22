@@ -1,4 +1,5 @@
 import "@/styles/screens/cert.css";
+import { PublicRecord } from "@/components/certificate/PublicRecord";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense, cache, type ReactNode } from "react";
@@ -6,7 +7,6 @@ import { createClient } from "@supabase/supabase-js";
 import { Brand } from "@/components/logo";
 import { Icon } from "@/components/icons";
 import { CertThumb } from "@/components/certificate/CertThumb";
-import { CertNotice } from "@/components/certificate/CertNotice";
 import { completeView, type CertData } from "@/components/certificate/formats";
 import { hasCourse, loadCourse } from "@/lib/content/load";
 import { CREDENTIAL_RE } from "@/lib/domain/credential";
@@ -90,8 +90,10 @@ async function PublicCertificate({ params }: { params: PageProps<"/c/[credential
   );
   // a private course isn't in the build: its public copy carries enough to draw the sheet
   const meta = hasCourse(c.courseId) ? loadCourse(c.courseId).meta : publicCourseMeta(c);
+  const sizes = meta?.sections.length === c.sections.length ? meta.sections.map(s => s.lessons.length) : [];
+  const record = <PublicRecord name={c.recipientName} course={c.courseTitle} lessons={c.lessons} sections={c.sections.map((title, i) => ({ title, lessons: sizes[i] }))} />;
   if (!meta) {
-    return <Shell><div className="pub-msg">{verified}<p className="num">{credentialId}</p></div></Shell>;
+    return <Shell><div className="pub-msg">{verified}<p className="num">{credentialId}</p></div>{record}</Shell>;
   }
   const data: CertData = {
     recipientName: c.recipientName, courseTitle: c.courseTitle, courseSubtitle: meta.subtitle, code: c.code, credentialId,
@@ -102,7 +104,7 @@ async function PublicCertificate({ params }: { params: PageProps<"/c/[credential
     <Shell>
       <div className="pub-sheet"><CertThumb data={data} /></div>
       {verified}
-      <CertNotice />
+      {record}
     </Shell>
   );
 }
