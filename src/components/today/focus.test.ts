@@ -60,18 +60,18 @@ describe("railMilestones", () => {
   const list = (n: number) => railMilestones(deriveCourse(twelve, upTo(n))).map(m => `${m.label}:${m.toGo}`);
 
   it("shows the current section's end, then halfway, then the finish", () => {
-    expect(list(0)).toEqual(["Milestone 1:2", "Halfway:12", "Finish:24"]);
-    expect(list(3)).toEqual(["Milestone 2:1", "Halfway:9", "Finish:21"]);
+    expect(list(0)).toEqual(["Section 1 done:2", "Halfway:12", "Finish:24"]);
+    expect(list(3)).toEqual(["Section 2 done:1", "Halfway:9", "Finish:21"]);
   });
 
   it("in the halfway section, shows halfway and then the next section instead of the current one", () => {
-    expect(list(10)).toEqual(["Halfway:2", "Milestone 7:4", "Finish:14"]);
-    expect(list(11)).toEqual(["Halfway:1", "Milestone 7:3", "Finish:13"]);
+    expect(list(10)).toEqual(["Halfway:2", "Section 7 done:4", "Finish:14"]);
+    expect(list(11)).toEqual(["Halfway:1", "Section 7 done:3", "Finish:13"]);
   });
 
   it("past halfway, goes back to the current section", () => {
-    expect(list(12)).toEqual(["Halfway:0", "Milestone 7:2", "Finish:12"]);
-    expect(list(15)).toEqual(["Halfway:0", "Milestone 8:1", "Finish:9"]);
+    expect(list(12)).toEqual(["Halfway:0", "Section 7 done:2", "Finish:12"]);
+    expect(list(15)).toEqual(["Halfway:0", "Section 8 done:1", "Finish:9"]);
   });
 
   it("doesn't list the last section's end next to the finish", () => {
@@ -82,6 +82,6 @@ describe("railMilestones", () => {
   it("orders by lessons to go when lessons were done out of order", () => {
     // sections 3 to 6 done first: halfway is 4 lessons away, section 1's end is 2
     const done = new Set(["l5", "l6", "l7", "l8", "l9", "l10", "l11", "l12"]);
-    expect(railMilestones(deriveCourse(twelve, done)).map(m => m.label)).toEqual(["Milestone 1", "Halfway", "Finish"]);
+    expect(railMilestones(deriveCourse(twelve, done)).map(m => m.label)).toEqual(["Section 1 done", "Halfway", "Finish"]);
   });
 });

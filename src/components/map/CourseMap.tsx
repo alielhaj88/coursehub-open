@@ -4,8 +4,8 @@ import { useEffect, useId, useMemo, useState, type CSSProperties, type ReactElem
 import type { CourseView } from "@/lib/domain/derive";
 import { mapGeometry } from "@/lib/domain/map-layout";
 
-/* SVG renderer for the course map: a port of the drawing half of courseMap() in design/ch.js.
-   Class names match ch.js so the `.map` rules in app.css apply unchanged. */
+/* SVG renderer for the course map. Each number marks where its section starts, and the lessons of that section are
+   the steps to the next number (or the finish), so the marker sits between the same two numbers as in the syllabus. */
 
 type Props = {
   view: CourseView; w: number; h: number; pad?: number; radius?: number;
@@ -13,7 +13,7 @@ type Props = {
   /** Draw the finish as reached even before the course is complete (certificate previews). */
   complete?: boolean;
   className?: string;
-  /** Animate the course line once on mount, from the start triangle to the here marker.
+  /** Animate the course line once on mount, from the start triangle to the finish.
       Read at mount only, so it must render the same on server and client. */
   draw?: boolean;
   /** Draw-in timing in ms: when the line starts and how long the whole line takes (library.html staggers its tiles). */
@@ -22,6 +22,8 @@ type Props = {
 
 // default draw-in timing from design/screens/course.html
 const DRAW_START = 120, DRAW_TOTAL = 1400;
+/** From a ring's edge to the centre of its numeral. */
+export const NUMERAL_GAP = 14;
 // every emitted coordinate is rounded: V8 and JavaScriptCore can differ in the last float digits,
 // which would make server and client markup disagree on hydration
 const f = (v: number) => +v.toFixed(2);
@@ -42,94 +44,95 @@ export function CourseMap({
   const n = view.sections.length;
   const els: ReactElement[] = [];
 
+  // legs, trimmed to the marks at each end: leg i runs from section i's mark to the next section's (or the finish)
+  const S = R + 4; // the start triangle's radius, a little larger so it looks the size of the rings
+  const trim = (a: { x: number; y: number }, b: { x: number; y: number }, ra: number, rb: number) => {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+    return { x1: a.x + dx / d * ra, y1: a.y + dy / d * ra, x2: b.x - dx / d * rb, y2: b.y - dy / d * rb };
+  };
+  const legs = view.sections.map((_, i) => trim(pts[i], pts[i + 1], i === 0 ? S : R, i === n - 1 ? R + 3 : R));
+  const line = (x1: number, y1: number, x2: number, y2: number) => `M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`;
+  const ccx = pts.reduce((a, p) => a + p.x, 0) / pts.length, ccy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+
   // draw-in schedule (only used while drawing)
   const legLen = (x1: number, y1: number, x2: number, y2: number) => Math.hypot(x2 - x1, y2 - y1);
-  const legs: { x1: number; y1: number; x2: number; y2: number }[] = [];
-  const trim = (a: { x: number; y: number }, b: { x: number; y: number }, ra: number, rb: number) => {
-    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-    return [a.x + dx / d * ra, a.y + dy / d * ra, b.x - dx / d * rb, b.y - dy / d * rb] as const;
-  };
-  for (let i = 0; i <= n; i++) {
-    const [x1, y1, x2, y2] = trim(pts[i], pts[i + 1], i === 0 ? R + 2 : R, i === n ? R + 4 : R);
-    legs.push({ x1, y1, x2, y2 });
-  }
   // a split current leg has the same total length as the unsplit one
   const totalLen = legs.reduce((a, l) => a + legLen(l.x1, l.y1, l.x2, l.y2), 0) || 1;
-  const clock = { t0: drawDelay, legEnd: 0, hereAt: drawDelay + drawDuration * 0.6, end: 0 };
-  const legStyle = (len: number, final = false) => {
+  const clock = { t0: drawDelay, legEnd: drawDelay, hereAt: drawDelay + drawDuration * 0.6, end: 0 };
+  const legStyle = (len: number) => {
     if (!drawing) return undefined;
-    const d = (len / totalLen) * drawDuration; const s = final ? timing(clock.t0) : timing(clock.t0, d);
-    clock.t0 += d; clock.legEnd = clock.t0; clock.end = Math.max(clock.end, final ? clock.t0 + 240 : clock.t0);
+    const d = (len / totalLen) * drawDuration; const s = timing(clock.t0, d);
+    clock.t0 += d; clock.legEnd = clock.t0; clock.end = Math.max(clock.end, clock.t0);
     return s;
   };
   const fadeStyle = () => (drawing ? timing(clock.legEnd - 60) : undefined);
 
-  // legs
-  for (let i = 0; i <= n; i++) {
-    const { x1, y1, x2, y2 } = legs[i];
-    if (i === n) {
-      els.push(<path key={`leg-${i}`} className={`leg final ${complete ? "" : "ahead"}`} d={`M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`} style={legStyle(legLen(x1, y1, x2, y2), true)} />);
-      continue;
-    }
-    const sec = view.sections[i];
-    if (sec.state === "current") {
-      const k = sec.doneCount / sec.count; const mx = x1 + (x2 - x1) * k, my = y1 + (y2 - y1) * k;
-      els.push(<path key={`leg-${i}-a`} className="leg" d={`M${f(x1)} ${f(y1)}L${f(mx)} ${f(my)}`} pathLength={drawing ? 1 : undefined} style={legStyle(legLen(x1, y1, mx, my))} />);
-      els.push(<path key={`leg-${i}-b`} className="leg ahead" d={`M${f(mx)} ${f(my)}L${f(x2)} ${f(y2)}`} pathLength={drawing ? 1 : undefined} style={legStyle(legLen(mx, my, x2, y2))} />);
-    } else {
-      els.push(<path key={`leg-${i}`} className={`leg ${sec.state === "ahead" ? "ahead" : ""}`} d={`M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`} pathLength={drawing ? 1 : undefined} style={legStyle(legLen(x1, y1, x2, y2))} />);
-    }
-    // lesson ticks, with the here marker at the first lesson not yet done
-    if (ticks) {
-      const ux = x2 - x1, uy = y2 - y1, len = Math.hypot(ux, uy), nx = -uy / len * 4, ny = ux / len * 4;
-      const hereT = sec.state === "current" && showHere ? sec.lessons.findIndex(l => !l.done) : -1;
-      for (let t = 0; t < sec.count; t++) {
-        const k = (t + 1) / (sec.count + 1); const px = x1 + ux * k, py = y1 + uy * k;
-        if (t === hereT) {
-          if (drawing) clock.hereAt = clock.legEnd;
-          els.push(<circle key={`ring-${i}`} className="here-ring" cx={f(px)} cy={f(py)} r={5.5} style={fadeStyle()} />);
-          els.push(<circle key={`here-${i}`} className="here" cx={f(px)} cy={f(py)} r={2.25} style={fadeStyle()} />);
-          if (hereLabel) {
-            const lx = px + nx * 3.2, ly = py + ny * 3.2;
-            els.push(<text key={`label-${i}`} className="label" x={f(lx)} y={f(ly + 3)} textAnchor="middle" style={fadeStyle()}>{hereLabel}</text>);
-          }
-          continue;
-        }
-        els.push(<path key={`tick-${i}-${t}`} className={`tick ${sec.lessons[t].done ? "" : "ahead"}`} d={`M${f(px - nx)} ${f(py - ny)}L${f(px + nx)} ${f(py + ny)}`} style={fadeStyle()} />);
+  // each finished lesson moves you one step along the leg; with none done you stand on the section's own mark
+  let here: { x: number; y: number; nx: number; ny: number } | null = null;
+  legs.forEach(({ x1, y1, x2, y2 }, i) => {
+    const sec = view.sections[i], current = sec.state === "current";
+    const k = current ? sec.doneCount / sec.count : 0, len = legLen(x1, y1, x2, y2) || 1;
+    const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+    const mx = x1 + (x2 - x1) * k, my = y1 + (y2 - y1) * k;
+    if (current && showHere) clock.hereAt = clock.t0 + (k * len / totalLen) * drawDuration;
+    if (k > 0) {
+      els.push(<path key={`leg-${i}-a`} data-leg={i} className="leg" d={line(x1, y1, mx, my)} pathLength={drawing ? 1 : undefined} style={legStyle(len * k)} />);
+      if (showHere) {
+        // the label sits on the outside of the course
+        const side = -uy * (mx - ccx) + ux * (my - ccy) < 0 ? -1 : 1;
+        here = { x: mx, y: my, nx: -uy * side, ny: ux * side };
       }
     }
-  }
-
-  // start triangle
-  {
-    const a = pts[0], b = pts[1], ang = Math.atan2(b.y - a.y, b.x - a.x), S = R + 2;
-    const tri = [0, 1, 2].map(k => { const t = ang + k * 2.094; return `${(a.x + Math.cos(t) * S).toFixed(1)},${(a.y + Math.sin(t) * S).toFixed(1)}`; }).join(" ");
-    els.push(<polygon key="start" className="start" points={tri} />);
-  }
-
-  // controls
-  const ccx = pts.reduce((a, p) => a + p.x, 0) / pts.length, ccy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
-  const showHalo = view.started || showHere;
-  for (let i = 1; i <= n; i++) {
-    const p = pts[i], st = view.sections[i - 1].state;
-    if (st === "current" && showHalo) {
-      els.push(<circle key={`halo-${i}`} className="halo" cx={f(p.x)} cy={f(p.y)} r={f(R + 7)} style={drawing ? timing(clock.hereAt) : undefined} />);
-      if (drawing) clock.end = Math.max(clock.end, clock.hereAt + 360);
+    els.push(<path key={`leg-${i}`} data-leg={i} className={`leg ${sec.state === "done" ? "" : "ahead"}`} d={line(mx, my, x2, y2)} pathLength={drawing ? 1 : undefined} style={legStyle(len * (1 - k))} />);
+    // a tick where each lesson ends; the last one ends at the next mark
+    if (ticks) for (let t = 1; t < sec.count; t++) {
+      if (here && t === sec.doneCount && current) continue; // the marker stands here
+      const px = x1 + (x2 - x1) * t / sec.count, py = y1 + (y2 - y1) * t / sec.count;
+      const on = current ? t <= sec.doneCount : sec.lessons[t - 1].done;
+      els.push(<path key={`tick-${i}-${t}`} className={`tick ${on ? "" : "ahead"}`} d={line(px + uy * 4, py - ux * 4, px - uy * 4, py + ux * 4)} style={fadeStyle()} />);
     }
-    els.push(<circle key={`control-${i}`} className={`control ${st === "ahead" ? "ahead" : ""} ${st === "current" ? "current" : ""}`} cx={f(p.x)} cy={f(p.y)} r={f(R)} />);
-    if (st === "done") els.push(<circle key={`dot-${i}`} className="dot" cx={f(p.x)} cy={f(p.y)} r={f(R * 0.33)} />);
+  });
+
+  // the glow is always where you are: on a section's mark when you have just reached it, on the marker after that
+  const halo = (r: number) => <circle className="halo" r={r} style={drawing ? timing(clock.hereAt) : undefined} />;
+  if (showHere && drawing) clock.end = Math.max(clock.end, clock.hereAt + 360);
+
+  // section marks: the start triangle is section 1, the rest are rings
+  view.sections.forEach((sec, i) => {
+    const p = pts[i], st = sec.state, atMark = st === "current" && showHere && sec.doneCount === 0;
+    if (atMark) els.push(<g key="at" className="at" transform={`translate(${f(p.x)} ${f(p.y)})`}>{halo(R + 9)}</g>);
+    const cls = `control ${st === "done" ? "" : st}`;
+    if (i === 0) {
+      const ang = Math.atan2(pts[1].y - p.y, pts[1].x - p.x);
+      const tri = [0, 1, 2].map(k => { const t = ang + k * 2.0944; return `${(p.x + Math.cos(t) * S).toFixed(1)},${(p.y + Math.sin(t) * S).toFixed(1)}`; }).join(" ");
+      els.push(<polygon key="control-0" data-s={0} className={`${cls} start`} points={tri} />);
+    } else els.push(<circle key={`control-${i}`} data-s={i} className={cls} cx={f(p.x)} cy={f(p.y)} r={f(R)} />);
+    if (st === "done") els.push(<circle key={`dot-${i}`} data-s={i} className="dot" cx={f(p.x)} cy={f(p.y)} r={f(R * 0.33)} />);
     if (numerals) {
-      const dx = p.x - ccx, dy = p.y - ccy, d = Math.hypot(dx, dy) || 1, off = R + 12;
-      els.push(<text key={`num-${i}`} className={`numeral ${st === "ahead" ? "ahead" : ""}`} x={(p.x + dx / d * off).toFixed(1)} y={(p.y + dy / d * off + 5).toFixed(1)} textAnchor="middle">{i}</text>);
+      const dx = p.x - ccx, dy = p.y - ccy, d = Math.hypot(dx, dy) || 1, off = R + (atMark ? 20 : NUMERAL_GAP);
+      els.push(<text key={`num-${i}`} data-s={i} className={`numeral ${st === "ahead" ? "ahead" : ""}`} x={(p.x + dx / d * off).toFixed(1)} y={(p.y + dy / d * off + 5).toFixed(1)} textAnchor="middle">{i + 1}</text>);
     }
-  }
+  });
 
   // finish double circle
   {
-    const p = pts[n + 1], cls = `finish ${complete ? "" : "ahead"}`;
+    const p = pts[n], cls = `finish ${complete ? "" : "ahead"}`;
     els.push(<circle key="finish-in" className={cls} cx={f(p.x)} cy={f(p.y)} r={f(R - 3)} />);
     els.push(<circle key="finish-out" className={cls} cx={f(p.x)} cy={f(p.y)} r={f(R + 3)} />);
     if (complete) els.push(<circle key="finish-dot" className="dot" cx={f(p.x)} cy={f(p.y)} r={f(R * 0.28)} />);
+  }
+
+  // the "you are here" marker, on top of everything it passes
+  if (here) {
+    const { x, y, nx, ny } = here as { x: number; y: number; nx: number; ny: number };
+    const fade = drawing ? timing(clock.hereAt - 60) : undefined;
+    els.push(
+      <g key="mark" className="mark" transform={`translate(${f(x)} ${f(y)})`}>
+        {halo(Math.min(12, R - 1))}
+        <circle className="here-ring" r={5.5} style={fade} /><circle className="here" r={2.25} style={fade} />
+        {hereLabel && <text className="label" x={f(nx * 17)} y={f(ny * 17 + 3.5)} textAnchor={nx > 0.4 ? "start" : nx < -0.4 ? "end" : "middle"} style={fade}>{hereLabel}</text>}
+      </g>,
+    );
   }
 
   // the draw-in plays once: drop the class when it has finished so later updates render still.

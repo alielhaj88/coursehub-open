@@ -90,13 +90,13 @@ export function Course({ courseId }: { courseId: string }) {
                     )}
                   </div>
                   <div className="legend" aria-hidden="true">
-                    <span>{glyph.start}Start</span><span>{glyph.punched}Reached</span><span>{glyph.control}Milestone</span>
+                    <span>{glyph.start}Start</span><span>{glyph.punched}Done</span><span>{glyph.control}Section</span>
                     <span><svg className="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><circle cx="8" cy="8" r="3.25" /></svg>Finish</span>
                   </div>
                 </header>
                 <div className="map-body">
-                  <div className="map-d"><CourseMap view={view} w={760} h={400} radius={15} hereLabel={next && view.started ? "L" + next.n : undefined} draw={draw} /></div>
-                  <div className="show-m map-m"><CourseMap view={view} w={360} h={260} hereLabel={next && view.started ? "L" + next.n : undefined} draw={draw} /></div>
+                  <div className="map-d"><CourseMap view={view} w={760} h={400} pad={50} radius={15} showHere={!view.complete} hereLabel={next && view.started ? "L" + next.n : undefined} draw={draw} /></div>
+                  <div className="show-m map-m"><CourseMap view={view} w={360} h={260} pad={38} radius={12} showHere={!view.complete} hereLabel={next && view.started ? "L" + next.n : undefined} draw={draw} /></div>
                 </div>
               </section>
               <Finish view={view} reward={reward} why={rewardWhy} onEditReward={() => setEdit("reward")} />

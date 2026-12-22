@@ -5,7 +5,7 @@ import { Icon, typeIcon, typeLabel } from "@/components/icons";
 import { useApp } from "@/lib/store/hooks";
 import type { CourseView, SectionView } from "@/lib/domain/derive";
 
-const statusOf = (s: SectionView) => s.state === "done" ? <span className="punch"><i />Reached</span> : s.state === "current" ? "In progress" : "Ahead";
+const statusOf = (s: SectionView) => s.state === "done" ? <span className="punch"><i />Done</span> : s.state === "current" ? "In progress" : "Ahead";
 
 export function Syllabus({ view, reward, lessonHref }: { view: CourseView; reward: string; lessonHref: (lessonId: string) => string }) {
   const courseId = view.meta.id;
@@ -36,7 +36,7 @@ export function Syllabus({ view, reward, lessonHref }: { view: CourseView; rewar
       <div className="panel syl-list">
         {view.sections.map(s => {
           const isOpen = open.has(s.id);
-          const statM = s.state === "done" ? "Reached · " : s.state === "current" ? <><span style={{ color: "var(--course)" }}>In progress</span> · </> : null;
+          const statM = s.state === "done" ? "Done · " : s.state === "current" ? <><span style={{ color: "var(--course)" }}>In progress</span> · </> : null;
           return (
             <div key={s.id} id={`section-${s.id}`} className={`sec is-${s.state}`} data-open={isOpen}>
               <button type="button" className="sec-row" aria-expanded={isOpen} aria-controls={`ls-${s.id}`} onClick={() => toggle(s.id)}>
@@ -80,7 +80,7 @@ export function Syllabus({ view, reward, lessonHref }: { view: CourseView; rewar
           <span className="chev" /><span className="ctl">F</span>
           <span><span className="tt">Finish</span><span className="st">{reward} and certificate</span></span>
           <span className="cnt"><span className="num">{view.toFinish}</span>&nbsp;to&nbsp;go</span>
-          <span className="status">{view.complete ? <span className="punch"><i />Reached</span> : <><Icon name="lock" className="ic-sm" />Locked</>}</span>
+          <span className="status">{view.complete ? <span className="punch"><i />Done</span> : <><Icon name="lock" className="ic-sm" />Locked</>}</span>
         </div></div>
       </div>
     </section>

@@ -57,13 +57,23 @@ export function contourPaths(id: string, w: number, h: number): string[] {
 
 const BW = 400, BH = 260, BP = 34;
 
-/** Points are [start, control 1..n, finish] in the w x h frame. */
-/** Depends only on the course meta and the frame, never on progress. */
+/* The most a course may grow past the base scale to fill its frame, so a two-point course doesn't stretch edge to edge. */
+const MAX_FIT = 1.4;
+
+/** Points are [section 1..n, finish] in the w x h frame: section i's lessons lie between point i and the next one.
+    baseLayout() is the mockup's [start, control 1..n, finish], whose legs are already sized by section; the start is
+    now section 1, the last control is the finish, and the mockup's own finish (which had no lessons before it) goes.
+    Depends only on the course meta and the frame, never on progress. */
 export function mapGeometry(view: Pick<CourseView, "meta">, o: MapOpts) {
   const pad = o.pad ?? 34;
-  const base = baseLayout(view, BW, BH, BP);
-  const k = Math.min((o.w - 2 * pad) / (BW - 2 * BP), (o.h - 2 * pad) / (BH - 2 * BP)); // one scale: the shape never distorts
-  const ox = (o.w - (BW - 2 * BP) * k) / 2, oy = (o.h - (BH - 2 * BP) * k) / 2;
-  const points = base.map(p => ({ x: ox + (p.x - BP) * k, y: oy + (p.y - BP) * k }));
+  const base = baseLayout(view, BW, BH, BP).slice(0, -1);
+  const xs = base.map(p => p.x), ys = base.map(p => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // one scale, so the shape never distorts; the course is centred and fills the frame up to MAX_FIT
+  const k = Math.min(
+    (o.w - 2 * pad) / Math.max(1, x1 - x0), (o.h - 2 * pad) / Math.max(1, y1 - y0),
+    MAX_FIT * Math.min((o.w - 2 * pad) / (BW - 2 * BP), (o.h - 2 * pad) / (BH - 2 * BP)),
+  );
+  const points = base.map(p => ({ x: o.w / 2 + (p.x - (x0 + x1) / 2) * k, y: o.h / 2 + (p.y - (y0 + y1) / 2) * k }));
   return { points, contours: contourPaths(view.meta.id, o.w, o.h) };
 }

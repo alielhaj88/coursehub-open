@@ -94,12 +94,11 @@
 .st-here i { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--course); background: radial-gradient(circle, var(--course) 0 2.25px, transparent 2.75px); }
 .st-swap { display: none; }
 
-/* the one authored moment: Mark complete punches the current tick on the leg */
-.strip .strip-here { transform-box: fill-box; transform-origin: center; transition: transform var(--d-base) var(--ease-out), opacity var(--d-base) var(--ease-out); }
-.strip .strip-tick { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--d-slow) var(--ease-out) 120ms; }
+/* the one authored moment: Mark complete moves you one step along the leg */
+.strip .strip-here { transition: transform 520ms var(--ease-in-out), opacity var(--d-base) var(--ease-out) 420ms; }
+.strip .strip-line { transition: transform 520ms var(--ease-in-out); }
+.strip .strip-fade { transition: opacity var(--d-base) var(--ease-out) 420ms; }
 .strip .label { transition: opacity var(--d-base) var(--ease-out); }
-.lx.is-complete .strip .strip-here { transform: scale(0.2); opacity: 0; }
-.lx.is-complete .strip .strip-tick { stroke-dashoffset: 0; }
 .lx.is-complete .strip .label { opacity: 0; }
 .lx.is-complete .lo-l.is-viewing .st-here { display: none; }
 .lx.is-complete .lo-l.is-viewing .st-swap { display: contents; }

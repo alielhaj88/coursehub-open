@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NextStop } from "@/components/map/NextStop";
 import { Icon, typeIcon, typeLabel } from "@/components/icons";
 import { plural } from "@/lib/domain/format";
 import type { CourseView } from "@/lib/domain/derive";
@@ -20,7 +21,7 @@ export function UpNext({ view, firstRun }: { view: CourseView | null; firstRun: 
       </section>
     );
   }
-  const k = view.toNextControl, control = sec.index + 1;
+  const k = view.toNextControl;
   return (
     <section className="panel up" aria-label="Up next">
       <div>
@@ -36,11 +37,7 @@ export function UpNext({ view, firstRun }: { view: CourseView | null; firstRun: 
         <Link className="btn btn-primary btn-lg" href={`/courses/${view.meta.id}/${next.id}`}>
           <Icon name="play" />{firstRun ? "Start course" : "Resume lesson"}
         </Link>
-        {firstRun ? (
-          <span className="hint">Your first milestone is <span className="num">{k}</span> {plural(k, "lesson")} away</span>
-        ) : (
-          <span className="hint"><span className="num">{k}</span> {plural(k, "lesson")} to reach milestone <span className="num">{control}</span></span>
-        )}
+        <span className="hint"><span className="num">{k}</span> {plural(k, "lesson")} to reach <NextStop view={view} index={sec.index} /></span>
       </div>
     </section>
   );

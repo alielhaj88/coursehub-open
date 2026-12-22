@@ -170,13 +170,12 @@ dl.facts dd { color: var(--ink); text-align: right; }
 .map .contour { fill: none; stroke: var(--contour); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .map .leg { stroke: var(--course); stroke-width: 1.5; fill: none; }
 .map .leg.ahead { stroke: var(--course-faint); }
-.map .leg.final { stroke-dasharray: 3 4; }
 .map .tick { stroke: var(--course); stroke-width: 1.5; }
 .map .tick.ahead { stroke: var(--course-faint); }
-.map .control { fill: var(--surface-1); stroke: var(--course); stroke-width: 1.5; }
+.map .control { fill: var(--surface-1); stroke: var(--course); stroke-width: 1.5; stroke-linejoin: round; }
 .map .control.ahead { stroke: var(--course-faint); }
 .map .control.current { stroke-width: 2.5; }
-.map .halo { fill: none; stroke: var(--course); stroke-opacity: 0.28; }
+.map .halo { fill: var(--course-soft); stroke: var(--course); stroke-opacity: 0.28; }
 .map .dot { fill: var(--course); }
 .map .numeral { font: 600 16px var(--font-control); fill: var(--course); }
 .map .numeral.ahead { fill: var(--ink-3); }
@@ -185,12 +184,10 @@ dl.facts dd { color: var(--ink); text-align: right; }
 .map .label { font: 500 10px var(--font-mono); fill: var(--ink-2); }
 .map .finish { fill: none; stroke: var(--course); stroke-width: 1.5; }
 .map .finish.ahead { stroke: var(--course-faint); }
-.map .start { fill: none; stroke: var(--course); stroke-width: 1.5; stroke-linejoin: round; }
 
 /* the one authored moment (course.html): the line draws from the start triangle to where you are.
    CourseMap sets --t (delay) and --d (duration) per element; legs carry pathLength="1". */
-.map.draw .leg:not(.final) { stroke-dasharray: 1 1; animation: map-draw var(--d, 0ms) linear var(--t, 0ms) both; }
-.map.draw .leg.final { animation: map-fade 240ms ease var(--t, 0ms) both; }
+.map.draw .leg { stroke-dasharray: 1 1; animation: map-draw var(--d, 0ms) linear var(--t, 0ms) both; }
 .map.draw :is(.tick, .here, .here-ring, .label) { animation: map-fade 200ms var(--ease-out) var(--t, 0ms) both; }
 .map.draw .halo { transform-box: fill-box; transform-origin: center; animation: map-halo 360ms var(--ease-spring) var(--t, 0ms) both; }
 @keyframes map-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

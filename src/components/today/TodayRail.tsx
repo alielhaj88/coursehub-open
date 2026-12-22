@@ -53,7 +53,7 @@ export function TodayRail({ streak, dates, today, items, focus, anyLeft }: {
             {railMilestones(focus).map(m => (
               <div key={m.key}>
                 <dt>{m.label}</dt>
-                <dd>{m.toGo === 0 ? <Icon name="check" className="ic-sm" title={m.key === "finish" ? "Finished" : "Reached"} /> : <Lessons n={m.toGo} />}</dd>
+                <dd>{m.toGo === 0 ? <Icon name="check" className="ic-sm" title={m.key === "finish" ? "Finished" : "Done"} /> : <Lessons n={m.toGo} />}</dd>
               </div>
             ))}
           </dl>

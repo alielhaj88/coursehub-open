@@ -18,45 +18,32 @@ const mk = (tag: string, attrs: Record<string, string | number>) => {
 };
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const center = (el: Element) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-const BURST = 1200;
+const BURST = 640;
 
-/** Annotate the compact map for the punch sequence: the leg draws to the control, the control punches,
-    the halo moves on. A port of the script in design/screens/celebrate-milestone.html. Returns the control element. */
-function annotatePunch(svg: SVGSVGElement, si: number, count: number): SVGCircleElement | null {
-  const legs: Element[][] = [], ticks: Element[][] = [];
-  let li = -1, prevLeg = false;
-  for (const el of [...svg.children]) {
-    const isLeg = el.matches("path.leg");
-    if (isLeg) { if (!prevLeg) { li++; legs[li] = []; ticks[li] = []; } legs[li].push(el); }
-    else if (li >= 0 && el.matches(".tick, .here, .here-ring, .label") && !el.matches("polygon")) ticks[li].push(el);
-    prevLeg = isLeg;
-  }
-  const leg = legs[si]?.[0] as SVGPathElement | undefined;
-  const ctl = svg.querySelectorAll<SVGCircleElement>("circle.control")[si];
-  if (!leg || !ctl) return null;
-  const [x1, y1, x2, y2] = leg.getAttribute("d")!.match(/-?[\d.]+/g)!.map(Number);
-  // faint remainder beneath, then the solid leg draws over it from (n-2)/n to the control
+/** Annotate the compact map for the sequence: the section you finished is punched (confetti bursts from it), then the
+    marker runs the last step into the next number, which lights up. Returns the finished section's mark. */
+function annotatePunch(svg: SVGSVGElement, si: number, count: number): SVGGraphicsElement | null {
+  const get = <T extends SVGElement>(q: string) => svg.querySelector<T>(q);
+  const ctl = get<SVGGraphicsElement>(`.control[data-s="${si}"]`), dot = get(`.dot[data-s="${si}"]`), leg = get(`.leg[data-leg="${si}"]`);
+  if (!ctl || !dot || !leg) return null;
+  const cx = dot.getAttribute("cx")!, cy = dot.getAttribute("cy")!, R = +dot.getAttribute("r")! / 0.33;
+  ctl.classList.add("punched"); dot.classList.add("punch-dot");
+  ctl.before(mk("circle", { class: "ripple", cx, cy, r: R }), mk("circle", { class: "ripple", cx, cy, r: R }));
+  // finished out of order, or the last section with lessons left earlier: there is no next number to run into
+  const next = get(`.control.current[data-s="${si + 1}"]`);
+  if (!next) return ctl;
+  // faint remainder beneath, then the solid leg draws its last step over it
   const under = leg.cloneNode() as Element; under.setAttribute("class", "leg ahead"); leg.before(under);
   leg.setAttribute("pathLength", "1"); leg.classList.add("draw");
-  (leg as unknown as HTMLElement).style.setProperty("--from", (1 - Math.max(0, count - 2) / count).toFixed(4));
-  const t = ticks[si];
-  t[count - 2]?.classList.add("t-reveal"); t[count - 1]?.classList.add("t-on");
-  // the "you are here" marker rides the line into the control
-  const f = Math.max(0, count - 1) / (count + 1), px = x1 + (x2 - x1) * f, py = y1 + (y2 - y1) * f;
+  leg.style.setProperty("--from", (1 / count).toFixed(4));
+  const [x1, y1, x2, y2] = leg.getAttribute("d")!.match(/-?[\d.]+/g)!.map(Number);
+  const k = (count - 1) / count, px = x1 + (x2 - x1) * k, py = y1 + (y2 - y1) * k;
   const runner = mk("g", { class: "runner" }) as SVGGElement;
-  runner.append(mk("circle", { class: "here-ring", cx: px, cy: py, r: 5.5 }), mk("circle", { class: "here", cx: px, cy: py, r: 2.25 }));
+  runner.append(...([["halo", 12], ["here-ring", 5.5], ["here", 2.25]] as const).map(([c, r]) => mk("circle", { class: c, cx: px, cy: py, r })));
   runner.style.setProperty("--tx", (x2 - px) + "px"); runner.style.setProperty("--ty", (y2 - py) + "px");
-  leg.after(runner);
-  // the control: punch, dot, ripples, old halo
-  const cx = +ctl.getAttribute("cx")!, cy = +ctl.getAttribute("cy")!, R = +ctl.getAttribute("r")!;
-  ctl.classList.add("punched");
-  [...svg.querySelectorAll("circle.dot")].find(d => +d.getAttribute("cx")! === cx && +d.getAttribute("cy")! === cy)?.classList.add("punch-dot");
-  ctl.before(mk("circle", { class: "halo old-halo", cx, cy, r: R + 7 }));
-  ctl.before(mk("circle", { class: "ripple", cx, cy, r: R }), mk("circle", { class: "ripple", cx, cy, r: R }));
-  svg.append(runner); // keep the runner above the control it travels into
-  // the next section becomes current after the punch
-  svg.querySelector("circle.halo:not(.old-halo)")?.classList.add("late");
-  ticks[si + 1]?.filter(e => e.matches(".here, .here-ring, .label")).forEach(e => e.classList.add("late"));
+  svg.append(runner); // above the ring it travels into
+  next.classList.add("lit"); get(`.numeral[data-s="${si + 1}"]`)?.classList.add("lit-n");
+  svg.querySelectorAll(".at .halo, .mark").forEach(e => e.classList.add("late"));
   return ctl;
 }
 
@@ -106,7 +93,7 @@ function Moment({ course, ev, onClosed }: { course: CourseMeta; ev: Celebration;
     const el = root.current!;
     const svg = el.querySelector<SVGSVGElement>(".cel-map svg");
     if (!svg || reducedMotion()) return;
-    let ctl: SVGCircleElement | null = null;
+    let ctl: SVGGraphicsElement | null = null;
     if (!half && ev.kind === "section" && !svg.dataset.punched) {
       svg.dataset.punched = "1";
       ctl = annotatePunch(svg, ev.sectionIndex, view.sections[ev.sectionIndex].count);
@@ -115,7 +102,7 @@ function Moment({ course, ev, onClosed }: { course: CourseMeta; ev: Celebration;
     const mobile = innerWidth <= 760;
     const fire = () => {
       if (half) {
-        const at = svg.querySelector(".here") ?? svg;
+        const at = svg.querySelector(".here, .halo") ?? svg;
         const p = center(at);
         confetti.burst({ ...p, count: 90, power: mobile ? 900 : 1050, angle: -90, spread: mobile ? 52 : 66, life: [1.4, 1.9] });
       } else if (ctl) {
@@ -174,11 +161,11 @@ function Moment({ course, ev, onClosed }: { course: CourseMeta; ev: Celebration;
       <div className="cel-wrap" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={dialog}>
         <div className={`popover cel ${half ? "half" : ""}`}>
           <span className="grabber" />
-          <div className="cel-map"><CourseMap view={view} w={412} h={236} pad={30} draw={half} /></div>
+          <div className="cel-map"><CourseMap view={view} w={412} h={236} pad={40} draw={half} /></div>
           <div className="cel-body">
-            <h2 id={titleId} className="seq" style={dl(1250, 560)}>{ev.kind === "section" ? `Milestone ${ev.sectionIndex + 1} reached` : "Halfway there"}</h2>
-            <p className="sub seq" style={dl(1310, 620)}>
-              {sec ? <>{sec.title} complete · <span className="num">{sec.count} of {sec.count}</span></> : <><span className="num">{view.done} of {view.total}</span> lessons complete</>}
+            <h2 id={titleId} className="seq" style={dl(760, 560)}>{ev.kind === "section" ? `Section ${ev.sectionIndex + 1} complete` : "Halfway there"}</h2>
+            <p className="sub seq" style={dl(820, 620)}>
+              {sec ? <>{sec.title} · <span className="num">{sec.count} of {sec.count}</span></> : <><span className="num">{view.done} of {view.total}</span> lessons complete</>}
             </p>
             <Facts ev={ev} view={view} />
             <div className="cel-actions seq" style={dl(1480, 980)}>

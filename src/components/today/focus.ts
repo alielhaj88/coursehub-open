@@ -46,7 +46,7 @@ export function railMilestones(v: CourseView): RailMilestone[] {
   if (cur && v.total > 0) {
     const halfSection = v.flat[Math.ceil(v.total / 2) - 1].sectionIndex;
     const index = half > 0 && cur.index === halfSection ? cur.index + 1 : cur.index;
-    if (index < v.sections.length - 1) out.push({ key: `section:${index}`, label: `Milestone ${index + 1}`, toGo: toSectionEnd(v, index) });
+    if (index < v.sections.length - 1) out.push({ key: `section:${index}`, label: `Section ${index + 1} done`, toGo: toSectionEnd(v, index) });
   }
   const rank = (m: RailMilestone) => (m.key === "finish" ? 2 : m.key === "halfway" ? 1 : 0);
   return out.sort((a, b) => a.toGo - b.toGo || rank(a) - rank(b));

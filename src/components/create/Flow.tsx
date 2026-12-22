@@ -252,11 +252,11 @@ function Choice({ on, onClick, label, detail, multi, icon, bars, compact }: { on
   );
 }
 
-/** A length option, with a little course map whose number of controls matches the size. */
+/** A length option, with a little course map whose number of sections matches the size (the start triangle is the first). */
 function SizeCard({ size, on, onClick, lo, hi }: { size: Size; on: boolean; onClick: () => void; lo: number; hi: number }) {
   const n = SIZES[size].sections[1];
-  const pts = useMemo(() => Array.from({ length: n }, (_, i) => {
-    const t = (i + 1) / (n + 1);
+  const pts = useMemo(() => Array.from({ length: n - 1 }, (_, i) => {
+    const t = (i + 1) / n;
     return { x: 14 + t * 172, y: 30 + Math.sin(t * Math.PI * (size === "full" ? 2.2 : 1.4)) * (size === "crash" ? 12 : 16) };
   }), [n, size]);
   const path = [{ x: 8, y: 30 }, ...pts, { x: 192, y: 30 }];

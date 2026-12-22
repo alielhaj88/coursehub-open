@@ -10,6 +10,7 @@ import { celebrate } from "@/components/celebrate/bus";
 import { deriveCourse } from "@/lib/domain/derive";
 import { blocker } from "@/lib/domain/rule";
 import { courseStore, useApp, useCourseView, useHydrated, useNotes } from "@/lib/store/hooks";
+import { NextStop } from "@/components/map/NextStop";
 import { Outline } from "./Outline";
 import { OutlineToggle } from "./OutlineToggle";
 import { toggleOutline } from "./outlinePref";
@@ -95,11 +96,11 @@ export function LessonShell({ courseId, lessonId, children }: { courseId: string
     setPunch(true); clearTimeout(punchTimer.current); punchTimer.current = setTimeout(() => setPunch(false), 900);
     toast({
       title: <>Lesson <span className="num">{current.n}</span> complete</>,
-      sub: left > 0 ? <><span className="num">{left}</span> to reach milestone <span className="num">{sec.index + 1}</span></> : <>Milestone <span className="num">{sec.index + 1}</span> reached</>,
+      sub: left > 0 ? <><span className="num">{left}</span> to reach <NextStop view={view} index={sec.index} /></> : <>Section <span className="num">{sec.index + 1}</span> complete</>,
       action: { label: "Undo", undo: true, onClick: () => uncomplete(courseId, lessonId) },
     });
     celebrate(events);
-  }, [done, current.n, sec, complete, uncomplete, meta, courseId, lessonId]);
+  }, [done, current.n, sec, view, complete, uncomplete, meta, courseId, lessonId]);
 
   // Keyboard: ⌘↵ mark complete, ] next, [ previous, \ hide or show the outline (⌘B does too, app-wide), Esc closes sheets.
   useEffect(() => {

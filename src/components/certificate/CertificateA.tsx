@@ -2,7 +2,7 @@
 import "@/styles/screens/cert.css";
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { LogoMark } from "@/components/logo";
-import { CourseMap } from "@/components/map/CourseMap";
+import { CourseMap, NUMERAL_GAP } from "@/components/map/CourseMap";
 import { mapGeometry, type Pt } from "@/lib/domain/map-layout";
 import { fmtDate, fmtMonthYear } from "@/lib/domain/format";
 import { FMT, maskedCredential, type CertData, type Fmt } from "./formats";
@@ -49,14 +49,13 @@ function Chrome({ W, H, m }: { W: number; H: number; m: number }) {
 
 /* ---------- drafting annotations over the map: start and finish callouts, overall dimension ---------- */
 function Annotations({ pts, fs, dim, started, completed, dimText }: { pts: Pt[]; fs: number; dim: boolean; started: string; completed: string; dimText: string }) {
-  const start = pts[0], finish = pts[pts.length - 1], ctl = pts.slice(1, -1);
-  const all = [start, finish, ...ctl];
-  const minX = Math.min(...all.map(p => p.x)) - 13, maxX = Math.max(...all.map(p => p.x)) + 13, maxY = Math.max(...all.map(p => p.y)) + 34;
-  // obstacles: controls with their numerals, the start and the finish
+  const start = pts[0], finish = pts[pts.length - 1], ctl = pts.slice(0, -1);
+  const minX = Math.min(...pts.map(p => p.x)) - 13, maxX = Math.max(...pts.map(p => p.x)) + 13, maxY = Math.max(...pts.map(p => p.y)) + 34;
+  // obstacles: every section mark with its numeral, and the finish
   const cx = pts.reduce((a, q) => a + q.x, 0) / pts.length, cy = pts.reduce((a, q) => a + q.y, 0) / pts.length;
   const obstacles = [
     ...pts.map((q, i) => ({ x: q.x, y: q.y, r: i === 0 || i === pts.length - 1 ? 18 : 15 })),
-    ...ctl.map(q => { const d = Math.hypot(q.x - cx, q.y - cy) || 1; return { x: q.x + (q.x - cx) / d * 25, y: q.y + (q.y - cy) / d * 25, r: 9 }; }),
+    ...ctl.map(q => { const d = Math.hypot(q.x - cx, q.y - cy) || 1; return { x: q.x + (q.x - cx) / d * (13 + NUMERAL_GAP), y: q.y + (q.y - cy) / d * (13 + NUMERAL_GAP), r: 9 }; }),
   ];
   type Box = { x0: number; x1: number; y0: number; y1: number };
   const taken: Box[] = [];
@@ -90,7 +89,8 @@ function Annotations({ pts, fs, dim, started, completed, dimText }: { pts: Pt[];
     const low = ctl.reduce((m, p) => (p.y > m.y ? p : m), ctl[0]);
     const y = Math.min(MAP_H - 3, maxY + 22), tw = Math.round(fs * 0.59 * dimText.length), t0 = minX + 14, gx = low.x;
     // the line breaks around the lowest control's numeral when it falls on the line
-    const gap = gx - 9 > t0 + tw + 4 && gx + 9 < maxX;
+    const ny = low.y + (low.y - cy) / (Math.hypot(low.x - cx, low.y - cy) || 1) * (13 + NUMERAL_GAP);
+    const gap = Math.abs(ny - y) < 11 && gx - 9 > t0 + tw + 4 && gx + 9 < maxX;
     const d = `M${f(minX)} ${y - 5}V${y + 5}M${f(maxX)} ${y - 5}V${y + 5}M${f(minX)} ${y}H${f(t0 - 4)}`
       + (gap ? `M${f(t0 + tw + 4)} ${y}H${f(gx - 9)}M${f(gx + 9)} ${y}H${f(maxX)}` : `M${f(t0 + tw + 4)} ${y}H${f(maxX)}`)
       + `M${f(minX + 5)} ${y - 2.2}L${f(minX)} ${y}L${f(minX + 5)} ${y + 2.2}M${f(maxX - 5)} ${y - 2.2}L${f(maxX)} ${y}L${f(maxX - 5)} ${y + 2.2}`;
@@ -145,21 +145,20 @@ function useDraft(ref: React.RefObject<HTMLElement | null>, on: boolean) {
     };
     const legDur = 240; let t = 380;
     const legEnds: number[] = [];
-    const startEl = kids.find(k => k.classList.contains("start"));
-    if (startEl) pop(startEl, 200);
     for (const k of kids) {
-      if (k.classList.contains("leg") && !k.classList.contains("final")) {
+      if (k.classList.contains("leg")) {
         const L = (k as SVGGeometryElement).getTotalLength();
         k.style.strokeDasharray = String(L);
         anims.push(k.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: legDur, delay: t, fill: "backwards", easing: ease }));
         legEnds.push(t + legDur); t += legDur + 60;
-      } else if (k.classList.contains("leg")) { fade(k, t, 400); legEnds.push(t + 200); t += 200; }
-      else if (k.classList.contains("tick")) fade(k, t - 220, 180);
+      } else if (k.classList.contains("tick")) fade(k, t - 220, 180);
     }
     const last = legEnds[legEnds.length - 1] ?? t;
-    kids.filter(k => k.classList.contains("control")).forEach((el, i) => pop(el, (legEnds[i] ?? last) - 40));
-    kids.filter(k => k.classList.contains("numeral")).forEach((el, i) => fade(el, (legEnds[i] ?? last) + 40, 300));
-    kids.filter(k => k.classList.contains("dot")).forEach((el, i) => pop(el, (legEnds[i] ?? last) + 80));
+    // a section's mark appears as the line reaches it; the first is there before the line sets off
+    const at = (i: number) => (i ? legEnds[i - 1] ?? last : 240);
+    kids.filter(k => k.classList.contains("control")).forEach((el, i) => pop(el, at(i) - 40));
+    kids.filter(k => k.classList.contains("numeral")).forEach((el, i) => fade(el, at(i) + 40, 300));
+    kids.filter(k => k.classList.contains("dot")).forEach((el, i) => pop(el, at(i) + 80));
     kids.filter(k => k.classList.contains("finish")).forEach(el => pop(el, last - 40));
     const anno = ref.current?.querySelector(".e-map .anno");
     if (anno) fade(anno, last + 200, 500);
@@ -223,7 +222,7 @@ export function CertificateA({ fmt, data, locked = false, draw = false, classNam
       <>
         {header(22)}
         <div className="e-body">
-          {copy(<p className="e-desc">{data.courseSubtitle} <span className="num">{nLes}</span> lessons across <span className="num">{nSec}</span> sections, every milestone reached.</p>)}
+          {copy(<p className="e-desc">{data.courseSubtitle} <span className="num">{nLes}</span> lessons across <span className="num">{nSec}</span> sections, every section complete.</p>)}
           {map(7.2)}
         </div>
         <div className="tb">

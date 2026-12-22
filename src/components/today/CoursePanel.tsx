@@ -31,7 +31,7 @@ export function CoursePanel({ view, reward }: { view: CourseView; reward: string
                 <td className="t">{s.title}</td>
                 <td className="r num">{s.doneCount}/{s.count}</td>
                 <td className="hide-m status">
-                  {s.state === "done" ? <span className="punch"><i />Reached</span> : s.state === "current" ? "In progress" : "Ahead"}
+                  {s.state === "done" ? <span className="punch"><i />Done</span> : s.state === "current" ? "In progress" : "Ahead"}
                 </td>
               </tr>
             ))}
@@ -39,7 +39,7 @@ export function CoursePanel({ view, reward }: { view: CourseView; reward: string
               <td className="k">F</td>
               <td className="t">Finish · {reward}</td>
               <td className="r">{view.complete ? "Finished" : <><span className="num">{view.toFinish}</span> to go</>}</td>
-              <td className="hide-m status">{view.complete ? <span className="punch"><i />Reached</span> : <Icon name="lock" className="ic-sm" />}</td>
+              <td className="hide-m status">{view.complete ? <span className="punch"><i />Done</span> : <Icon name="lock" className="ic-sm" />}</td>
             </tr>
           </tbody>
         </table>

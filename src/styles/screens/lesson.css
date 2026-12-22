@@ -118,7 +118,7 @@
 
 /* ---------- lesson screens: React-port additions ---------- */
 /* motion only plays for the punch the user just made, never when opening an already complete lesson */
-.lx:not(.is-punching) .strip .strip-here, .lx:not(.is-punching) .strip .strip-tick, .lx:not(.is-punching) .strip .label { transition: none; }
+.lx:not(.is-punching) .strip :is(.strip-here, .strip-line, .strip-fade), .lx:not(.is-punching) .strip .label { transition: none; }
 .lx.is-complete:not(.is-punching) .mc .mc-b, .lx.is-complete:not(.is-punching) .lo-l.is-viewing .st-swap .st { animation: none; }
 .lo-l, .lo-sec, .lo-back, .pager a, .btn { text-decoration: none; }
 .lx .lbar-nav .btn[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }

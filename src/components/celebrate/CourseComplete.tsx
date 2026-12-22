@@ -28,7 +28,7 @@ const setVar = (el: Element, k: string, v: string) => (el as HTMLElement | SVGEl
 
 /** Annotate the hero map so it draws leg by leg into the finish. A port of the script in
     design/screens/celebrate-course.html. Returns the finish circle and the moment the burst fires. */
-function annotateHero(svg: SVGSVGElement, W: number, H: number, R: number) {
+function annotateHero(svg: SVGSVGElement, R: number) {
   svg.querySelector("g[clip-path]")?.classList.add("contours");
   const legs: Element[][] = [], ticks: Element[][] = [];
   let li = -1, prevLeg = false;
@@ -58,26 +58,17 @@ function annotateHero(svg: SVGSVGElement, W: number, H: number, R: number) {
 
   segs.forEach((g, i) => {
     const path = legs[i][0], a = tAt(g.s0), b = tAt(g.s1);
-    if (path.classList.contains("final")) {
-      // the dashed final leg draws through a mask so its dashes stay intact
-      const id = "final-mask";
-      const m = mk("mask", { id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H });
-      const mp = mk("path", { d: path.getAttribute("d")!, stroke: "#fff", "stroke-width": 8, fill: "none", pathLength: 1, class: "draw" });
-      setVar(mp, "--dl", ms(a)); setVar(mp, "--du", ms(Math.max(60, b - a)));
-      m.append(mp); svg.prepend(m); path.setAttribute("mask", `url(#${id})`);
-    } else {
-      path.setAttribute("pathLength", "1"); path.classList.add("draw");
-      setVar(path, "--dl", ms(a)); setVar(path, "--du", ms(Math.max(60, b - a)));
-    }
+    path.setAttribute("pathLength", "1"); path.classList.add("draw");
+    setVar(path, "--dl", ms(a)); setVar(path, "--du", ms(Math.max(60, b - a)));
     const n = ticks[i].length;
     ticks[i].forEach((t, k) => setVar(t, "--dl", ms(tAt(g.s0 + g.len * (k + 1) / (n + 1)) - 40)));
   });
-  const controls = [...svg.querySelectorAll("circle.control")], dots = [...svg.querySelectorAll("circle.dot")], nums = [...svg.querySelectorAll("text.numeral")];
+  const controls = [...svg.querySelectorAll(".control")], dots = [...svg.querySelectorAll("circle.dot")], nums = [...svg.querySelectorAll("text.numeral")];
   controls.forEach((ctl, i) => {
-    const next = segs[i + 1]; const t = tAt(segs[i].s1 + (next ? next.gapBefore / 2 : 0)) - 30;
+    // section i's mark is where leg i sets off; the first is there from the start
+    const t = i ? tAt(segs[i].s0 - segs[i].gapBefore / 2) - 30 : 40;
     setVar(ctl, "--dl", ms(t));
-    const cx = ctl.getAttribute("cx"), cy = ctl.getAttribute("cy");
-    const dot = dots.find(d => d.getAttribute("cx") === cx && d.getAttribute("cy") === cy);
+    const dot = dots.find(d => d.getAttribute("data-s") === String(i));
     if (dot) setVar(dot, "--dl", ms(t + 90));
     if (nums[i]) setVar(nums[i], "--dl", ms(t + 60));
   });
@@ -150,7 +141,7 @@ function Takeover({ course }: { course: CourseMeta }) {
     const hero = (svg as unknown as { __hero?: ReturnType<typeof annotateHero> });
     if (first) {
       svg.dataset.annotated = "1";
-      hero.__hero = annotateHero(svg, 640, 420, 15);
+      hero.__hero = annotateHero(svg, 15);
     }
     const { finish, burstAt } = hero.__hero!;
     el.classList.add("play");
@@ -196,7 +187,7 @@ function Takeover({ course }: { course: CourseMeta }) {
             <p className="ttl seq" style={dl(2060)}>{course.title}</p>
             <div className="meta seq" style={dl(2140)}>
               <span><Icon name="check" /><span className="num">{view.total}/{view.total}</span>&nbsp;lessons</span>
-              <span><Icon name="flag" /><span className="num">{n}</span>&nbsp;milestones reached</span>
+              <span><Icon name="flag" /><span className="num">{n}</span>&nbsp;sections complete</span>
               <span><Icon name="today" /><span>Finished <span className="tnum">{fmtDate(finished)}</span></span></span>
             </div>
           </div>

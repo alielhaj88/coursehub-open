@@ -20,7 +20,7 @@
 
 /* map annotations added by the script (final state = resting values) */
 .mile .cel .map .ripple { fill: none; stroke: var(--course); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.mile .cel .map .old-halo, .mile .cel .map .runner { opacity: 0; }
+.mile .cel .map .runner { opacity: 0; }
 .mile .cel .map .control, .mile .cel .map .dot, .mile .cel .map .tick, .mile .cel .map .halo, .mile .cel .map .here, .mile .cel .map .here-ring, .mile .cel .map .label { transform-box: fill-box; transform-origin: center; }
 
 @keyframes cm-fadeIn { from { opacity: 0; } }
@@ -30,8 +30,6 @@
 @keyframes cm-draw { from { stroke-dashoffset: var(--from, 1); } to { stroke-dashoffset: 0; } }
 @keyframes cm-travel { to { transform: translate(var(--tx), var(--ty)); } }
 @keyframes cm-gone { from { opacity: 1; } to { opacity: 0; } }
-@keyframes cm-tickPop { from { opacity: 0; transform: scale(0.3); } }
-@keyframes cm-tickOn { from { stroke: var(--course-faint); } to { stroke: var(--course); } }
 @keyframes cm-punch {
   0% { transform: scale(1); stroke-width: 2.5; }
   28% { transform: scale(1.26); }
@@ -41,21 +39,21 @@
 }
 @keyframes cm-dotPop { 0% { opacity: 0; transform: scale(0.2); } 45% { opacity: 1; transform: scale(1.4); } 72% { transform: scale(0.9); } 100% { transform: scale(1); } }
 @keyframes cm-ripple { 0% { opacity: 0; transform: scale(1); } 2% { opacity: 0.75; } 100% { opacity: 0; transform: scale(2.9); } }
-@keyframes cm-haloOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
+@keyframes cm-lit { from { stroke: var(--course-faint); stroke-width: 1.5; transform: scale(1); } 30% { transform: scale(1.2); } 60% { transform: scale(0.96); } }
+@keyframes cm-litNum { from { fill: var(--ink-3); } }
 @keyframes cm-arrive { from { opacity: 0; transform: scale(0.55); } }
 
 .mile.play .scrim { animation: cm-fadeIn 320ms var(--ease-out) both; }
 .mile.play .cel { animation: cm-cardIn 440ms var(--ease-out) both; }
-.mile.play .cel .draw { stroke-dasharray: 1; animation: cm-draw 720ms var(--ease-in-out) 460ms both; }
-.mile.play .cel .runner { opacity: 1; animation: cm-travel 720ms var(--ease-in-out) 460ms both, cm-gone 140ms var(--ease-out) 1170ms both; }
-.mile.play .cel .t-reveal { animation: cm-tickPop 260ms var(--ease-spring) 640ms both; }
-.mile.play .cel .t-on { animation: cm-tickOn 160ms linear 840ms both; }
-.mile.play .cel .old-halo { animation: cm-haloOut 420ms var(--ease-out) 1180ms both; }
-.mile.play .cel .punched { animation: cm-punch 620ms var(--ease-out) 1180ms both; }
-.mile.play .cel .punch-dot { animation: cm-dotPop 520ms var(--ease-out) 1230ms both; }
-.mile.play .cel .ripple { animation: cm-ripple 900ms var(--ease-out) 1180ms both; }
-.mile.play .cel .ripple + .ripple { animation-delay: 1330ms; }
-.mile.play .cel .late { animation: cm-arrive 520ms var(--ease-spring) 1720ms both; }
+.mile.play .cel .punched { animation: cm-punch 620ms var(--ease-out) 620ms both; }
+.mile.play .cel .punch-dot { animation: cm-dotPop 520ms var(--ease-out) 670ms both; }
+.mile.play .cel .ripple { animation: cm-ripple 900ms var(--ease-out) 620ms both; }
+.mile.play .cel .ripple + .ripple { animation-delay: 770ms; }
+.mile.play .cel .draw { stroke-dasharray: 1; animation: cm-draw 720ms var(--ease-in-out) 1180ms both; }
+.mile.play .cel .runner { opacity: 1; animation: cm-travel 720ms var(--ease-in-out) 1180ms both, cm-gone 140ms var(--ease-out) 1880ms both; }
+.mile.play .cel .lit { animation: cm-lit 620ms var(--ease-out) 1880ms both; }
+.mile.play .cel .lit-n { animation: cm-litNum 260ms var(--ease-out) 1880ms both; }
+.mile.play .cel .late { animation: cm-arrive 520ms var(--ease-spring) 1900ms both; }
 .mile.play .cel .seq { animation: cm-rise 520ms var(--ease-out) var(--dl) both; }
 
 @media (max-width: 760px) {

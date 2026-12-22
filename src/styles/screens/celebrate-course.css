@@ -43,7 +43,7 @@
 
 .take .hero-map .finish-fill { fill: var(--course-soft); stroke: none; }
 .take .hero-map .ripple { fill: none; stroke: var(--course); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; }
-.take .hero-map .control, .take .hero-map .dot, .take .hero-map .tick, .take .hero-map .start, .take .hero-map .numeral, .take .hero-map .finish-fill, .take .hero-map .ripple { transform-box: fill-box; transform-origin: center; }
+.take .hero-map .control, .take .hero-map .dot, .take .hero-map .tick, .take .hero-map .numeral, .take .hero-map .finish-fill, .take .hero-map .ripple { transform-box: fill-box; transform-origin: center; }
 
 @keyframes cc-fadeIn { from { opacity: 0; } }
 @keyframes cc-rise { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
@@ -66,7 +66,6 @@
 }
 
 .take.play .hero-map .contours { animation: cc-fadeIn 900ms var(--ease-out) both; }
-.take.play .hero-map .start { animation: cc-pop 420ms var(--ease-spring) 40ms both; }
 .take.play .hero-map .draw { stroke-dasharray: 1; animation: cc-draw var(--du) linear var(--dl) both; }
 .take.play .hero-map .tick { animation: cc-pop 240ms var(--ease-spring) var(--dl) both; }
 .take.play .hero-map .control { animation: cc-ctlIn 460ms var(--ease-out) var(--dl) both; }

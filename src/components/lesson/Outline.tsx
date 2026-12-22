@@ -3,6 +3,7 @@ import { Fragment, useState } from "react";
 import Link from "next/link";
 import { Icon, typeIcon, typeLabel } from "@/components/icons";
 import type { CourseView, FlatLesson } from "@/lib/domain/derive";
+import { NextStop } from "@/components/map/NextStop";
 import { LegStrip } from "./LegStrip";
 import { OutlineToggle } from "./OutlineToggle";
 import { TO_COURSE } from "@/components/motion/RouteTransition";
@@ -29,7 +30,6 @@ export function Outline({ view, current, reward, onClose }: { view: CourseView; 
     return nextOpen;
   });
   const left = cur.count - cur.doneCount;
-  const k = cur.index + 1;
   return (
     <aside className="lo" id="lesson-outline" aria-label="Course outline">
       <span className="lo-grab" aria-hidden="true" />
@@ -39,11 +39,11 @@ export function Outline({ view, current, reward, onClose }: { view: CourseView; 
         <OutlineToggle className="ol-hide" />
         <button className="btn btn-ghost btn-icon lo-close" onClick={onClose} aria-label="Close outline"><Icon name="x" /></button>
       </div>
-      <div className="strip"><LegStrip sec={cur} here={current.inSection} /></div>
+      <div className="strip"><LegStrip sec={cur} here={current.inSection} last={cur.index === view.sections.length - 1} /></div>
       <p className="strip-cap">
         {left === 0
-          ? <span>Ready to reach milestone <span className="num">{k}</span></span>
-          : <span><span className="num">{left}</span> {left === 1 ? "lesson" : "lessons"} to reach milestone <span className="num">{k}</span></span>}
+          ? <span>Section <span className="num">{cur.index + 1}</span> complete</span>
+          : <span><span className="num">{left}</span> {left === 1 ? "lesson" : "lessons"} to reach <NextStop view={view} index={cur.index} /></span>}
       </p>
       <nav className="lo-list" aria-label="Sections">
         {view.sections.map(s => {
