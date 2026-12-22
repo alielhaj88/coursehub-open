@@ -218,8 +218,8 @@ dl.facts dd { color: var(--ink); text-align: right; }
 .collapse > .collapse-in { min-height: 0; overflow: hidden; }
 
 /* ---------- course and lesson: stepping in and out (RouteTransition.tsx) ----------
-   The lesson is a sheet to the right of the panel: it slides in over the course page and slides away again. The panel
-   stays put and its new contents fade up. Browsers without view transitions switch at once. */
+   A lesson lies over the course page like two doors: its outline slides in from the left while the lesson slides in from
+   the right, and they part again on the way out. Browsers without view transitions switch at once. */
 ::view-transition { pointer-events: none; }
 /* every other navigation switches at once, as it would without view transitions */
 :root:not(:active-view-transition-type(to-lesson, to-course)) {
@@ -228,29 +228,30 @@ dl.facts dd { color: var(--ink); text-align: right; }
 }
 /* these float above both screens and stay put while they change */
 :root:active-view-transition-type(to-lesson, to-course) {
-  & .pip { view-transition-name: pip; }
+  & .pip-host { view-transition-name: pip; }
   & .toasts { view-transition-name: toasts; }
 }
 /* --vt-l is where the lesson starts: the panel's edge, or the screen's on phones and with the panel hidden */
 :root { --vt-l: 0px; }
 @media (min-width: 761px) {
   :root:not([data-outline="hidden"]) { --vt-l: var(--panel-w); }
-  :root:not([data-outline="hidden"]):active-view-transition-type(to-lesson, to-course) :is(.nav, .lo) { view-transition-name: side-panel; }
+  :root:not([data-outline="hidden"]):active-view-transition-type(to-lesson, to-course) .lo { view-transition-name: lesson-outline; }
 }
-/* opaque while it moves, so the course page never shows through; clipped so it never covers the panel */
-:root:active-view-transition-type(to-lesson, to-course) .lx { background: var(--bg); }
+/* opaque while it moves, so the course page never shows through; clipped so the lesson never covers the outline's side */
+:root:active-view-transition-type(to-lesson, to-course) :is(.lx, .lo) { background: var(--bg); }
 ::view-transition-group(.vt-lesson) { z-index: 1; }
 ::view-transition-old(.vt-lesson), ::view-transition-new(.vt-lesson) { clip-path: inset(0 0 0 var(--vt-l)); }
-::view-transition-new(.vt-lesson) { animation: vt-slide var(--d-slide) var(--ease-out) both; }
-::view-transition-old(.vt-lesson) { animation: vt-slide var(--d-slide) cubic-bezier(0.4, 0, 0.2, 1) reverse both; }
+::view-transition-new(.vt-lesson) { animation: vt-slide var(--d-slide) var(--ease-slide) both; }
+::view-transition-old(.vt-lesson) { animation: vt-slide-out var(--d-slide) var(--ease-slide) both; }
+::view-transition-group(lesson-outline) { z-index: 2; }
+::view-transition-new(lesson-outline) { animation: vt-outline var(--d-slide) var(--ease-slide) both; }
+::view-transition-old(lesson-outline) { animation: vt-outline-out var(--d-slide) var(--ease-slide) both; }
 ::view-transition-old(.vt-course), ::view-transition-new(.vt-course) { animation: vt-still var(--d-slide) both; }
 @keyframes vt-slide { from { transform: translateX(calc(100% - var(--vt-l))); } }
+@keyframes vt-slide-out { to { transform: translateX(calc(100% - var(--vt-l))); } }
+@keyframes vt-outline { from { transform: translateX(-100%); } }
+@keyframes vt-outline-out { to { transform: translateX(-100%); } }
 @keyframes vt-still { from { opacity: 1; } to { opacity: 1; } }
-/* the old contents go at once, so two texts never overlap; the edge line is the group's own and doesn't fade */
-::view-transition-group(side-panel) { z-index: 2; border-right: 1px solid var(--line); }
-::view-transition-old(side-panel) { display: none; }
-::view-transition-new(side-panel) { animation: vt-panel var(--d-slide) ease-out both; }
-@keyframes vt-panel { from { opacity: 0.15; } }
 ::view-transition-group(pip), ::view-transition-group(toasts) { z-index: 3; }
 
 /* ---------- reduced motion ---------- */

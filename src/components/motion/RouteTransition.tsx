@@ -3,10 +3,10 @@ import Link from "next/link";
 import { useEffect, useState, ViewTransition, type ComponentProps, type ReactNode } from "react";
 
 /*
- * The move between a course's page and its lessons: the left panel stays put and swaps its contents, and the lesson
- * slides in over the course page from the right, then slides away again on the way out.
+ * The move between a course's page and its lessons: the lesson slides in over the course page from the right while its
+ * outline slides in from the left, and both slide away again on the way out.
  * It plays only for links that carry one of these types. The animations are in styles/app.css, "course and lesson",
- * and so is the panel's name: Next keeps recent screens mounted but hidden, and React's own pairing
+ * and so is the outline's name: Next keeps recent screens mounted but hidden, and React's own naming
  * (<ViewTransition name>) can pick a hidden one, while CSS only ever sees what is on screen.
  */
 export const TO_LESSON = ["to-lesson"], TO_COURSE = ["to-course"];

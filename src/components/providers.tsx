@@ -51,7 +51,7 @@ export function Providers({ courses, children }: { courses: CourseMeta[]; childr
       <CelebrationHost />
       <SmoothDetails />
       <SplashHandoff />
-      <Pip />
+      <div className="pip-host"><Pip /></div>
       <JobHost />
     </CoursesContext>
   );

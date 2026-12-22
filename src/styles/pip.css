@@ -2,8 +2,10 @@
    shadow, and it sits under the milestone and course-complete takeovers (z 15+) and over the iPhone tab bar (z 10).
    SVG parts are posed in the character's own 120 by 128 grid (transform-box: view-box). */
 
+/* Always there, even with no Pip in it: a named part that leaves the page mid-move would cut the move short (app.css, "course and lesson"). */
+.pip-host { position: fixed; z-index: 14; right: 0; bottom: 0; width: 0; height: 0; }
 .pip {
-  position: fixed; z-index: 14; right: 16px; bottom: 14px;
+  position: fixed; right: 16px; bottom: 14px;
   display: flex; align-items: flex-end; gap: 0;
   max-width: calc(100vw - 32px);
   pointer-events: none;
