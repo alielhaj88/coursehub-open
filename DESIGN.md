@@ -298,6 +298,9 @@ A 20-week by 7-day SVG grid of 10px cells (3px gap, 2px radius) with 10px month 
 ### Toasts
 Centred under the content column (clear of sidebar and rail), 24px from the bottom, at most three stacked. 46px tall, 10px radius on surface-3 with the pop shadow: an ink check disc, 500-weight message, ink-2 sub-text, a hairline separator, then a small action button with its key hint (`⌘Z` for undo). They auto-dismiss after five seconds, pause on hover or focus, enter by rising 8px (200ms expo-out) and leave by sinking 4px (120ms). On iPhone they stretch full width above the tab bar and wrap.
 
+### The Selection Toolbar and Tutor Quotes
+Selecting text in a lesson shows a small surface-3 toolbar (10px radius, pop shadow, 30px ink buttons, no indigo) 8px above the selection, or below it when the top bar is in the way: Explain, Quiz me, Ask tutor. It fades in over 120ms and hides while the mouse is still choosing text. On iPhone it sits at the bottom beside the tutor button, clear of the system's copy menu. The selected text appears in the tutor as a quote: ink-2 13px text with a 2px `line-3` rule, above the question box until sent, then inside the question.
+
 ### The Command Palette
 A 640px popover (surface-3, 14px radius, pop shadow) at 12vh over a blurred scrim. A 56px head with a 16px input whose caret is a custom 2px indigo bar that blinks; grouped 40px options with ink-3 icons, matched characters bolded in ink, and the selected row tinted 7% ink with its keys replaced by an `↵` hint; a 42px foot of key hints. On iPhone it becomes a full-screen sheet with a sticky blurred search field and 60px rows with inset dividers.
 

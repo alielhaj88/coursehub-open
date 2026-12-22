@@ -247,6 +247,8 @@ Needs `supabase/migrations/0008_course_sharing.sql`. `supabase/tests/run.sh` che
 
 Every lesson has an "Ask about this lesson" chat. It is off until you add a key, and the keys only ever live on the server (never `NEXT_PUBLIC_`, never in the repo).
 
+Select text in a lesson to have the tutor explain it, quiz you on it, or answer a question about it.
+
 | Variable | Who it answers |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Signed-in people on `TUTOR_ALLOWED_EMAILS` (everyone signed in, if that list is unset), with Claude |

@@ -2,15 +2,18 @@
 import { localPayload } from "@/lib/private/device";
 import { STATUS_MARK } from "@/lib/tutor/course";
 import { turnsToSend } from "@/lib/tutor/prompt";
+import { QUOTE_ASKS, questionRoom, splitQuote, withQuote, type QuoteAction } from "@/lib/tutor/quote";
 import "@/styles/screens/tutor.css";
-import { useEffect, useMemo, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type RefObject, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type RefObject, type FormEvent, type KeyboardEvent, type Ref } from "react";
 import { Icon } from "@/components/icons";
+import { MathText } from "@/components/MathText";
 import { supabase } from "@/lib/sync/supabase";
 import { useSyncStatus } from "@/lib/sync/engine";
 import Link from "next/link";
 import { useCourses } from "@/components/providers";
 import { courseConcepts } from "@/lib/practice/items";
-import { courseStore, useApp } from "@/lib/store/hooks";
+import { courseStore, useApp, useHydrated } from "@/lib/store/hooks";
+import { AskSelection } from "./AskSelection";
 
 /*
  * The lesson tutor: a round button at the bottom right that opens a chat about the current lesson.
@@ -18,6 +21,8 @@ import { courseStore, useApp } from "@/lib/store/hooks";
  * the free guest tutor (Gemini, with daily limits). The browser sends the question and, if there is one,
  * the person's session; /api/tutor holds the API keys, loads the lesson text and streams the answer back
  * as plain text.
+ *
+ * Text selected in the lesson can be taken here too (AskSelection): it goes above the question as a quote.
  */
 
 type Tier = "premium" | "guest";
@@ -122,6 +127,16 @@ function Reply({ text, md }: { text: string; md: Render | null }) {
   return node ? <div className="tutor-md">{node}</div> : <div className="tutor-md tutor-plain">{text}</div>;
 }
 
+/** A question as asked, with the lesson text it is about above it. */
+function Question({ text }: { text: string }) {
+  const { quote, question } = useMemo(() => splitQuote(text), [text]);
+  return (
+    <div className="tutor-msg user">
+      <div className="tutor-q">{quote && <blockquote className="tutor-quote"><MathText text={quote} /></blockquote>}<p>{question}</p></div>
+    </div>
+  );
+}
+
 /** Keeps the sheet above the iPhone keyboard: the visual viewport's height and the keyboard's. */
 function useKeyboardInset(on: boolean) {
   const [inset, setInset] = useState<{ h: number; kb: number } | null>(null);
@@ -150,11 +165,17 @@ function startingChat(courseId: string, lessonId: string, want?: string): { key?
   return hit ? { key: hit[0], messages: hit[1].messages } : { messages: [] };
 }
 
+/** Lets the selection toolbar hand its text to the chat. */
+type ChatHandle = { take: (quote: string, action: QuoteAction) => void };
+
 /** The round button, and the chat it opens. Each lesson keeps its chats; the newest one opens again next time. */
 export function Tutor(props: Props) {
   const tier = useAvailable();
+  // the remembered answer lives on this device, so the first render has to match the server's: no tutor yet
+  const hydrated = useHydrated();
   const fab = useRef<HTMLButtonElement>(null);
-  if (!tier) return null;
+  const chat = useRef<ChatHandle>(null);
+  if (!tier || !hydrated) return null;
   const { open, onOpen, onClose } = props;
   return (
     <>
@@ -162,18 +183,21 @@ export function Tutor(props: Props) {
         aria-label={open ? "Close the lesson tutor" : "Ask about this lesson"} title={open ? "Close" : "Ask about this lesson"}>
         <Icon name={open ? "x" : "bot"} />
       </button>
-      <Chat key={`${props.lessonId}:${props.chatKey ?? ""}`} {...props} fab={fab} tier={tier} />
+      <Chat key={`${props.lessonId}:${props.chatKey ?? ""}`} {...props} fab={fab} tier={tier} ref={chat} />
+      <AskSelection onPick={(quote, action) => { onOpen(); chat.current?.take(quote, action); }} />
     </>
   );
 }
 
-function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatKey }: Props & { fab: RefObject<HTMLButtonElement | null>; tier: Tier }) {
+function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatKey, ref }: Props & { fab: RefObject<HTMLButtonElement | null>; tier: Tier; ref: Ref<ChatHandle> }) {
   const [start] = useState(() => startingChat(courseId, lessonId, chatKey));
   const [msgs, setMsgs] = useState<Msg[]>(start.messages);
   const saveChat = useApp(s => s.saveChat);
   /** this chat's saved key (none until its first answer), and what was saved last, so nothing is written twice */
   const saved = useRef({ key: start.key, json: JSON.stringify(start.messages) });
   const [input, setInput] = useState("");
+  /** lesson text the next question is about */
+  const [quote, setQuote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   /** What the tutor is reading from elsewhere in the course, while it reads. */
   const [reading, setReading] = useState<string | null>(null);
@@ -297,14 +321,29 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
     }
   }
 
-  const submit = (e?: FormEvent) => { e?.preventDefault(); void ask(msgs, input); };
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault();
+    if (busy || !input.trim()) return;
+    void ask(msgs, withQuote(quote, input));
+    setQuote(null);
+  };
+  useImperativeHandle(ref, () => ({
+    take(text, action) {
+      // one click asks at once; while an answer is still coming in, the question waits in the box instead
+      if (action !== "ask" && !busy) { void ask(msgs, withQuote(text, QUOTE_ASKS[action])); return; }
+      setQuote(text);
+      const room = questionRoom(text);
+      setInput(v => (action === "ask" ? v.slice(0, room) : QUOTE_ASKS[action]));
+      if (open) field.current?.focus({ preventScroll: true });
+    },
+  }));
   const stop = () => abort.current?.abort();
   const retry = () => {
     const i = msgs.findLastIndex(m => m.role === "user");
     if (i >= 0) void ask(msgs.slice(0, i), msgs[i].content);
   };
   // a new chat; the old one stays saved
-  const restart = () => { stop(); saved.current = { key: undefined, json: "[]" }; setMsgs([]); setError(null); field.current?.focus({ preventScroll: true }); };
+  const restart = () => { stop(); saved.current = { key: undefined, json: "[]" }; setMsgs([]); setError(null); setQuote(null); field.current?.focus({ preventScroll: true }); };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
   };
@@ -340,7 +379,7 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
               </div>
             </div>
           ) : msgs.map((m, i) => m.role === "user"
-            ? <div key={i} className="tutor-msg user"><p>{m.content}</p></div>
+            ? <Question key={i} text={m.content} />
             : m.content ? <div key={i} className="tutor-msg bot"><Reply text={m.content} md={md} /></div> : null)}
           {busy && (waiting || reading) && (
             <div className="tutor-wait" role="status" aria-label={reading ? undefined : "Thinking"}>
@@ -354,8 +393,14 @@ function Chat({ courseId, lessonId, lessonTitle, open, onClose, fab, tier, chatK
             </div>
           )}
         </div>
+        {quote && (
+          <div className="tutor-quoting">
+            <blockquote className="tutor-quote" aria-label="Selected lesson text"><MathText text={quote} /></blockquote>
+            <button type="button" className="btn btn-ghost btn-icon" onClick={() => { setQuote(null); field.current?.focus({ preventScroll: true }); }} aria-label="Remove the selected text" title="Remove"><Icon name="x" /></button>
+          </div>
+        )}
         <form className="tutor-compose" onSubmit={submit}>
-          <textarea ref={field} className="textarea" rows={1} value={input} maxLength={4000} placeholder="Ask a question…"
+          <textarea ref={field} className="textarea" rows={1} value={input} maxLength={questionRoom(quote)} placeholder={quote ? "Ask about this text…" : "Ask a question…"}
             onChange={e => setInput(e.target.value)} onKeyDown={onKey} aria-label="Your question" enterKeyHint="send" />
           {busy
             ? <button type="button" className="btn btn-icon tutor-send" onClick={stop} aria-label="Stop the answer" title="Stop"><Icon name="stop" /></button>

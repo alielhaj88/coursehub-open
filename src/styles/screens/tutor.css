@@ -69,11 +69,19 @@
 
 .tutor-msg + .tutor-msg, .tutor-msg + .tutor-wait, .tutor-msg + .tutor-err { margin-top: 16px; }
 .tutor-msg.user { display: flex; justify-content: flex-end; }
-.tutor-msg.user p {
+.tutor-q {
   max-width: 86%; padding: 8px 12px; border-radius: var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg);
   background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--ink); font-size: var(--t-14); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+  color: var(--ink); font-size: var(--t-14); line-height: 1.5; overflow-wrap: anywhere;
 }
+.tutor-q p { white-space: pre-wrap; }
+/* lesson text a question is about: in the message, and above the question box before it is sent */
+.tutor-quote {
+  min-width: 0; margin: 0; padding-left: 10px; border-left: 2px solid var(--line-3); color: var(--ink-2); font-size: var(--t-13); line-height: 1.5;
+  max-height: 6em; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+}
+.tutor-quote .katex-display { margin: 4px 0; }
+.tutor-q .tutor-quote { margin: 2px 0 8px; }
 
 .tutor-md { color: var(--ink); font-size: var(--t-14); line-height: 1.6; overflow-wrap: break-word; }
 .tutor-plain { white-space: pre-wrap; }
@@ -114,9 +122,30 @@
   flex: 1; min-width: 0; min-height: 40px; height: 40px; max-height: 132px; padding: 9px 12px; resize: none;
   font-size: var(--t-14); line-height: 1.5; background: var(--bg);
 }
+.tutor-quoting { flex: none; display: flex; align-items: flex-start; gap: 4px; padding: 12px 12px 0; border-top: 1px solid var(--line); animation: tutor-fade var(--d-base) var(--ease-out) both; }
+.tutor-quoting .tutor-quote { flex: 1; max-height: 4.5em; }
+.tutor-quoting .btn-icon { flex: none; width: 28px; height: 28px; margin: -4px 0; }
+.tutor-quoting .btn-icon .ic { color: var(--ink-3); }
+.tutor-quoting + .tutor-compose { border-top: 0; }
 .tutor-send { flex: none; width: 40px; height: 40px; }
 .tutor-send .ic { width: 18px; height: 18px; }
 .tutor-foot { flex: none; padding: 8px 16px 12px; color: var(--ink-3); font-size: var(--t-11); text-align: center; }
+
+/* ---------- the toolbar over text selected in a lesson (AskSelection.tsx) ---------- */
+.ask-sel {
+  position: fixed; z-index: 18; display: flex; gap: 2px; padding: 4px; border-radius: var(--r-lg); white-space: nowrap;
+  transform: translate(-50%, -100%); animation: ask-sel-in var(--d-fast) var(--ease-out) both;
+}
+.ask-sel[data-below] { transform: translateX(-50%); }
+.ask-sel[data-off] { visibility: hidden; }
+@keyframes ask-sel-in { from { opacity: 0; } }
+.ask-sel button {
+  display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: var(--r-sm);
+  color: var(--ink); font-size: var(--t-13); font-weight: 500; transition: background var(--d-fast) var(--ease-out);
+}
+.ask-sel button:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.ask-sel button:active { background: color-mix(in oklab, var(--ink) 13%, transparent); }
+.ask-sel .ic { width: 16px; height: 16px; color: var(--ink-3); }
 
 /* ---------- iPhone: a bottom sheet, like outline and notes ---------- */
 @media (max-width: 760px) {
@@ -141,6 +170,11 @@
   .tutor-compose { padding: 10px 12px 0; }
   .tutor-compose .textarea { font-size: 16px; min-height: 44px; height: 44px; padding: 10px 12px; }
   .tutor-send { width: 44px; height: 44px; }
+  .tutor-quoting .btn-icon { width: 40px; height: 40px; margin: -10px -4px -10px 0; }
+  /* at the bottom, beside the tutor button: the system's copy menu sits next to the text itself */
+  .ask-sel, .ask-sel[data-below] { left: 16px !important; top: auto !important; right: 76px; bottom: 96px; transform: none; height: 48px; }
+  .ask-sel button { flex: 1 1 auto; justify-content: center; height: 40px; padding: 0 6px; font-size: var(--t-14); }
+  .ask-sel[data-off] { visibility: visible; }
   .tutor-foot { padding: 8px 16px max(12px, calc(30px - var(--tutor-kb, 0px))); }
 }
 
@@ -149,7 +183,7 @@
   .tutor-fab, .tutor-fab::after { animation: none; }
   .tutor-fab:hover { transform: translateZ(0); }
   .tutor-wait i { animation: none; opacity: 0.6; }
-  .tutor-wait span { animation: none; }
+  .tutor-wait span, .tutor-quoting, .ask-sel { animation: none; }
 }
 .tutor-teach { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
 .tutor-teach svg { width: 16px; height: 16px; color: var(--ink-3); flex: none; }

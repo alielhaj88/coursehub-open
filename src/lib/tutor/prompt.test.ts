@@ -68,6 +68,7 @@ describe("systemPrompt", () => {
     expect(p).toContain("<lesson>");
     expect(p).toContain(`Lesson: 1.1 ${lesson.title}`);
     expect(p).toContain(`Course: ${meta.title}`);
+    expect(p).toContain("Markdown quote");
   });
 
   it("is null for a lesson not in the course", () => {
