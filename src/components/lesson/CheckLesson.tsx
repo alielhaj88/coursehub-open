@@ -3,7 +3,7 @@ import "@/styles/screens/lesson-practice.css";
 import { useEffect, useRef, useState } from "react";
 import { Icon, typeIcon, typeLabel } from "@/components/icons";
 import type { LessonMeta } from "@/lib/content/schema";
-import { isAnswered, nextOpen, readRun, runScore, RUN_PART, type AnswerState } from "@/lib/quiz";
+import { isAnswered, nextOpen, readRun, rightOnSecond, runScore, RUN_PART, type AnswerState } from "@/lib/quiz";
 import { useCourse } from "@/components/providers";
 import { toast } from "@/components/shell/Toasts";
 import { courseStore, useApp, useHydrated } from "@/lib/store/hooks";
@@ -110,6 +110,7 @@ export function CheckLesson({ lesson }: { lesson: Check }) {
   };
 
   const total = runScore(states);
+  const seconds = states.filter(rightOnSecond).length;
   const mark = course?.passPercent;
   useEffect(() => {
     if (finished && mark && !wasPassed && passed(total, n, mark)) saveWork(courseId, lessonId, { passed: true });
@@ -144,8 +145,8 @@ export function CheckLesson({ lesson }: { lesson: Check }) {
 
         {!cur ? (
           <section className="q-sum" aria-label="Score" role="status">
-            <p className="big"><span className="num">{total}</span> of <span className="num">{n}</span> on the first try</p>
-            <p>{total === n ? "Every answer landed first time." : "Missed questions come back in your review on the Practice page, so the ideas stick."} Your answers are saved until you try the check again.</p>
+            <p className="big"><span className="num">{total}</span> of <span className="num">{n}</span> {n === 1 ? "point" : "points"}</p>
+            <p>{seconds > 0 && <><span className="num">{seconds}</span> came right on the second try, for half a point{seconds > 1 ? " each" : ""}. </>}{total === n ? "Every answer landed first time." : "Missed questions come back in your review on the Practice page, so the ideas stick."} Your answers are saved until you try the check again.</p>
             <div className="q-foot">
               <button className="btn btn-ghost" onClick={restart}><Icon name="refresh" />Try again</button>
               <span className="acts">
@@ -157,7 +158,7 @@ export function CheckLesson({ lesson }: { lesson: Check }) {
         ) : (
           <div className="q-wrap" key={`${run.id}-${ids[at]}`}>
             <QuestionItem question={cur} itemId={ids[at]} courseId={courseId} lessonId={lessonId} state={states[at]} onState={onState} onAnswer={onAnswer} onNext={onward}
-              nextLabel={upNext === null ? "See your score" : upNext < at ? `Go to question ${upNext + 1}` : "Continue"} keys focusField={moved ? moved.focus : true} />
+              nextLabel={upNext === null ? "See your score" : upNext < at ? `Go to question ${upNext + 1}` : "Continue"} keys halfPoint focusField={moved ? moved.focus : true} />
           </div>
         )}
       </div>

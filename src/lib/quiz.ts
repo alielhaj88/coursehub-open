@@ -7,9 +7,11 @@ export type Graded = GradeResult & { self?: boolean };
 export type AnswerState = {
   /** the first try's score, 0 to 1; missing until the question counts as answered */
   first?: number;
+  /** the second try's score, 0 or 1; written answers have none */
+  second?: number;
   /** the option picked, the number typed or the text written; null after Try again */
   answer?: string | null;
-  /** a numeric question whose answer was shown */
+  /** the answer was shown, which ends the tries */
   shown?: boolean;
   /** a written answer's grade, final once `first` is set */
   grade?: Graded;
@@ -41,9 +43,20 @@ export function nextOpen(answered: boolean[], q: number): number | null {
   return null;
 }
 
-/** First-try score, to one decimal: written answers can earn part of a point. */
+/** What a right second try earns. */
+export const SECOND_TRY = 0.5;
+
+/** Where a try's score is kept: the first, then the second. Later tries don't count. */
+export const tryPatch = (s: AnswerState, score: number): AnswerState =>
+  s.first === undefined ? { first: score } : s.second === undefined ? { second: score } : {};
+
+/** Missed once, with the half point still to win. */
+export const secondTryOpen = (s: AnswerState) => s.first === 0 && s.second === undefined && !s.shown;
+export const rightOnSecond = (s: AnswerState | undefined) => s?.first === 0 && s.second === 1;
+
+/** Points for a run, to one decimal: a first try's full score, half a point for a right second try, part marks for written answers. */
 export const runScore = (states: (AnswerState | undefined)[]) =>
-  Math.round(states.reduce((n, s) => n + (s?.first ?? 0), 0) * 10) / 10;
+  Math.round(states.reduce((n, s) => n + (rightOnSecond(s) ? SECOND_TRY : s?.first ?? 0), 0) * 10) / 10;
 
 /** Maps a key press to an option index: 1-9 or a-i. Null when the key is not an answer for n options. */
 export function optionForKey(key: string, n: number): number | null {

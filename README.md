@@ -72,7 +72,7 @@ The schemas live in `src/lib/content/schema.ts`. The loader is `src/lib/content/
 
 - `code` is exactly two capital letters. It is used in credential ids.
 - `reward.why` is optional.
-- `passPercent` is optional. With it, a check counts only when that share is right on the first try, and an exercise only when every step is ticked.
+- `passPercent` is optional. With it, a check counts only when the learner scores that share of its points (one for a right first try, half for a right second try), and an exercise only when every step is ticked.
 - Each section needs at least one lesson.
 - Unknown keys are rejected.
 

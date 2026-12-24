@@ -1,10 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { isAnswered, nextOpen, optionForKey, optionLetter, readRun, runScore } from "./quiz";
+import { isAnswered, nextOpen, optionForKey, optionLetter, readRun, rightOnSecond, runScore, secondTryOpen, tryPatch, type AnswerState } from "./quiz";
 
 describe("check runs", () => {
   it("scores first tries, with part marks and open questions", () => {
     expect(runScore([{ first: 1 }, { first: 0, answer: "right on the retry" }, { first: 0.67 }, undefined])).toBe(1.7);
     expect(runScore([])).toBe(0);
+  });
+  it("gives half a point for a right second try, and nothing after that", () => {
+    const tries = (...scores: number[]) => scores.reduce<AnswerState>((s, x) => ({ ...s, ...tryPatch(s, x) }), {});
+    expect(runScore([tries(1)])).toBe(1);
+    expect(runScore([tries(0, 1)])).toBe(0.5);
+    expect(runScore([tries(0, 0, 1)])).toBe(0);
+    expect(runScore([tries(1), tries(0, 1), tries(0)])).toBe(1.5);
+    expect(rightOnSecond(tries(0, 0, 1))).toBe(false);
+  });
+  it("offers the half point only after one miss, and not once the answer is shown", () => {
+    expect(secondTryOpen({ first: 0 })).toBe(true);
+    expect(secondTryOpen({ first: 0, shown: true })).toBe(false);
+    expect(secondTryOpen({ first: 0, second: 0 })).toBe(false);
+    expect(secondTryOpen({ first: 1 })).toBe(false);
+    expect(secondTryOpen({})).toBe(false);
   });
   it("counts a question as answered from its first try, even a wrong one", () => {
     expect(isAnswered({ first: 0, answer: null })).toBe(true);

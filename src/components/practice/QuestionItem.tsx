@@ -6,7 +6,7 @@ import "@/styles/screens/practice.css";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import type { ChoiceQ, NumericQ, Question, WrittenQ } from "@/lib/content/schema";
-import { optionForKey, optionLetter, type AnswerState } from "@/lib/quiz";
+import { optionForKey, optionLetter, rightOnSecond, secondTryOpen, tryPatch, type AnswerState } from "@/lib/quiz";
 import { numericRight, parseNumber } from "@/lib/practice/attempts";
 import { aiErrorText, postAi } from "@/lib/ai/client";
 import type { GradeResult } from "@/lib/practice/grade";
@@ -25,6 +25,8 @@ type Common = {
   /** where the question stands, when the caller keeps it (checks save it). Without `onState` the question keeps its own. */
   state?: AnswerState;
   onState?: (patch: AnswerState) => void;
+  /** a right second try earns half a point (checks), so the answer stays hidden until that try is used */
+  halfPoint?: boolean;
   /** a question made by the tutor: the grader gets the rubric with the answer */
   inline?: boolean;
   extra?: ReactNode;
@@ -72,18 +74,19 @@ function useHint(hint: string | undefined, open: boolean, s: AnswerState, patch:
 }
 
 function Choice(props: Common & { q: ChoiceQ }) {
-  const { q, onAnswer, onNext, nextLabel, keys, extra } = props;
+  const { q, onAnswer, onNext, nextLabel, keys, halfPoint, extra } = props;
   const { s, patch, touched } = useAnswerState(props);
   // kept by text, so an answer survives its options being reordered
   const at = typeof s.answer === "string" ? q.options.indexOf(s.answer) : -1;
   const picked = at < 0 ? null : at, first = s.first;
   const answered = picked !== null, right = answered && picked === q.answer;
+  const shown = answered && !right && !!s.shown, over = right || shown, again = !!halfPoint && answered && secondTryOpen(s);
   const pick = useCallback((i: number) => {
     if (picked !== null) return;
     const score = i === q.answer ? 1 : 0;
-    patch({ first: first ?? score, answer: q.options[i] });
+    patch({ ...tryPatch(s, score), answer: q.options[i] });
     onAnswer({ score, first: first === undefined, answer: q.options[i] });
-  }, [picked, first, q, onAnswer, patch]);
+  }, [picked, first, s, q, onAnswer, patch]);
   const retry = useCallback(() => patch({ answer: null }), [patch]);
   const { canHint, button, panel } = useHint(q.hint, !answered, s, patch, keys);
   useEffect(() => {
@@ -92,7 +95,7 @@ function Choice(props: Common & { q: ChoiceQ }) {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
       if (e.key === "Enter") {
         if (!answered || (e.target as HTMLElement | null)?.closest(".q-foot .btn, .qprog, a")) return;
-        e.preventDefault(); if (right) onNext(); else retry(); return;
+        e.preventDefault(); if (over) onNext(); else retry(); return;
       }
       const i = optionForKey(e.key, q.options.length);
       if (i !== null) { e.preventDefault(); pick(i); }
@@ -100,31 +103,34 @@ function Choice(props: Common & { q: ChoiceQ }) {
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [keys, answered, right, onNext, retry, pick, patch, canHint, q.options.length]);
+  }, [keys, answered, over, onNext, retry, pick, patch, canHint, q.options.length]);
   return (
     <>
       <div className="opts" role="radiogroup" aria-label="Answers">
         {q.options.map((o, i) => {
-          const state = !answered ? "" : i === picked ? (right ? "right" : "wrong") : right ? "dim" : "";
+          const state = !answered ? "" : i === picked ? (right ? "right" : "wrong") : shown && i === q.answer ? "right" : over ? "dim" : "";
           return (
-            <button key={i} className={`opt ${state ? `is-${state}` : ""}`} role="radio" aria-checked={state === "right" || state === "wrong"} aria-disabled={answered || undefined} onClick={() => pick(i)}>
+            <button key={i} className={`opt ${state ? `is-${state}` : ""}`} role="radio" aria-checked={i === picked} aria-disabled={answered || undefined} onClick={() => pick(i)}>
               <kbd>{optionLetter(i)}</kbd><span><MathText text={o} /></span>
               <span className="mark">{state === "right" ? <Icon name="check" /> : state === "wrong" ? <Icon name="x" /> : null}</span>
             </button>
           );
         })}
       </div>
-      {answered && <Feedback ok={right} title={right ? "Correct" : "Not quite"}>{q.explanation ? <MathText text={q.explanation} /> : null}</Feedback>}
+      {again ? <Feedback ok={false} title="Not quite">Try once more. A right second try earns half a point.</Feedback>
+        : answered && <Feedback ok={right} title={right ? correct(s, halfPoint) : shown ? `The answer is ${optionLetter(q.answer)}` : "Not quite"}>{q.explanation ? <MathText text={q.explanation} /> : null}</Feedback>}
       {panel}
       {extra}
-      <Foot lead={button} hint={!answered ? (keys ? <><kbd>A</kbd>–<kbd>{optionLetter(q.options.length - 1)}</kbd> to answer</> : undefined) : right ? (keys ? <><kbd>↵</kbd> to continue</> : undefined) : "Retries are free. Only the idea counts."}>
-        {answered && (right
+      <Foot lead={button} hint={!answered ? (keys ? <><kbd>A</kbd>–<kbd>{optionLetter(q.options.length - 1)}</kbd> to answer</> : undefined) : over ? (keys ? <><kbd>↵</kbd> to continue</> : undefined) : again ? undefined : halfPoint ? "More tries don't change your score." : "Retries are free. Only the idea counts."}>
+        {answered && (over
           ? <button className="btn btn-primary btn-lg" onClick={onNext} autoFocus={touched}>{nextLabel}{keys && <kbd>↵</kbd>}</button>
-          : <button className="btn btn-lg" onClick={retry} autoFocus={touched}><Icon name="refresh" />Try again</button>)}
+          : <span className="acts">{halfPoint && <button className="btn btn-ghost btn-lg" onClick={() => patch({ shown: true })}>Show answer</button>}<button className="btn btn-lg" onClick={retry} autoFocus={touched}><Icon name="refresh" />Try again</button></span>)}
       </Foot>
     </>
   );
 }
+
+const correct = (s: AnswerState, halfPoint?: boolean) => (halfPoint && rightOnSecond(s) ? "Correct, for half a point" : "Correct");
 
 function Feedback({ ok, half, title, children }: { ok: boolean; half?: boolean; title: string; children?: ReactNode }) {
   return (
@@ -139,7 +145,7 @@ function Feedback({ ok, half, title, children }: { ok: boolean; half?: boolean; 
 const HalfMark = () => <svg className="ic half-mark" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" className="hm-fill" /></svg>;
 
 function Numeric(props: Common & { q: NumericQ }) {
-  const { q, onAnswer, onNext, nextLabel, keys, focusField = keys, extra } = props;
+  const { q, onAnswer, onNext, nextLabel, keys, focusField = keys, halfPoint, extra } = props;
   const { s, patch, touched } = useAnswerState(props);
   const [draft, setText] = useState("");
   const text = s.answer ?? draft;
@@ -150,7 +156,7 @@ function Numeric(props: Common & { q: NumericQ }) {
   const check = () => {
     if (state !== "open" || !Number.isFinite(value)) return;
     const ok = numericRight(value, q);
-    patch({ first: s.first ?? (ok ? 1 : 0), answer: text });
+    patch({ ...tryPatch(s, ok ? 1 : 0), answer: text });
     onAnswer({ score: ok ? 1 : 0, first: s.first === undefined, answer: `${text}${q.unit ? ` ${q.unit}` : ""}` });
   };
   const retry = () => { patch({ answer: null }); setText(""); requestAnimationFrame(() => field.current?.focus()); };
@@ -167,8 +173,8 @@ function Numeric(props: Common & { q: NumericQ }) {
         {state === "open" && <button type="submit" className="btn btn-lg" disabled={!Number.isFinite(value)}>Check{keys && <kbd>↵</kbd>}</button>}
       </form>
       {text.trim() && !Number.isFinite(value) && state === "open" && <p className="num-note">Enter a number, like 23.5 or 1.2e3.</p>}
-      {state === "right" && <Feedback ok title="Correct">{q.explanation ? <MathText text={q.explanation} /> : null}</Feedback>}
-      {state === "wrong" && <Feedback ok={false} title="Not quite">Check the units and the formula, then try again, or show the answer.</Feedback>}
+      {state === "right" && <Feedback ok title={correct(s, halfPoint)}>{q.explanation ? <MathText text={q.explanation} /> : null}</Feedback>}
+      {state === "wrong" && <Feedback ok={false} title="Not quite">{halfPoint && secondTryOpen(s) ? "Check the units and the formula, then try once more. A right second try earns half a point." : "Check the units and the formula, then try again, or show the answer."}</Feedback>}
       {shown && <Feedback ok={false} title={`The answer is ${q.answer}${q.unit ? ` ${q.unit}` : ""}`}>{q.explanation ? <MathText text={q.explanation} /> : null}</Feedback>}
       {panel}
       {extra}
