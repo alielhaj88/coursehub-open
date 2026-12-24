@@ -1,9 +1,7 @@
 "use client";
 import { usePrivate } from "@/lib/private/store";
 import { useSyncStatus, type SyncState } from "./engine";
-
-/** Whether this browser holds a saved Supabase session (its cookie, possibly in numbered parts). */
-export const hasSessionCookie = (cookie: string) => /(?:^|;\s*)sb-[^=;]*-auth-token(?:\.\d+)?=[^;]/.test(cookie);
+import { hasSessionCookie } from "./session-cookie";
 
 /**
  * Whether the person is using the app without an account. The session takes a moment to load, so until it has

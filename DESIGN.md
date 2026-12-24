@@ -286,6 +286,7 @@ Icons are 16px line drawings (1.5 stroke, round caps and joins, 14/20/22px varia
 
 ### Navigation (the shell)
 - **Sidebar:** brand row (indigo logo + "CourseHub" 14/600), search entry with `⌘K`, nav items 32px ink-2 with ink-3 icons; active is surface-2 with an inset `line` ring and ink icon. Course entries show a mono percentage. The account sits under a top hairline.
+- **Hiding the side panels (desktop):** the sidebar and Today's streak panel each close towards their own edge in 360ms, from a 28px ghost button in their top outer corner; the same button then waits in that corner of the page to bring them back. Each choice is kept on the device. The streak panel starts hidden for visitors, so the Create Spotlight leads, and shown with an account. At 1100px and below it sits under the content and has no button.
 - **iPhone:** translucent sticky header plus a four-tab bar; the active tab is ink, others ink-3.
 - **Offline banner** and **paused-database panel** live in the shell; the panel's icon is the only red.
 

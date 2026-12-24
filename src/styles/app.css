@@ -29,7 +29,7 @@ input, textarea { caret-color: var(--course); }
 
 /* ---------- app shell ---------- */
 .app { display: grid; grid-template-columns: var(--panel-w) minmax(0, 1fr); min-height: 100vh; }
-.app.has-rail { grid-template-columns: var(--panel-w) minmax(0, 1fr) 320px; }
+.app.has-rail { grid-template-columns: var(--panel-w) minmax(0, 1fr) var(--rail-w, 320px); }
 .nav {
   position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--line);
   padding: var(--s-4) var(--s-3); display: flex; flex-direction: column; gap: 2px;
@@ -331,7 +331,7 @@ dl.facts dd { color: var(--ink); text-align: right; }
   .nav > * { min-width: calc(var(--panel-w) - 25px); flex-shrink: 0; }
   .nav > .nav-spacer { flex-shrink: 1; }
   :root[data-outline="hidden"] .app { grid-template-columns: 0px minmax(0, 1fr); }
-  :root[data-outline="hidden"] .app.has-rail { grid-template-columns: 0px minmax(0, 1fr) 320px; }
+  :root[data-outline="hidden"] .app.has-rail { grid-template-columns: 0px minmax(0, 1fr) var(--rail-w, 320px); }
   :root[data-outline="hidden"] .app > .nav {
     opacity: 0; visibility: hidden; pointer-events: none; border-right-color: transparent;
     transition: opacity var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), visibility 0s linear var(--d-slow);
@@ -345,6 +345,28 @@ dl.facts dd { color: var(--ink); text-align: right; }
 @media (min-width: 761px) and (max-width: 1100px) {
   :root[data-outline="hidden"] .app.has-rail { grid-template-columns: 0px minmax(0, 1fr); }
 }
+/* ---------- Today's streak panel, hide / show (desktop) ----------
+   The sidebar's behaviour, mirrored (`<html data-streak="hidden">`, see railPref.ts). The panel keeps its width and slides
+   off the right edge. Below 1101px the panel sits under the content, so there is nothing to make room for: no buttons. */
+.rail-show, .rail-hide { display: none; }
+@media (min-width: 1101px) {
+  .rail-folds { overflow-x: clip; }
+  .rail-folds > .main { transition: padding var(--d-slow) var(--ease-out); }
+  .rail-folds > .rail { position: relative; width: 320px; transition: opacity var(--d-base) var(--ease-out), visibility 0s; }
+  .rail-folds .rail-hide { display: inline-flex; position: absolute; z-index: 1; top: 18px; right: 18px; }
+  .rail-show .ic, .rail-hide .ic { transform: scaleX(-1); }
+  :root[data-streak="hidden"] .rail-folds { --rail-w: 0px; }
+  :root[data-streak="hidden"] .rail-folds > .main { padding-right: 72px; }
+  :root[data-streak="hidden"] .rail-folds > .rail {
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity var(--d-base) var(--ease-out), visibility 0s linear var(--d-slow);
+  }
+  :root[data-streak="hidden"] .rail-folds > .rail-show {
+    display: inline-flex; position: fixed; z-index: 6; top: 29px; right: 22px;
+    animation: rail-show-in var(--d-base) var(--ease-out) var(--d-fast) both;
+  }
+}
+@keyframes rail-show-in { from { opacity: 0; transform: translateX(4px); } }
 @keyframes nav-show-in { from { opacity: 0; transform: translateX(-4px); } }
 
 /* equations wider than their column scroll in their own box, so a phone never scrolls the whole page sideways */

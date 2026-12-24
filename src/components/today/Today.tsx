@@ -9,6 +9,7 @@ import { useActivityDates, useHydrated } from "@/lib/store/hooks";
 import { streaks } from "@/lib/domain/streak";
 import { fmtLongDay } from "@/lib/domain/format";
 import { pickFocus } from "./focus";
+import { useStreakDefault } from "@/components/shell/railPref";
 import { useVisitor } from "@/lib/sync/visitor";
 import { useTodayCourses } from "./useTodayCourses";
 import { CreateSpotlight } from "./CreateSpotlight";
@@ -41,7 +42,7 @@ export function Today() {
   }
   if (!hydrated) {
     return (
-      <AppFrame active="today" className="loading" mobileHead={mobileHead} head={<TodaySkeletonHead />} rail={<TodaySkeletonRail />} railLabel="Streak and activity">
+      <AppFrame active="today" className="loading" mobileHead={mobileHead} head={<TodaySkeletonHead />} rail={<TodaySkeletonRail />} railLabel="Streak and activity" railFolds>
         <TodaySkeletonMain />
       </AppFrame>
     );
@@ -50,6 +51,7 @@ export function Today() {
 }
 
 function TodayReady({ visitor }: { visitor: boolean }) {
+  useStreakDefault(visitor);
   const courses = useCourses();
   const [today] = useState(() => new Date());
   const { items, last } = useTodayCourses(courses);
@@ -65,7 +67,7 @@ function TodayReady({ visitor }: { visitor: boolean }) {
 
   return (
     <AppFrame
-      active="today" mobileHead={mobileHead} railLabel="Streak and activity"
+      active="today" mobileHead={mobileHead} railLabel="Streak and activity" railFolds
       rail={<TodayRail streak={streak} dates={dates} today={today} items={items} focus={focus.view} anyLeft={unfinished.length > 0} />}
       head={
         <header className="page-head">

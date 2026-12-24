@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { hasSessionCookie, isVisitor } from "./visitor";
+import { hasSessionCookie } from "./session-cookie";
+import { isVisitor } from "./visitor";
 
 const session = "theme=dark; sb-abcd-auth-token.0=base64-eyJ; sb-abcd-auth-token.1=xyz";
 

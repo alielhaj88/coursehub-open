@@ -27,6 +27,7 @@
 :root:has(.app > .nav) { --toast-l: var(--panel-w); }
 :root[data-outline="hidden"]:has(.app > .nav) { --toast-l: 0px; }
 :root:has(.app.has-rail > .rail) { --toast-r: 320px; }
+@media (min-width: 1101px) { :root[data-streak="hidden"]:has(.app.rail-folds > .rail) { --toast-r: 0px; } }
 .toasts {
   position: fixed; z-index: 60; left: 0; right: 0; bottom: 24px; pointer-events: none;
   display: grid; justify-items: center; gap: 8px; padding: 0 calc(var(--toast-r, 0px) + 16px) 0 calc(var(--toast-l, 0px) + 16px);

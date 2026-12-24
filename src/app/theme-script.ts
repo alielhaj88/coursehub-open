@@ -1,3 +1,6 @@
+import { STREAK_KEY } from "@/components/shell/streakDefault";
+import { SESSION_COOKIE } from "@/lib/sync/session-cookie";
+
 // Runs before paint. Theme follows the system unless the user set an override
 // (localStorage "coursehub:theme" = "light" | "dark"). A `?theme=light|dark` query param
 // wins for the current page load only (used for QA screenshots) and is never persisted.
@@ -17,6 +20,10 @@ export const themeScript = `(() => {
   apply();
   // sidebar (app sidebar and lesson outline) hidden on this device: set before paint so it never flashes
   try { if (localStorage.getItem("coursehub:outline") === "hidden") document.documentElement.dataset.outline = "hidden"; } catch (e) {}
+  // Today's streak panel: the person's choice, else hidden without an account (railPref.ts keeps it in step after this)
+  let streak = null;
+  try { streak = localStorage.getItem("${STREAK_KEY}"); } catch (e) {}
+  if (streak === "hidden" || (streak !== "shown" && !${SESSION_COOKIE}.test(document.cookie))) document.documentElement.dataset.streak = "hidden";
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", apply);
   window.addEventListener("storage", (e) => { if (e.key === k) apply(); });
   window.__applyTheme = apply;
