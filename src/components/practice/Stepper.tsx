@@ -7,6 +7,7 @@ import { LessonActions } from "@/components/lesson/LessonActions";
 import { useApp } from "@/lib/store/hooks";
 import { numericRight, parseNumber } from "@/lib/practice/attempts";
 import { recordAnswer } from "@/lib/practice/record";
+import { stepperView } from "@/lib/practice/steps";
 
 type StepProps = { title?: string; ask?: ReactNode; answer?: number; unit?: string; tolerance?: number; children?: ReactNode };
 
@@ -24,38 +25,36 @@ export function Stepper({ id, title, concepts, children }: { id: string; title?:
   const saved = useApp(s => (key ? (s.records.saved[key]?.data.reached as number | undefined) : undefined));
   const saveState = useApp(s => s.saveState);
   const [local, setLocal] = useState<number | null>(null);
-  const reached = Math.min(steps.length - 1, local ?? saved ?? 0);
+  const { at, asking, done } = stepperView(steps.map(s => s.props), local ?? saved ?? 0);
   const go = (n: number) => {
-    const v = Math.max(0, Math.min(steps.length - 1, n));
+    const v = Math.max(0, Math.min(steps.length, n));
     setLocal(v);
     if (ctx && v > (saved ?? 0)) saveState(ctx.courseId, ctx.lessonId, `step-${id}`, { reached: v });
   };
-  const all = reached === steps.length - 1;
   return (
     <section className="stepper" aria-label={title ?? "Worked example"}>
       <header className="stp-h">
         <b>{title ?? "Worked example"}</b>
-        <span className="stp-dots" aria-hidden="true">{steps.map((_, k) => <i key={k} className={k < reached ? "on" : k === reached ? "cur" : ""} />)}</span>
+        <span className="stp-dots" aria-hidden="true">{steps.map((_, k) => <i key={k} className={k < at ? "on" : k === at ? "cur" : ""} />)}</span>
       </header>
       <ol className="stp-list">
-        {steps.slice(0, reached + 1).map((s, k) => (
-          <li key={k} className={`stp${k === reached && !all ? " is-cur" : ""}`}>
+        {steps.slice(0, at + 1).map((s, k) => (
+          <li key={k} className={`stp${k === at && !done ? " is-cur" : ""}`}>
             <span className="stp-n">{k + 1}</span>
             <div className="stp-b">
               {s.props.title && <p className="stp-t"><MathText text={s.props.title} /></p>}
-              {s.props.ask && k === reached && !all && s.props.answer !== undefined
+              {k === at && asking
                 ? <Ask step={s.props} idx={k} stepperId={id} concepts={concepts} onReveal={() => go(k + 1)} />
-                : null}
-              {(!s.props.ask || k < reached || all) && s.props.children}
+                : s.props.children}
             </div>
           </li>
         ))}
       </ol>
       <footer className="stp-foot">
-        <span className="hint">Step <span className="num">{reached + 1}</span> of <span className="num">{steps.length}</span></span>
+        <span className="hint">Step <span className="num">{at + 1}</span> of <span className="num">{steps.length}</span></span>
         <span style={{ display: "flex", gap: 8 }}>
-          {reached > 0 && <button type="button" className="btn btn-sm btn-ghost" onClick={() => go(0)}><Icon name="refresh" />Start over</button>}
-          {!all && !(steps[reached]?.props.ask && steps[reached]?.props.answer !== undefined) && <button type="button" className="btn btn-sm" onClick={() => go(reached + 1)}>Next step<Icon name="right" /></button>}
+          {at > 0 && <button type="button" className="btn btn-sm btn-ghost" onClick={() => go(0)}><Icon name="refresh" />Start over</button>}
+          {!done && !asking && <button type="button" className="btn btn-sm" onClick={() => go(at + 1)}>Next step<Icon name="right" /></button>}
         </span>
       </footer>
     </section>
